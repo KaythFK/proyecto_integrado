@@ -1,3 +1,4 @@
+from datetime import timedelta
 from pathlib import Path
 import os
 from dotenv import load_dotenv
@@ -43,6 +44,10 @@ INSTALLED_APPS = [
     'usuariosApp',
     'comunidadApp',
     'django_filters',
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
+    'drf_spectacular',
+    'apiApp',
 ]
 
 MIDDLEWARE = [
@@ -155,6 +160,62 @@ PASSWORD_RESET_TIMEOUT = 60 * 5
 
 
 PHPMAILER_SCRIPT = os.getenv('PHPMAILER_SCRIPT', '')
+
+
+# API REST: solo acepta tokens JWT (sin sesión ni cookies), exige autenticación por defecto,
+# responde siempre JSON y limita la cantidad de solicitudes para frenar ataques de fuerza bruta.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_RENDERER_CLASSES': (
+        'rest_framework.renderers.JSONRenderer',
+    ),
+    'DEFAULT_PARSER_CLASSES': (
+        'rest_framework.parsers.JSONParser',
+    ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'EXCEPTION_HANDLER': 'apiApp.excepciones.manejar_excepcion',
+    'DEFAULT_THROTTLE_CLASSES': (
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+        'rest_framework.throttling.ScopedRateThrottle',
+    ),
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '30/minute',
+        'user': '300/minute',
+        'token': '5/minute',
+    },
+}
+
+# El access token dura poco; el refresh token se rota en cada uso y el anterior queda en lista negra.
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.getenv('JWT_ACCESS_MINUTOS', '15'))),
+    'REFRESH_TOKEN_LIFETIME': timedelta(hours=int(os.getenv('JWT_REFRESH_HORAS', '8'))),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': True,
+    'ALGORITHM': 'HS256',
+    'AUTH_HEADER_TYPES': ('Bearer',),
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API SGR - Municipalidad de La Serena',
+    'DESCRIPTION': (
+        'API RESTful del Sistema de Gestión y Registro Territorial. '
+        'Para consumir los servicios protegidos, obtener un token en /api/token/ '
+        'y registrarlo con el botón Authorize como Bearer.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
+    'SERVE_AUTHENTICATION': [],
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SWAGGER_UI_SETTINGS': {'persistAuthorization': True},
+}
 
 
 # Protecciones de producción: solo con DEBUG=False. USAR_HTTPS=False permite probar en el servidor
