@@ -14,6 +14,7 @@ urlpatterns = [
     path('usuarios/', include('usuariosApp.urls')),
     path('', vistas_usuarios.landing, name='raiz'),
     path('comunidad/', include('comunidadApp.urls')),
+    path('api/', include('apiApp.urls')),
 ]
 
 urlpatterns += [
