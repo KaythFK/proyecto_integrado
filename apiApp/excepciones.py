@@ -2,6 +2,7 @@ import logging
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
+from django.http import Http404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -34,6 +35,8 @@ def cuerpo_error(codigo, mensaje=None, detalle=None):
 
 def manejar_excepcion(exc, context):
     """Toda respuesta de error de la API sale en JSON con el mismo formato y sin trazas internas."""
+    if isinstance(exc, Http404):
+        exc = NotFound(MENSAJES[404])
     if isinstance(exc, DjangoValidationError):
         exc = ValidationError(exc.message_dict if hasattr(exc, 'error_dict') else {'no_field_errors': exc.messages})
 
