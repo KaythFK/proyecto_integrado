@@ -66,11 +66,11 @@ El archivo `.env` no se incluye en el repositorio. Debe contener la configuraci�
 
 ## API REST
 
-La app `apiApp` expone vecinos (`/api/vecinos/`), organizaciones comunitarias (`/api/organizaciones/`) y afiliaciones (`/api/afiliaciones/`) en formato JSON, con Django REST Framework. La documentación interactiva está en `/api/swagger/` y `/api/redoc/`.
+La app `apiApp` expone actividades (`/api/actividades/`), profesionales (`/api/profesionales/`), delegaciones (`/api/delegaciones/`), vecinos (`/api/vecinos/`), organizaciones comunitarias (`/api/organizaciones/`) y afiliaciones (`/api/afiliaciones/`) en formato JSON, con Django REST Framework. Registrar una actividad que pasa al Tubo crea su compromiso en la misma operación. La documentación interactiva está en `/api/swagger/` y `/api/redoc/`.
 
 El acceso usa JWT. El token se obtiene con `POST /api/token/`, enviando el correo en `username` y la contraseña en `password`, y se envía en cada solicitud como `Authorization: Bearer <access>`. El access token dura 15 minutos y se renueva con `POST /api/token/refresh/`. En Swagger se registra con el botón Authorize.
 
-Los permisos dependen del perfil: todos pueden consultar, y solo Administrador y Profesional registran o modifican. Solo el Administrador recibe el RUT completo, el teléfono y el correo de los vecinos, y solo el Administrador puede desactivarlos. El Delegado consulta las organizaciones de su delegación.
+Los permisos dependen del perfil. Todos pueden consultar. Las actividades las registran Administrador, Delegado y Profesional; el Delegado consulta y modifica las de su delegación, y el Profesional solo las suyas. Los profesionales los registra el Administrador, y las delegaciones, Administrador y Coordinador. Vecinos, organizaciones y afiliaciones los registran Administrador y Profesional. Solo el Administrador recibe el RUT completo, el teléfono y el correo de vecinos y profesionales, y solo él puede desactivarlos. El Delegado consulta las organizaciones de su delegación.
 
 Los límites de solicitudes se guardan en una tabla de la base de datos, que debe crearse antes de usar la API:
 

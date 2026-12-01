@@ -3,7 +3,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, Spec
 
 from .autenticacion import ObtenerTokenView, RenovarTokenView, mi_perfil
 from .excepciones import ruta_no_encontrada
-from .views import afiliaciones, organizaciones, vecinos
+from .views import actividades, afiliaciones, delegaciones, organizaciones, profesionales, vecinos
 
 app_name = 'api'
 
@@ -16,6 +16,7 @@ urlpatterns = [
     path('redoc/', SpectacularRedocView.as_view(url_name='api:schema'), name='redoc'),
 ]
 
+urlpatterns += actividades.rutas + profesionales.rutas + delegaciones.rutas
 urlpatterns += vecinos.rutas + organizaciones.rutas + afiliaciones.rutas
 
 urlpatterns += [re_path(r'^(?P<ruta>.*)$', ruta_no_encontrada)]
