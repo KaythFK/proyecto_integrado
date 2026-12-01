@@ -227,6 +227,10 @@ SPECTACULAR_SETTINGS = {
     'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
     'SERVE_AUTHENTICATION': [],
     'COMPONENT_SPLIT_REQUEST': True,
+    'POSTPROCESSING_HOOKS': [
+        'drf_spectacular.hooks.postprocess_schema_enums',
+        'apiApp.documentacion.agregar_respuestas_comunes',
+    ],
     'SWAGGER_UI_SETTINGS': {'persistAuthorization': True},
 }
 
