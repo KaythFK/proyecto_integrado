@@ -29,7 +29,7 @@ from ..serializers.organizaciones import (
 
 PermisoOrganizaciones = permiso_por_roles(
     lectura=ROLES,
-    escritura=('Administrador', 'Coordinador', 'Delegado', 'Profesional'),
+    escritura=('Administrador', 'Profesional'),
 )
 
 
@@ -175,7 +175,7 @@ NO_EXISTE = OpenApiResponse(ERROR, description='No existe una organización comu
     tags=['Organizaciones Comunitarias'],
     summary='Registrar una organización comunitaria',
     operation_id='organizaciones_registrar',
-    description='Registra una organización comunitaria activa. Los Delegados solo pueden registrar en su propia delegación.',
+    description='Registra una organización comunitaria activa. Solo Administrador y Profesional.',
     request=OrganizacionComunitariaEscrituraSerializer,
     responses={
         201: OrganizacionComunitariaSerializer,
@@ -264,7 +264,7 @@ def organizaciones_lista(request):
     tags=['Organizaciones Comunitarias'],
     summary='Modificar una organización comunitaria',
     operation_id='organizaciones_modificar',
-    description='Actualiza los datos de una organización comunitaria existente.',
+    description='Actualiza los datos de una organización comunitaria existente. Solo Administrador y Profesional.',
     request=OrganizacionComunitariaEscrituraSerializer,
     responses={
         200: OrganizacionComunitariaSerializer,
@@ -284,7 +284,7 @@ def organizaciones_lista(request):
     tags=['Organizaciones Comunitarias'],
     summary='Desactivar una organización comunitaria',
     operation_id='organizaciones_desactivar',
-    description='Borrado lógico: deja la organización comunitaria inactiva (estado=False) conservando su historial.',
+    description='Borrado lógico: deja la organización comunitaria inactiva (estado=False) conservando su historial. Solo Administrador y Profesional.',
     responses={
         200: inline_serializer(
             'OrganizacionDesactivada',

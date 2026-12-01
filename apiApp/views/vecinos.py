@@ -70,7 +70,7 @@ NO_EXISTE = OpenApiResponse(ERROR, description='No existe un vecino con ese id.'
         'El Administrador recibe todos los campos; los demás perfiles reciben el RUT enmascarado y sin teléfono ni correo.'
     ),
     parameters=[
-        OpenApiParameter('q', OpenApiTypes.STR, description='Busca por nombres, apellido paterno o RUT.'),
+        OpenApiParameter('q', OpenApiTypes.STR, description='Busca por nombres o apellido paterno. El Administrador también puede buscar por RUT.'),
         OpenApiParameter('estado', OpenApiTypes.STR, enum=['activos', 'inactivos', 'todos'],
                          description='Filtra por estado. Por defecto, activos.'),
         OpenApiParameter('page', OpenApiTypes.INT, description='Número de página.'),
@@ -103,9 +103,10 @@ def vecinos_lista(request):
                             status=status.HTTP_400_BAD_REQUEST)
         consulta = (request.query_params.get('q') or '').strip()
         if consulta:
-            vecinos = vecinos.filter(
-                Q(nombres__icontains=consulta) | Q(apellido_paterno__icontains=consulta) | Q(rut__icontains=consulta)
-            )
+            filtro = Q(nombres__icontains=consulta) | Q(apellido_paterno__icontains=consulta)
+            if es_administrador(request.user):
+                filtro |= Q(rut__icontains=consulta)
+            vecinos = vecinos.filter(filtro)
         paginador = PaginacionVecinos()
         pagina = paginador.paginate_queryset(vecinos, request)
         return paginador.get_paginated_response(serializer_de_lectura(request)(pagina, many=True).data)

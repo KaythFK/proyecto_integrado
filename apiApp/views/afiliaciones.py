@@ -29,7 +29,7 @@ from ..serializers.afiliaciones import (
 
 PermisoAfiliaciones = permiso_por_roles(
     lectura=ROLES,
-    escritura=('Administrador', 'Coordinador', 'Delegado', 'Profesional'),
+    escritura=('Administrador', 'Profesional'),
 )
 
 
@@ -149,7 +149,7 @@ NO_EXISTE = OpenApiResponse(ERROR, description='No existe una afiliación con es
         'Permite filtrar por vecino, organización, estado y búsqueda general.'
     ),
     parameters=[
-        OpenApiParameter('q', OpenApiTypes.STR, description='Busca por nombre o RUT del vecino, organización o cargo.'),
+        OpenApiParameter('q', OpenApiTypes.STR, description='Busca por nombre del vecino, organización o cargo. El Administrador también puede buscar por RUT.'),
         OpenApiParameter('vecino', OpenApiTypes.INT, description='Filtra por ID de vecino.'),
         OpenApiParameter('organizacion', OpenApiTypes.INT, description='Filtra por ID de organización comunitaria.'),
         OpenApiParameter(
@@ -173,7 +173,7 @@ NO_EXISTE = OpenApiResponse(ERROR, description='No existe una afiliación con es
     operation_id='afiliaciones_registrar',
     description=(
         'Transacción que registra la afiliación de un vecino activo a una organización comunitaria activa, '
-        'evitando duplicados activos en la misma organización.'
+        'evitando duplicados activos en la misma organización. Solo Administrador y Profesional.'
     ),
     request=AfiliacionVecinoEscrituraSerializer,
     responses={
@@ -228,13 +228,15 @@ def afiliaciones_lista(request):
 
         consulta = (request.query_params.get('q') or '').strip()
         if consulta:
-            afiliaciones = afiliaciones.filter(
+            filtro = (
                 Q(vecino__nombres__icontains=consulta)
                 | Q(vecino__apellido_paterno__icontains=consulta)
-                | Q(vecino__rut__icontains=consulta)
                 | Q(organizacion__nombre__icontains=consulta)
                 | Q(cargo_organizacion__icontains=consulta)
-            ).distinct()
+            )
+            if es_administrador(request.user):
+                filtro |= Q(vecino__rut__icontains=consulta)
+            afiliaciones = afiliaciones.filter(filtro).distinct()
 
         paginador = PaginacionAfiliaciones()
         pagina = paginador.paginate_queryset(afiliaciones, request)
@@ -275,7 +277,7 @@ def afiliaciones_lista(request):
     tags=['Afiliaciones de Vecinos'],
     summary='Modificar una afiliación',
     operation_id='afiliaciones_modificar',
-    description='Modifica el cargo, fecha de ingreso o datos asociados de una afiliación existente.',
+    description='Modifica el cargo, fecha de ingreso o datos asociados de una afiliación existente. Solo Administrador y Profesional.',
     request=AfiliacionVecinoEscrituraSerializer,
     responses={
         200: AfiliacionVecinoSerializer,
@@ -295,7 +297,7 @@ def afiliaciones_lista(request):
     tags=['Afiliaciones de Vecinos'],
     summary='Desactivar o eliminar una afiliación',
     operation_id='afiliaciones_desactivar',
-    description='Desactiva la afiliación del vecino (estado=False) conservando su historial en el sistema.',
+    description='Desactiva la afiliación del vecino (estado=False) conservando su historial en el sistema. Solo Administrador y Profesional.',
     responses={
         200: inline_serializer(
             'AfiliacionDesactivada',
