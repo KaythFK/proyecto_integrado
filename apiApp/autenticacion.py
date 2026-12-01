@@ -16,6 +16,16 @@ ERROR = inline_serializer('Error', {
     'mensaje': serializers.CharField(),
 })
 
+TOKENS = inline_serializer('TokensRenovados', {
+    'access': serializers.CharField(),
+    'refresh': serializers.CharField(),
+})
+TOKENS_CON_ROL = inline_serializer('TokensConRol', {
+    'refresh': serializers.CharField(),
+    'access': serializers.CharField(),
+    'rol': serializers.CharField(),
+})
+
 
 class ObtenerTokenSerializer(TokenObtainPairSerializer):
     default_error_messages = {
@@ -52,7 +62,8 @@ class ObtenerTokenSerializer(TokenObtainPairSerializer):
                        response_only=True, status_codes=['200']),
     ],
     responses={
-        200: OpenApiResponse(description='Credenciales válidas: entrega los tokens y el rol del usuario.'),
+        200: OpenApiResponse(TOKENS_CON_ROL, description='Credenciales válidas: entrega los tokens y el rol del usuario.'),
+        400: OpenApiResponse(ERROR, description='Falta el usuario o la contraseña.'),
         401: OpenApiResponse(ERROR, description='Usuario o contraseña incorrectos.'),
         403: OpenApiResponse(ERROR, description='Contraseña temporal pendiente o usuario sin rol.'),
         429: OpenApiResponse(ERROR, description='Demasiados intentos en un minuto.'),
@@ -67,9 +78,14 @@ class ObtenerTokenView(TokenObtainPairView):
     tags=['Autenticación'],
     summary='Renovar el access token',
     description='Recibe un refresh token vigente y entrega un nuevo access token y un nuevo refresh token. El refresh token usado queda inválido.',
-    examples=[OpenApiExample('Refresh token', value={'refresh': 'eyJhbGciOi...'}, request_only=True)],
+    examples=[
+        OpenApiExample('Refresh token', value={'refresh': 'eyJhbGciOi...'}, request_only=True),
+        OpenApiExample('Tokens renovados', value={'access': 'eyJhbGciOi...', 'refresh': 'eyJhbGciOi...'},
+                       response_only=True, status_codes=['200']),
+    ],
     responses={
-        200: OpenApiResponse(description='Nuevo par de tokens.'),
+        200: OpenApiResponse(TOKENS, description='Nuevo par de tokens.'),
+        400: OpenApiResponse(ERROR, description='Falta el refresh token.'),
         401: OpenApiResponse(ERROR, description='Refresh token vencido, inválido o ya utilizado.'),
     },
 ))

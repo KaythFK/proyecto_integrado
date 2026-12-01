@@ -58,6 +58,12 @@ PAGINA = inline_serializer('PaginaVecinos', {
     'previous': serializers.URLField(allow_null=True),
     'results': VecinoCompletoSerializer(many=True),
 })
+EJEMPLOS_LISTA = [
+    OpenApiExample('Administrador (todos los campos)', response_only=True, status_codes=['200'],
+                   value={'count': 1, 'next': None, 'previous': None, 'results': [EJEMPLO_COMPLETO]}),
+    OpenApiExample('Otros perfiles (sin datos sensibles)', response_only=True, status_codes=['200'],
+                   value={'count': 1, 'next': None, 'previous': None, 'results': [EJEMPLO_PUBLICO]}),
+]
 NO_AUTENTICADO = OpenApiResponse(ERROR, description='Sin token o con un token vencido.')
 SIN_PERMISO = OpenApiResponse(ERROR, description='El perfil del usuario no puede realizar esta acción.')
 NO_EXISTE = OpenApiResponse(ERROR, description='No existe un vecino con ese id.')
@@ -76,7 +82,9 @@ NO_EXISTE = OpenApiResponse(ERROR, description='No existe un vecino con ese id.'
         OpenApiParameter('page', OpenApiTypes.INT, description='Número de página.'),
         OpenApiParameter('tamano', OpenApiTypes.INT, description='Registros por página (máximo 100).'),
     ],
-    responses={200: PAGINA, 401: NO_AUTENTICADO, 403: SIN_PERMISO},
+    responses={200: PAGINA, 400: OpenApiResponse(ERROR, description='Parámetro estado inválido.'),
+               401: NO_AUTENTICADO, 403: SIN_PERMISO},
+    examples=EJEMPLOS_LISTA,
 )
 @extend_schema(
     methods=['POST'], tags=['Vecinos'], summary='Registrar un vecino', operation_id='vecinos_registrar',
@@ -131,7 +139,9 @@ def vecinos_lista(request):
     request=VecinoEscrituraSerializer,
     responses={200: VecinoCompletoSerializer, 400: OpenApiResponse(ERROR, description='Datos inválidos o repetidos.'),
                401: NO_AUTENTICADO, 403: SIN_PERMISO, 404: NO_EXISTE},
-    examples=[OpenApiExample('Datos actualizados', value=EJEMPLO_ENTRADA, request_only=True), EJEMPLO_ERROR_VALIDACION],
+    examples=[OpenApiExample('Datos actualizados', value=EJEMPLO_ENTRADA, request_only=True),
+              OpenApiExample('Vecino modificado', value=EJEMPLO_COMPLETO, response_only=True, status_codes=['200']),
+              EJEMPLO_ERROR_VALIDACION],
 )
 @extend_schema(
     methods=['DELETE'], tags=['Vecinos'], summary='Desactivar un vecino', operation_id='vecinos_desactivar',
@@ -143,6 +153,9 @@ def vecinos_lista(request):
         200: inline_serializer('VecinoDesactivado', {'mensaje': serializers.CharField(), 'vecino': VecinoCompletoSerializer()}),
         401: NO_AUTENTICADO, 403: SIN_PERMISO, 404: NO_EXISTE,
     },
+    examples=[OpenApiExample('Vecino desactivado', response_only=True, status_codes=['200'],
+                             value={'mensaje': 'Vecino desactivado. Su historial se conserva.',
+                                    'vecino': {**EJEMPLO_COMPLETO, 'estado': False}})],
 )
 @api_view(['GET', 'PUT', 'DELETE'])
 @permission_classes([PermisoVecinos])

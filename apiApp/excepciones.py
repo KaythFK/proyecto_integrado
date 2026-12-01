@@ -6,7 +6,7 @@ from django.http import Http404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound, ParseError, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
@@ -35,6 +35,8 @@ def cuerpo_error(codigo, mensaje=None, detalle=None):
 
 def manejar_excepcion(exc, context):
     """Toda respuesta de error de la API sale en JSON con el mismo formato y sin trazas internas."""
+    if isinstance(exc, ParseError):
+        exc = ParseError('El cuerpo de la solicitud no es un JSON válido.')
     if isinstance(exc, Http404):
         exc = NotFound(MENSAJES[404])
     if isinstance(exc, DjangoValidationError):
