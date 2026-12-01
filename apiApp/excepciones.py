@@ -33,6 +33,14 @@ def cuerpo_error(codigo, mensaje=None, detalle=None):
     return cuerpo
 
 
+def validar_formulario(formulario, renombrar=None):
+    """Aplica las reglas de un formulario de la web y entrega sus errores con el formato de la API."""
+    if formulario.is_valid():
+        return
+    nombres = {'__all__': 'no_field_errors', **(renombrar or {})}
+    raise ValidationError({nombres.get(campo, campo): list(errores) for campo, errores in formulario.errors.items()})
+
+
 def manejar_excepcion(exc, context):
     """Toda respuesta de error de la API sale en JSON con el mismo formato y sin trazas internas."""
     if isinstance(exc, ParseError):
