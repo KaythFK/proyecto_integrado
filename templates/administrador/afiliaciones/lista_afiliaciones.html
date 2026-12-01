@@ -64,30 +64,42 @@
                         <small class="text-muted">RUT: {{ afi.vecino.rut }}</small>
                     </td>
                     <td>
-                        <div class="dropdown">
-                            <button class="btn btn-sm text-white px-3 shadow-sm fondo-guinda dropdown-toggle redondeado-6" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
-                                <i class="bi bi-three-dots-vertical"></i> Acciones
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end menu-flotante shadow border-0 py-2">
-                                <li><a href="{% url 'comunidadApp:detalle_organizacion' afi.organizacion.pk %}" class="dropdown-item fw-semibold text-dark py-2">{{ afi.organizacion.nombre }}</a></li><br>
-                                <span class="badge {% if afi.organizacion.tipo == 'FUNCIONAL' %}bg-info text-dark{% else %}bg-primary{% endif %} texto-075">
-                                {{ afi.organizacion.get_tipo_display }}
-                                </span>
-                                </td>
-                                <td><span class="badge bg-secondary">{{ afi.cargo_organizacion }}</span></td>
-                                <td class="text-center">{{ afi.fecha_ingreso|date:"d/m/Y"|default:"Sin registro" }}</td>
-                                <td class="text-center">
-                                <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
-                                <li><a href="{% url 'comunidadApp:detalle_organizacion' afi.organizacion.pk %}" class="dropdown-item fw-semibold text-dark py-2" title="Ver organización y nómina">Organización</a></li>
-                                <li><a href="{% url 'comunidadApp:editar_afiliacion' afi.id_afiliacion %}" class="dropdown-item fw-semibold text-dark py-2" title="Editar"><i class="bi bi-pencil-square me-2 texto-guinda"></i>Editar</a></li>
-                            </ul>
-                        </div>
+                        <a href="{% url 'comunidadApp:detalle_organizacion' afi.organizacion.pk %}" class="fw-bold text-decoration-none text-dark">
+                            {{ afi.organizacion.nombre }}
+                        </a><br>
+                        <span class="badge {% if afi.organizacion.tipo == 'FUNCIONAL' %}bg-info text-dark{% else %}bg-primary{% endif %} texto-075">
+                            {{ afi.organizacion.get_tipo_display }}
+                        </span>
+                    </td>
+                    <td><span class="badge bg-secondary">{{ afi.cargo_organizacion }}</span></td>
+                    <td class="text-center">{{ afi.fecha_ingreso|date:"d/m/Y"|default:"Sin registro" }}</td>
+
+                    <!-- COLUMNA ACCIONES ESTÁNDAR CON DROPDOWN + SWITCH -->
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center align-items-center gap-3 flex-nowrap">
+                            <div class="dropdown">
+                                <button class="btn btn-sm text-white px-3 shadow-sm fondo-guinda dropdown-toggle redondeado-6" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i> Acciones
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end menu-flotante shadow border-0 py-2">
+                                    <li>
+                                        <a href="{% url 'comunidadApp:detalle_organizacion' afi.organizacion.pk %}" class="dropdown-item fw-semibold text-dark py-2" title="Ver organización y nómina">
+                                            <i class="bi bi-building me-2 texto-guinda"></i>Organización
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'comunidadApp:editar_afiliacion' afi.id_afiliacion %}" class="dropdown-item fw-semibold text-dark py-2" title="Editar">
+                                            <i class="bi bi-pencil-square me-2 texto-guinda"></i>Editar
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
 
                             <div class="d-flex flex-column align-items-center">
                                 <span class="badge mb-1 {% if afi.estado %}bg-success{% else %}bg-danger bg-opacity-50{% endif %} text-white texto-075">
                                     {% if afi.estado %}Activo{% else %}Inactivo{% endif %}
                                 </span>
-                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100">
+                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/Desactivar">
                                     <input class="form-check-input switch-estado m-0 switch-estado-sgr" type="checkbox" role="switch"
                                         {% if afi.estado %}checked{% endif %}
                                         onclick="confirmarCambio(event, '{{ afi.id_afiliacion }}', '{{ afi.vecino.nombres|escapejs }} {{ afi.vecino.apellido_paterno|escapejs }} ({{ afi.organizacion.nombre|escapejs }})', '{{ afi.estado }}')">
@@ -113,13 +125,13 @@
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
                 <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4 text-center">
                 <p class="fs-5 mb-1" id="modalMensajeEstado"></p>
-                <strong class="fs-4 text-dark" id="modalNombre"></strong>
+                <strong class="fs-4 text-dark text-break" id="modalNombre"></strong>
             </div>
-            <div class="modal-footer d-flex justify-content-center gap-2 border-0 pb-4">
+            <div class="modal-footer d-flex justify-content-center gap-2 border-0 pb-4 flex-wrap">
                 <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Cancelar</button>
                 <form id="formCambiarEstado" method="POST" action="">
                     {% csrf_token %}
@@ -157,7 +169,8 @@ function confirmarCambio(event, id, textoDetalle, estadoActualStr) {
         btn.innerText = 'Sí, Reactivar';
     }
 
-    nombreStr.innerText = textoDetalle + '?';
+    nombreStr.innerText = textoDetalle;
+    nombreStr.insertAdjacentHTML('beforeend', '<span class="fw-normal">?</span>');
     form.action = actionUrl;
 
     new bootstrap.Modal(document.getElementById('modalEstado')).show();
