@@ -1,8 +1,8 @@
-# Sistema de Gestión y Registro Territorial (SGR)
+# Sistema de Gestión de Resultados (SGR)
 
 ## Descripción
 
-El Sistema de Gestión y Registro Territorial (SGR) es una plataforma web desarrollada para la Ilustre Municipalidad de La Serena. Permite registrar, monitorear y medir las actividades y compromisos de los equipos de cada delegación territorial, asegurando la trazabilidad de cada requerimiento ciudadano y evaluando el cumplimiento mediante metas, indicadores y un semáforo de desempeño.
+El Sistema de Gestión de Resultados (SGR) es una plataforma web desarrollada para la Ilustre Municipalidad de La Serena. Permite registrar, monitorear y medir las actividades y compromisos de los equipos de cada delegación territorial, asegurando la trazabilidad de cada requerimiento ciudadano y evaluando el cumplimiento mediante metas, indicadores y un semáforo de desempeño.
 
 La aplicación se encuentra desplegada en AWS EC2: https://34-238-129-191.sslip.io
 
