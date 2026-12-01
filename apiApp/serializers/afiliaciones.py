@@ -1,3 +1,5 @@
+from datetime import date
+
 from rest_framework import serializers
 
 from administracionApp.models import Vecino
@@ -83,7 +85,7 @@ class AfiliacionVecinoEscrituraSerializer(serializers.ModelSerializer):
     fecha_ingreso = serializers.DateField(
         required=False,
         allow_null=True,
-        help_text='Fecha de ingreso a la organización (YYYY-MM-DD).',
+        help_text='Fecha de ingreso a la organización (YYYY-MM-DD). No puede ser futura.',
     )
 
     class Meta:
@@ -97,6 +99,11 @@ class AfiliacionVecinoEscrituraSerializer(serializers.ModelSerializer):
 
     def validate_cargo_organizacion(self, valor):
         return _limpiar_texto_obligatorio(valor, 'cargo_organizacion')
+
+    def validate_fecha_ingreso(self, valor):
+        if valor and valor > date.today():
+            raise serializers.ValidationError('La fecha de ingreso no puede ser en el futuro.')
+        return valor
 
     def validate(self, attrs):
         instancia = self.instance
