@@ -162,6 +162,17 @@ PASSWORD_RESET_TIMEOUT = 60 * 5
 PHPMAILER_SCRIPT = os.getenv('PHPMAILER_SCRIPT', '')
 
 
+# La caché 'limites' vive en la base de datos (se crea con createcachetable) para que los procesos de
+# Gunicorn compartan la cuenta de solicitudes de la API.
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'limites': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'api_limites',
+        'OPTIONS': {'MAX_ENTRIES': 10000},
+    },
+}
+
 # API REST: solo acepta tokens JWT (sin sesión ni cookies), exige autenticación por defecto,
 # responde siempre JSON y limita la cantidad de solicitudes para frenar ataques de fuerza bruta.
 REST_FRAMEWORK = {
@@ -180,10 +191,12 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'EXCEPTION_HANDLER': 'apiApp.excepciones.manejar_excepcion',
     'DEFAULT_THROTTLE_CLASSES': (
-        'rest_framework.throttling.AnonRateThrottle',
-        'rest_framework.throttling.UserRateThrottle',
-        'rest_framework.throttling.ScopedRateThrottle',
+        'apiApp.limites.LimiteAnonimo',
+        'apiApp.limites.LimiteUsuario',
+        'apiApp.limites.LimitePorAlcance',
     ),
+    # Solo Nginx está delante: se toma la IP que agrega Nginx y no la que declare el cliente.
+    'NUM_PROXIES': 1,
     'DEFAULT_THROTTLE_RATES': {
         'anon': '30/minute',
         'user': '300/minute',

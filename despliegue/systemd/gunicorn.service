@@ -1,0 +1,16 @@
+[Unit]
+Description=Gunicorn daemon para Django
+After=network.target
+
+[Service]
+User=ec2-user
+Group=nginx
+WorkingDirectory=/var/www/proyecto_inte2
+ExecStart=/var/www/proyecto_inte2/proyecto_inte2/bin/gunicorn \
+          --access-logfile - \
+          --workers 3 \
+          --bind unix:/var/www/proyecto_inte2/gunicorn.sock \
+          config.wsgi:application
+
+[Install]
+WantedBy=multi-user.target
