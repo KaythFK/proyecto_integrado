@@ -64,6 +64,21 @@ Las pruebas automatizadas se ejecutan con `python manage.py test`. Django crea u
 
 El archivo `.env` no se incluye en el repositorio. Debe contener la configuración de la base de datos (`DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` y `DB_PORT`), los datos del servidor de correo (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM_NAME`) y la ruta del script de envío de correos (`PHPMAILER_SCRIPT`). Para usar MySQL, `DB_ENGINE` debe ser `django.db.backends.mysql`.
 
+## API REST
+
+La app `apiApp` expone vecinos (`/api/vecinos/`), organizaciones comunitarias (`/api/organizaciones/`) y afiliaciones (`/api/afiliaciones/`) en formato JSON, con Django REST Framework. La documentación interactiva está en `/api/swagger/` y `/api/redoc/`.
+
+El acceso usa JWT. El token se obtiene con `POST /api/token/`, enviando el correo en `username` y la contraseña en `password`, y se envía en cada solicitud como `Authorization: Bearer <access>`. El access token dura 15 minutos y se renueva con `POST /api/token/refresh/`. En Swagger se registra con el botón Authorize.
+
+Los permisos dependen del perfil: todos pueden consultar, y solo Administrador y Profesional registran o modifican. Solo el Administrador recibe el RUT completo, el teléfono y el correo de los vecinos, y solo el Administrador puede desactivarlos. El Delegado consulta las organizaciones de su delegación.
+
+Los límites de solicitudes se guardan en una tabla de la base de datos, que debe crearse antes de usar la API:
+
+```bash
+python manage.py migrate
+python manage.py createcachetable
+```
+
 ## Base de datos
 
 Todas las tablas usan el motor InnoDB, que hace cumplir las claves foráneas en la propia base de datos: no permite guardar un registro que apunte a otro inexistente. El archivo `config/settings.py` fuerza InnoDB en cada conexión, porque algunas instalaciones de MySQL, como WAMP, usan MyISAM por defecto, que ignora las claves foráneas.
@@ -87,6 +102,8 @@ El sistema se ejecuta en Amazon Linux 2023, con Nginx como servidor web, Gunicor
 
 MariaDB debe configurarse con `lower_case_table_names=1` en la sección `[mysqld]` de su archivo de configuración, antes de importar la base. Los respaldos generados en Windows guardan los nombres de tabla en minúsculas, y sin este ajuste las tablas con mayúsculas, como las de organizaciones comunitarias, no se encuentran y esas páginas responden con error 500.
 
+La configuración utilizada está en `despliegue/nginx/proyecto_inte2.conf`, que corresponde a `/etc/nginx/conf.d/`, y en `despliegue/systemd/gunicorn.service`, que corresponde a `/etc/systemd/system/`. El certificado y su clave privada no se incluyen en el repositorio.
+
 Para actualizar el servidor:
 
 ```bash
@@ -95,6 +112,8 @@ git pull --no-edit origin main
 source proyecto_inte2/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py createcachetable
+python manage.py collectstatic --noinput
 sudo systemctl restart gunicorn
 ```
 
