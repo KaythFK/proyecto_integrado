@@ -205,7 +205,7 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'API SGR - Municipalidad de La Serena',
     'DESCRIPTION': (
-        'API RESTful del Sistema de Gestión y Registro Territorial. '
+        'API RESTful del Sistema de Gestión de Resultados. '
         'Para consumir los servicios protegidos, obtener un token en /api/token/ '
         'y registrarlo con el botón Authorize como Bearer.'
     ),

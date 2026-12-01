@@ -59,7 +59,7 @@ def enviar_correo(destinatario, enlace):
 def contenido_credenciales(nombre, usuario, clave_temporal, enlace_ingreso):
     contexto = {'nombre': nombre, 'usuario': usuario, 'clave_temporal': clave_temporal, 'enlace_ingreso': enlace_ingreso}
     html = render_to_string('correos/credenciales.html', contexto)
-    texto = (f'Hola {nombre}. Se creó tu cuenta en el Sistema de Gestión y Registro Territorial.\n'
+    texto = (f'Hola {nombre}. Se creó tu cuenta en el Sistema de Gestión de Resultados.\n'
              f'Usuario: {usuario}\nClave temporal: {clave_temporal}\n'
              f'Ingresa en {enlace_ingreso}. Al entrar por primera vez deberás cambiar esta clave.')
     return html, texto
