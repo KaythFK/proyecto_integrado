@@ -249,15 +249,15 @@ def cambiar_estado_tubo(request, id_compromiso):
 @login_required
 @role_required('Coordinador')
 def dashboard_coordinador(request):
-    total_actividades = Actividad.objects.count()
-    finalizadas = Actividad.objects.filter(estado_progreso='FINALIZADA').count()
-    en_proceso = Actividad.objects.filter(estado_progreso='EN_PROCESO').count()
-    pendientes = Actividad.objects.filter(estado_progreso='PENDIENTE').count()
-
     periodos, periodo = elegir_periodo(request)
     filas = resumen_indicadores(None, periodo)[0]
     filas.sort(key=lambda f: f['diferencia'])
     actividades_periodo = Actividad.objects.filter(estado=True, id_meta__id_periodo=periodo) if periodo else Actividad.objects.none()
+    # Las tarjetas cuentan las actividades activas del período elegido, igual que el panel del delegado.
+    total_actividades = actividades_periodo.count()
+    finalizadas = actividades_periodo.filter(estado_progreso='FINALIZADA').count()
+    en_proceso = actividades_periodo.filter(estado_progreso='EN_PROCESO').count()
+    pendientes = actividades_periodo.filter(estado_progreso='PENDIENTE').count()
     compromisos_periodo = Compromiso.objects.filter(estado=True)
     if periodo:
         compromisos_periodo = compromisos_periodo.filter(fecha_comprometida__range=(periodo.fecha_inicio, periodo.fecha_termino))

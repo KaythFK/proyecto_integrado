@@ -537,7 +537,29 @@ def registrar_avance_por_validacion_aprobada(validacion):
     evidencia.estado_revision = 'APROBADO'
     evidencia.save(update_fields=['estado_revision'])
 
-    actividad = evidencia.id_actividad
+    return recalcular_indicador_de_actividad(evidencia.id_actividad)
+
+
+def recalcular_avance(meta_id, profesional_id):
+    """Recalcula los indicadores activos del funcionario en la meta, solo si el período de la meta está abierto."""
+    from .models import Indicador, Meta
+
+    if not meta_id or not profesional_id:
+        return
+    meta = Meta.objects.select_related('id_periodo').filter(pk=meta_id).first()
+    if meta is None or not meta.id_periodo or not meta.id_periodo.esta_abierto:
+        return
+    for indicador in Indicador.objects.filter(meta_id_meta=meta, id_funcionario_id=profesional_id, estado=True):
+        sincronizar_indicador(indicador, guardar=True)
+
+
+def recalcular_indicador_de_actividad(actividad):
+    """
+    Asegura el indicador del funcionario dueño de la actividad en la meta de la actividad y recalcula
+    su avance, cumplimiento y semáforo. Devuelve (indicador, período abierto); no toca períodos cerrados.
+    """
+    from .models import Indicador
+
     meta = actividad.id_meta if actividad else None
     funcionario = actividad.id_profesional if actividad else None
 
@@ -641,13 +663,14 @@ def sincronizar_indicador(indicador, guardar=True):
         return indicador
 
     from config.utils import actividades_que_ponderan, avance_por_compromisos
+    # Cada actividad suma una vez, aunque su ingreso tenga varios archivos aprobados.
     avance_real = actividades_que_ponderan(Evidencia.objects.filter(
         estado=True,
         estado_revision='APROBADO',
         id_actividad__estado=True,
         id_actividad__id_meta=meta,
         id_actividad__id_profesional=funcionario,
-    ), prefijo='id_actividad__').count() + avance_por_compromisos(meta, funcionario)
+    ), prefijo='id_actividad__').values('id_actividad').distinct().count() + avance_por_compromisos(meta, funcionario)
 
     calculo = calcular_indicadores_meta(avance_real, meta)
     ajuste = ajuste_del_indicador(meta, funcionario, calculo['cumplimiento'])
