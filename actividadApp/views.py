@@ -10,7 +10,7 @@ from .forms import ActividadForm, ActividadDelegadoForm, AusenciaForm, Retroalim
 from administracionApp.models import Profesional, Auditoria, Vecino, Periodo # <- Añadido Auditoria
 from monitoreoApp.models import Meta, Indicador, Alerta
 from monitoreoApp.views import resumen_indicadores
-from monitoreoApp.services import dias_aviso_vencimiento, registrar_incumplimiento
+from monitoreoApp.services import dias_aviso_vencimiento, recalcular_indicador_de_actividad, registrar_incumplimiento
 from .filters import ActividadFilter
 from django.urls import reverse
 from config.utils import recordar_filtros, url_con_filtros, url_listado_actividades, delegacion_del_delegado
@@ -1046,6 +1046,20 @@ def lista_validaciones(request):
         'query': query,
     })
 
+def finalizar_por_aprobacion(request, actividad):
+    """
+    Al aprobar su evidencia la actividad pasa a FINALIZADA con la fecha de hoy: una vez aprobada ya no se puede
+    cambiar su progreso a mano. Si la aprobación se revierte, el progreso no vuelve atrás solo.
+    """
+    if actividad.estado_progreso == 'FINALIZADA':
+        return
+    datos_antiguos = model_to_dict(actividad)
+    actividad.estado_progreso = 'FINALIZADA'
+    actividad.fecha_finalizacion = date.today()
+    actividad.save(update_fields=['estado_progreso', 'fecha_finalizacion'])
+    registrar_auditoria(request, "CAMBIO_PROGRESO", "Actividad", actividad, datos_antiguos)
+
+
 @login_required
 @role_required('Administrador', 'Delegado')
 def crear_validacion(request):
@@ -1095,6 +1109,13 @@ def crear_validacion(request):
                         for ev in objetivos_a_validar:
                             validar_evidencia_no_duplicada(ev)
 
+                    # Indicadores antes de validar, para dejar en la auditoría el avance que cambia.
+                    actividades = {ev.id_actividad_id: ev.id_actividad for ev in objetivos_a_validar}
+                    antes_de_validar = {}
+                    for actividad in actividades.values():
+                        previo = Indicador.objects.filter(meta_id_meta_id=actividad.id_meta_id, id_funcionario_id=actividad.id_profesional_id).first()
+                        antes_de_validar[actividad.pk] = model_to_dict(previo) if previo else None
+
                     validaciones_creadas = []
                     for ev in objetivos_a_validar:
                         val = Validacion(
@@ -1118,19 +1139,19 @@ def crear_validacion(request):
 
                         registrar_auditoria(request, "CREACION", "Validacion", val)
 
-                    # [KAN-169] ACCIÓN: Sumar avance solo si está "Aprobada" (una vez por actividad)
+                    # [KAN-169] El avance se recalcula desde las evidencias aprobadas del funcionario dueño de
+                    # cada actividad (una vez por actividad), en la meta y el período de esa actividad.
                     periodo_abierto = True
                     meta = None
-                    if decision == 'APROBADO' and evidencia_obj is not None:
-                        actividad = evidencia_obj.id_actividad
-                        meta = actividad.id_meta
-                        indicador = Indicador.objects.filter(meta_id_meta=meta).first()
-
-                        periodo_abierto = meta is not None and meta.id_periodo.esta_abierto
-                        if indicador and periodo_abierto:
-                            indicador.avance += 1
-                            indicador.save()
-                            registrar_auditoria(request, "ACTUALIZACION_AVANCE", "Indicador", indicador)
+                    for actividad in actividades.values():
+                        antes = antes_de_validar[actividad.pk]
+                        indicador, abierto = recalcular_indicador_de_actividad(actividad)
+                        if not abierto and actividad.id_meta_id:
+                            periodo_abierto, meta = False, actividad.id_meta
+                        if indicador is not None and (antes is None or str(antes['avance']) != str(indicador.avance)):
+                            registrar_auditoria(request, "ACTUALIZACION_AVANCE", "Indicador", indicador, antes)
+                        if decision == 'APROBADO':
+                            finalizar_por_aprobacion(request, actividad)
 
                 if decision == 'APROBADO' and not periodo_abierto and meta is not None:
                     messages.warning(request, f'Las evidencias fueron aprobadas, pero no suman al indicador porque el período "{meta.id_periodo.nombre}" está cerrado.')
@@ -1172,6 +1193,14 @@ def editar_validacion(request, id_validacion):
             try:
                 with transaction.atomic():
                     validacion_guardada = form.save()
+                    # La evidencia toma el estado de la nueva decisión; al guardarla se recalcula el avance.
+                    evidencia = validacion_guardada.id_evidencia
+                    nuevo_estado = {'APROBADO': 'APROBADO', 'RECHAZADO': 'RECHAZADO'}.get(validacion_guardada.decision, 'REVISADO')
+                    if validacion_guardada.estado and evidencia.estado_revision != nuevo_estado:
+                        evidencia.estado_revision = nuevo_estado
+                        evidencia.save()
+                        if nuevo_estado == 'APROBADO':
+                            finalizar_por_aprobacion(request, evidencia.id_actividad)
                     registrar_auditoria(request, "EDICION", "Validacion", validacion_guardada, datos_antiguos)
                 messages.success(request, 'La validación fue actualizada correctamente.')
                 return redirect('actividadApp:lista_validaciones')

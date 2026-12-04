@@ -231,7 +231,7 @@
 <script>
 // Lógica del Modal de Auditoría
 function mostrarDetalle(boton) {
-    const modalDetalle = new bootstrap.Modal(document.getElementById('modalDetalleActividad'));
+    const modalDetalle = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDetalleActividad'));
     
     document.getElementById('detCodigo').textContent = boton.dataset.codigo;
     document.getElementById('detFecha').textContent = boton.dataset.fecha;
