@@ -23,7 +23,7 @@
 {% if desviaciones_criticas %}
 <div class="alert alert-danger shadow-sm" role="alert">
     <strong><i class="bi bi-exclamation-triangle-fill"></i> Desviación crítica:</strong>
-    {% for fila in desviaciones_criticas %}{{ fila.funcionario.nombres }} {{ fila.funcionario.apellido_paterno }} ({{ fila.cumplimiento }}% de {{ fila.esperado }}% esperado){% if not forloop.last %}, {% endif %}{% endfor %}
+    {% for fila in desviaciones_criticas %}{{ fila.nombre }} ({{ fila.cumplimiento }}% de {{ fila.esperado }}% esperado){% if not forloop.last %}, {% endif %}{% endfor %}
     bajo el umbral de desviación del período.
 </div>
 {% endif %}
@@ -33,8 +33,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-dark">
                 <tr>
-                    <th class="px-4">Profesional</th>
-                    {% if mostrar_delegacion %}<th>Delegación</th>{% endif %}
+                    <th class="px-4">{% if por_delegacion %}Delegación{% else %}Profesional{% endif %}</th>
                     <th class="text-center">Avance real</th>
                     <th class="text-center">Esperado</th>
                     <th class="text-center">Diferencia</th>
@@ -44,8 +43,7 @@
             <tbody>
                 {% for fila in filas %}
                 <tr>
-                    <td class="px-4 fw-bold">{{ fila.funcionario.nombres }} {{ fila.funcionario.apellido_paterno }}</td>
-                    {% if mostrar_delegacion %}<td>{{ fila.funcionario.id_delegacion.nombre }}</td>{% endif %}
+                    <td class="px-4 fw-bold">{{ fila.nombre }}</td>
                     <td class="text-center">{{ fila.cumplimiento }}%</td>
                     <td class="text-center">{{ fila.esperado }}%</td>
                     <td class="text-center fw-bold {% if fila.diferencia < 0 %}text-danger{% else %}text-success{% endif %}">{% if fila.diferencia > 0 %}+{% endif %}{{ fila.diferencia }} pts</td>
@@ -57,7 +55,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center text-muted py-4">No hay metas asignadas en este período.</td>
+                    <td colspan="5" class="text-center text-muted py-4">No hay metas asignadas en este período.</td>
                 </tr>
                 {% endfor %}
             </tbody>
