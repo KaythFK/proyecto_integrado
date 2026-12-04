@@ -16,12 +16,23 @@
 {% include 'parciales/mensajes.html' %}
 <div class="container mt-4 mb-5">
     
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
             <h4 class="fw-bold m-0 texto-guinda">Tablero de Desempeño y Operaciones</h4>
             <small class="text-muted">Visualización de avance, compromisos y evidencias </small>
         </div>
-        <div class="d-flex gap-2 flex-wrap justify-content-end">
+        <div class="d-flex gap-2 flex-wrap justify-content-lg-end align-items-center">
+            {% if periodos %}
+            <form method="GET" class="d-flex gap-2 align-items-center">
+                <label for="periodo" class="fw-bold small text-nowrap">Período</label>
+                <select name="periodo" id="periodo" class="form-select borde-guinda" onchange="this.form.submit()">
+                    {% if not periodo_actual %}<option value="" selected>Sin período vigente</option>{% endif %}
+                    {% for p in periodos %}
+                    <option value="{{ p.pk }}" {% if periodo_actual and p.pk == periodo_actual.pk %}selected{% endif %}>{{ p.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+            {% endif %}
             <a href="{% url 'actividadApp:mis_gestiones' %}" class="btn btn-outline-dark fw-bold px-4 py-2 shadow-sm redondeado-8">
                 Mis gestiones
             </a>
@@ -44,9 +55,9 @@
             {% endif %}
                 <h6 class="text-muted fw-bold text-uppercase mb-2 texto-080">Estado Global</h6>
                 <h3 class="fw-bold m-0 {% if semaforo == 'VERDE' %}text-success{% elif semaforo == 'AMARILLO' %}text-warning{% elif semaforo == 'ROJO' %}text-danger{% else %}text-muted{% endif %}">
-                    {{ semaforo|default:"SIN DATOS" }}
+                    {% if sin_metas %}SIN METAS{% else %}{{ semaforo|default:"SIN DATOS" }}{% endif %}
                 </h3>
-                <small class="text-muted">{% if mi_avance %}Avance diario vs. esperado{% else %}Sin período vigente{% endif %}</small>
+                <small class="text-muted">{% if mi_avance %}Avance diario vs. esperado{% elif sin_metas %}Sin metas asignadas en el período{% else %}Sin período vigente{% endif %}</small>
             </div>
         </div>
 
@@ -108,6 +119,10 @@
             <i class="bi bi-exclamation-triangle-fill"></i> Tu avance está bajo el umbral de desviación del período. Revisa tus metas con tu delegado.
         </div>
         {% endif %}
+    </div>
+    {% elif sin_metas %}
+    <div class="alert alert-secondary mb-4" role="alert">
+        <i class="bi bi-clipboard-x me-1"></i> No tienes metas asignadas en el período {{ periodo_actual.nombre }}, por lo que no se calcula el semáforo de avance.
     </div>
     {% else %}
     <div class="alert alert-secondary mb-4" role="alert">

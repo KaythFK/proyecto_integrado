@@ -9,7 +9,7 @@ from .models import Actividad, Evidencia, Ausencia, Retroalimentacion, Validacio
 from .forms import ActividadForm, ActividadDelegadoForm, AusenciaForm, RetroalimentacionForm, EvidenciaForm, EvidenciaAdminForm, ValidacionForm, GestionActividadForm, ActividadProfesionalForm
 from administracionApp.models import Profesional, Auditoria, Vecino, Periodo # <- Añadido Auditoria
 from monitoreoApp.models import Meta, Indicador, Alerta
-from monitoreoApp.views import estado_desviacion, resumen_indicadores
+from monitoreoApp.views import resumen_indicadores
 from monitoreoApp.services import dias_aviso_vencimiento, registrar_incumplimiento
 from .filters import ActividadFilter
 from django.urls import reverse
@@ -62,13 +62,18 @@ def periodo_vigente():
 
 
 def avance_diario(profesional, periodo):
-    """Avance real vs. esperado al día; sin indicadores registrados el avance real es 0 %."""
+    """Avance real vs. esperado al día; None si el profesional no tiene metas asignadas en el período."""
     filas = resumen_indicadores(None, periodo, profesional=profesional)[0]
-    if filas:
-        return filas[0]
-    esperado = periodo.porcentaje_esperado()
-    return {'cumplimiento': 0, 'esperado': esperado, 'diferencia': round(-esperado, 1),
-            'desviacion': estado_desviacion(0, esperado, periodo)}
+    return filas[0] if filas else None
+
+
+def periodo_elegido(request):
+    """Períodos para el selector y el elegido: el del parámetro ?periodo= o, si no viene, el vigente."""
+    periodos = Periodo.objects.order_by('-fecha_inicio')
+    periodo = None
+    if (request.GET.get('periodo') or '').isdigit():
+        periodo = periodos.filter(pk=request.GET['periodo']).first()
+    return periodos, periodo or periodo_vigente()
 
 
 @login_required
@@ -89,7 +94,13 @@ def dashboard_profesional(request):
     except Exception:
         actividades_asignadas = Actividad.objects.all().order_by('-fecha_registro')
         compromisos_tubo = Compromiso.objects.none()
-        
+
+    # El período elegido filtra el desempeño (estado, cumplimiento, actividades y evidencias);
+    # el Tubo muestra siempre todos los compromisos, porque es la agenda de trabajo pendiente.
+    periodos, periodo_actual = periodo_elegido(request)
+    if periodo_actual:
+        actividades_asignadas = actividades_asignadas.filter(id_meta__id_periodo=periodo_actual)
+
     total_asignadas = actividades_asignadas.count()
     evidencias_registradas = Evidencia.objects.filter(id_actividad__in=actividades_asignadas).count()
 
@@ -100,8 +111,8 @@ def dashboard_profesional(request):
         else:
             actividad.estado_evidencia = 'SIN_EVIDENCIA'
 
-    periodo_actual = periodo_vigente()
     mi_avance = avance_diario(profesional_actual, periodo_actual) if profesional_actual and periodo_actual else None
+    sin_metas = bool(profesional_actual and periodo_actual and mi_avance is None)
     semaforo = mi_avance['desviacion'] if mi_avance else None
     porcentaje_avance = round(mi_avance['cumplimiento']) if mi_avance else 0
 
@@ -120,7 +131,9 @@ def dashboard_profesional(request):
         'total_proximos_vencer': total_proximos,
         'profesional_actual': profesional_actual,
         'periodo_actual': periodo_actual,
+        'periodos': periodos,
         'mi_avance': mi_avance,
+        'sin_metas': sin_metas,
     }
     return render(request, 'profesional/dashboard_profesional.html', context)
 
