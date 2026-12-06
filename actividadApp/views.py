@@ -9,8 +9,13 @@ from .models import Actividad, Evidencia, Ausencia, Retroalimentacion, Validacio
 from .forms import ActividadForm, ActividadDelegadoForm, AusenciaForm, RetroalimentacionForm, EvidenciaForm, EvidenciaAdminForm, ValidacionForm, GestionActividadForm, ActividadProfesionalForm
 from administracionApp.models import Profesional, Auditoria, Vecino, Periodo # <- Añadido Auditoria
 from monitoreoApp.models import Meta, Indicador, Alerta
-from monitoreoApp.views import resumen_indicadores
-from monitoreoApp.services import dias_aviso_vencimiento, recalcular_indicador_de_actividad, registrar_incumplimiento
+from monitoreoApp.views import resumen_indicadores, registros_de_origen, semaforo_segun_umbral
+from monitoreoApp.services import (
+    dias_aviso_vencimiento,
+    recalcular_indicador_de_actividad,
+    registrar_incumplimiento,
+    sincronizar_indicador,
+)
 from .filters import ActividadFilter
 from django.urls import reverse
 from config.utils import recordar_filtros, url_con_filtros, url_listado_actividades, delegacion_del_delegado
@@ -79,18 +84,18 @@ def periodo_elegido(request):
 @login_required
 @role_required('Profesional')
 def dashboard_profesional(request):
-    profesional_actual = None 
+    profesional_actual = None
 
     try:
         if request.user.is_authenticated:
             profesional_actual = Profesional.objects.filter(usuario=request.user).first()
-            
+
         if profesional_actual:
             actividades_asignadas = Actividad.objects.filter(id_profesional=profesional_actual).order_by('-fecha_registro')
             compromisos_tubo = Compromiso.objects.filter(id_funcionario=profesional_actual).order_by('fecha_comprometida')
         else:
             actividades_asignadas = Actividad.objects.all().order_by('-fecha_registro')
-            compromisos_tubo = Compromiso.objects.all().order_by('fecha_comprometida')
+            compromisos_tubo = Compromiso.objects.none()
     except Exception:
         actividades_asignadas = Actividad.objects.all().order_by('-fecha_registro')
         compromisos_tubo = Compromiso.objects.none()
@@ -116,6 +121,47 @@ def dashboard_profesional(request):
     semaforo = mi_avance['desviacion'] if mi_avance else None
     porcentaje_avance = round(mi_avance['cumplimiento']) if mi_avance else 0
 
+    indicadores_profesional = []
+    if profesional_actual and periodo_actual:
+        qs_indicadores = (
+            Indicador.objects.filter(
+                estado=True,
+                meta_id_meta__estado=True,
+                meta_id_meta__id_periodo=periodo_actual,
+                id_funcionario=profesional_actual,
+            )
+            .select_related(
+                'meta_id_meta__id_cargo_item__id_cargo',
+                'meta_id_meta__id_cargo_item__id_item',
+                'meta_id_meta__id_periodo',
+            )
+            .order_by('meta_id_meta__id_cargo_item__id_item__nombre', 'id_indicador')
+        )
+
+        for ind in qs_indicadores:
+            if periodo_actual.esta_abierto:
+                try:
+                    sincronizar_indicador(ind, guardar=True)
+                except Exception:
+                    pass
+
+            meta = ind.meta_id_meta
+            cumplimiento_num = float(ind.cumplimiento or 0)
+            registros = list(registros_de_origen(meta, profesional_actual))
+            indicadores_profesional.append({
+                'indicador': ind,
+                'meta': meta,
+                'item_nombre': meta.id_cargo_item.id_item.nombre,
+                'objetivo': meta.valor_objetivo,
+                'unidad': meta.unidad,
+                'avance': ind.avance,
+                'ajuste': ind.ajuste or 0,
+                'cumplimiento': cumplimiento_num,
+                'cumplida_100': cumplimiento_num >= 100.0,
+                'semaforo': ind.semaforo or semaforo_segun_umbral(cumplimiento_num, periodo_actual),
+                'registros': registros,
+            })
+
     limite_vencimiento = date.today() + timedelta(days=dias_aviso_vencimiento())
     total_proximos = compromisos_tubo.filter(
         fecha_comprometida__gte=date.today(), fecha_comprometida__lte=limite_vencimiento
@@ -125,7 +171,7 @@ def dashboard_profesional(request):
         'total_asignadas': total_asignadas,
         'evidencias_registradas': evidencias_registradas,
         'actividades_asignadas': actividades_asignadas,
-        'semaforo': semaforo, 
+        'semaforo': semaforo,
         'porcentaje_avance': porcentaje_avance,
         'compromisos_tubo': compromisos_tubo,
         'total_proximos_vencer': total_proximos,
@@ -134,6 +180,7 @@ def dashboard_profesional(request):
         'periodos': periodos,
         'mi_avance': mi_avance,
         'sin_metas': sin_metas,
+        'indicadores_profesional': indicadores_profesional,
     }
     return render(request, 'profesional/dashboard_profesional.html', context)
 

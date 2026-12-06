@@ -15,11 +15,11 @@
 {% block contenido %}
 {% include 'parciales/mensajes.html' %}
 <div class="container mt-4 mb-5">
-    
+
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
             <h4 class="fw-bold m-0 texto-guinda">Tablero de Desempeño y Operaciones</h4>
-            <small class="text-muted">Visualización de avance, compromisos y evidencias </small>
+            <small class="text-muted">Visualización de avance, compromisos y evidencias</small>
         </div>
         <div class="d-flex gap-2 flex-wrap justify-content-lg-end align-items-center">
             {% if periodos %}
@@ -41,7 +41,7 @@
             </a>
         </div>
     </div>
-    
+
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             {% if semaforo == 'VERDE' %}
@@ -66,10 +66,10 @@
                 <div class="text-center mb-1">
                     <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Cumplimiento del Periodo</h6>
                 </div>
-                
+
                 <div class="position-relative d-flex justify-content-center align-items-center mt-2" style="height: 110px;">
                     <canvas id="graficoCumplimiento"></canvas>
-                    
+
                     <div class="position-absolute d-flex flex-column align-items-center justify-content-center" style="top: 0; bottom: 0; left: 0; right: 0; pointer-events: none;">
                         <span class="fw-bold text-dark" style="font-size: 1.8rem; line-height: 1;">{{ porcentaje_avance|default:"0" }}%</span>
                         <span class="text-muted" style="font-size: 0.65rem; text-transform: uppercase;">cumplimiento</span>
@@ -78,15 +78,13 @@
             </div>
         </div>
 
-        <!-- Total Actividades -->
         <div class="col-md-2">
             <div class="card shadow-sm border-0 text-center py-3 h-100 redondeado-10">
                 <h6 class="text-muted fw-bold text-uppercase mb-2 texto-080">Actividades</h6>
                 <h3 class="fw-bold text-dark m-0">{{ total_asignadas|default:"0" }}</h3>
             </div>
         </div>
-        
-        <!-- Evidencias Aprobadas -->
+
         <div class="col-md-2">
             <div class="card shadow-sm border-0 text-center py-3 h-100 redondeado-10">
                 <h6 class="text-muted fw-bold text-uppercase mb-2 texto-080">Evidencias</h6>
@@ -129,6 +127,109 @@
         <i class="bi bi-calendar-x me-1"></i> No hay un período de medición vigente, por lo que no se calcula el semáforo de avance diario.
     </div>
     {% endif %}
+
+    <!-- MIS METAS E INDICADORES DEL PERÍODO (HU-06) -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+        <div class="card-header fondo-guinda text-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold m-0 text-white"><i class="bi bi-bullseye me-2"></i>Mis Metas e Indicadores{% if periodo_actual %} · {{ periodo_actual.nombre }}{% endif %}</h6>
+            <span class="badge bg-light text-dark">{{ indicadores_profesional|length }} indicador(es)</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle m-0 texto-090">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4">Ítem / Meta</th>
+                            <th class="text-center">Avance / Objetivo</th>
+                            <th class="text-center">Ajuste</th>
+                            <th class="text-center">Cumplimiento</th>
+                            <th class="text-center">Semáforo</th>
+                            <th class="px-4">Registros que originaron el avance</th>
+                            <th class="text-center px-3">Gráfica</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in indicadores_profesional %}
+                        <tr class="{% if fila.cumplida_100 %}meta-cumplida-100{% endif %}">
+                            <td class="px-4">
+                                <strong>{{ fila.item_nombre }}</strong><br>
+                                <small class="text-muted">Meta #{{ fila.meta.id_meta }} · Pond. {{ fila.meta.ponderador }}%</small>
+                                {% if fila.cumplida_100 %}
+                                    <span class="badge bg-success ms-1">Meta alcanzada (100%+)</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center fw-bold">
+                                {{ fila.avance }} / {{ fila.objetivo }} {{ fila.unidad }}
+                            </td>
+                            <td class="text-center">
+                                {% if fila.ajuste > 0 %}+{% endif %}{{ fila.ajuste }} pts
+                            </td>
+                            <td class="text-center fw-bold {% if fila.cumplida_100 %}text-success{% endif %}">
+                                {{ fila.cumplimiento|floatformat:1 }}%
+                            </td>
+                            <td class="text-center">
+                                {% if fila.semaforo == 'VERDE' %}
+                                    <span class="badge bg-success">Verde</span>
+                                {% elif fila.semaforo == 'AMARILLO' %}
+                                    <span class="badge bg-warning text-dark">Amarillo</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Rojo</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-4">
+                                {% if fila.registros %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered bg-white m-0 texto-080">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Código</th>
+                                                    <th>Solicitud / Acción</th>
+                                                    <th>Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for reg in fila.registros %}
+                                                <tr>
+                                                    <td class="fw-bold text-nowrap">{{ reg.codigo_unico }}</td>
+                                                    <td>{{ reg.solicitud_problema|truncatechars:45 }}</td>
+                                                    <td class="text-nowrap"><span class="badge bg-success">Aprobada</span></td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted small">Sin actividades aprobadas que sumen aún.</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center px-3">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-dark fw-bold"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalGraficoIndicador"
+                                    data-titulo="{{ fila.item_nombre }} (Meta #{{ fila.meta.id_meta }})"
+                                    data-avance="{{ fila.avance }}"
+                                    data-objetivo="{{ fila.objetivo }}"
+                                    data-cumplimiento="{{ fila.cumplimiento|floatformat:1 }}"
+                                    data-unidad="{{ fila.unidad }}"
+                                >
+                                    <i class="bi bi-bar-chart-steps me-1"></i>Ver meta
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No hay metas o indicadores registrados para este período.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
     <!-- NIVEL 2: AGENDA COLECTIVA / TUBO (RF-016) -->
     <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
@@ -181,7 +282,6 @@
             </div>
         </div>
     </div>
-
 
     <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
         <div class="card-header fondo-guinda text-white border-0 py-3">
@@ -247,23 +347,74 @@
     </div>
 </div>
 
+<!-- MODAL POR INDICADOR: PROGRESO DE META VS OBJETIVO -->
+<div class="modal fade" id="modalGraficoIndicador" tabindex="-1" aria-labelledby="modalGraficoIndicadorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header modal-header-rojo-sgr">
+                <h5 class="modal-title fw-bold" id="modalGraficoIndicadorLabel">Progreso de Meta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-2 text-center mb-4">
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-light border">
+                            <small class="text-muted d-block">Avance</small>
+                            <span class="fw-bold texto-guinda" id="avanceModalMeta">0</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-light border">
+                            <small class="text-muted d-block">Meta</small>
+                            <span class="fw-bold text-dark" id="objetivoModalMeta">0</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded bg-light border">
+                            <small class="text-muted d-block">Faltante</small>
+                            <span class="fw-bold text-secondary" id="restanteModalMeta">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-2 d-flex justify-content-between align-items-center">
+                    <span class="small fw-bold text-muted">Avance sobre la meta</span>
+                    <span class="badge bg-dark" id="cumplimientoBadgeModal">0%</span>
+                </div>
+                <div class="position-relative mb-3">
+                    <div class="progress" style="height: 22px; border-radius: 8px;">
+                        <div id="barraProgresoMeta" class="progress-bar fw-bold" role="progressbar" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div style="height: 150px;">
+                    <canvas id="canvasModalIndicador"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const ctx = document.getElementById('graficoCumplimiento');
-    
+
     if (ctx) {
         const avance = parseInt("{{ porcentaje_avance|default:'0' }}");
         const resto = 100 - avance > 0 ? 100 - avance : 0;
         const semaforo = "{{ semaforo|default:'VERDE' }}";
-        
-        let colorPrimario = '#198754'; 
-        
+
+        let colorPrimario = '#198754';
+
         if (semaforo === 'ROJO') {
-            colorPrimario = '#dc3545'; 
+            colorPrimario = '#dc3545';
         } else if (semaforo === 'AMARILLO') {
-            colorPrimario = '#d97706'; 
+            colorPrimario = '#d97706';
         }
         const esCero = avance === 0;
         new Chart(ctx, {
@@ -274,22 +425,84 @@ document.addEventListener('DOMContentLoaded', function () {
                     data: esCero ? [0, 100] : [avance, resto],
                     backgroundColor: esCero ? ['#f3f4f6', '#f3f4f6'] : [colorPrimario, '#f3f4f6'],
                     borderWidth: 0,
-                    cutout: '78%', 
-                    borderRadius: esCero ? 0 : 10 
+                    cutout: '78%',
+                    borderRadius: esCero ? 0 : 10
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }, 
-                    tooltip: { enabled: false } 
+                    legend: { display: false },
+                    tooltip: { enabled: false }
                 },
                 animation: {
                     animateScale: true,
                     animateRotate: true
                 }
             }
+        });
+    }
+
+    const modalEl = document.getElementById('modalGraficoIndicador');
+    const canvasModal = document.getElementById('canvasModalIndicador');
+    let chartModalInstancia = null;
+
+    if (modalEl && canvasModal) {
+        modalEl.addEventListener('show.bs.modal', function (event) {
+            const boton = event.relatedTarget;
+            if (!boton) return;
+
+            const titulo = boton.getAttribute('data-titulo') || 'Indicador';
+            const avanceVal = parseFloat((boton.getAttribute('data-avance') || '0').replace(',', '.')) || 0;
+            const objetivoVal = parseFloat((boton.getAttribute('data-objetivo') || '0').replace(',', '.')) || 0;
+            const cumplimientoVal = parseFloat((boton.getAttribute('data-cumplimiento') || '0').replace(',', '.')) || 0;
+            const unidadVal = boton.getAttribute('data-unidad') || '';
+            const restanteVal = Math.max(0, objetivoVal - avanceVal);
+            const pctBarra = Math.max(0, Math.min(cumplimientoVal, 100));
+            const colorBarra = cumplimientoVal >= 100 ? '#198754' : (cumplimientoVal >= 60 ? '#d97706' : '#C41230');
+
+            document.getElementById('modalGraficoIndicadorLabel').textContent = titulo;
+            document.getElementById('avanceModalMeta').textContent = `${avanceVal} ${unidadVal}`.trim();
+            document.getElementById('objetivoModalMeta').textContent = `${objetivoVal} ${unidadVal}`.trim();
+            document.getElementById('restanteModalMeta').textContent = `${restanteVal} ${unidadVal}`.trim();
+            document.getElementById('cumplimientoBadgeModal').textContent = `${cumplimientoVal.toFixed(1)}%`;
+
+            const barra = document.getElementById('barraProgresoMeta');
+            barra.style.width = `${pctBarra}%`;
+            barra.style.backgroundColor = colorBarra;
+            barra.textContent = `${pctBarra.toFixed(0)}%`;
+
+            if (chartModalInstancia) {
+                chartModalInstancia.destroy();
+            }
+
+            chartModalInstancia = new Chart(canvasModal, {
+                type: 'bar',
+                data: {
+                    labels: ['Avance actual', 'Restante para meta'],
+                    datasets: [{
+                        label: unidadVal || 'Cantidad',
+                        data: [avanceVal, restanteVal],
+                        backgroundColor: [colorBarra, '#dee2e6'],
+                        borderRadius: 6,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
         });
     }
 });
