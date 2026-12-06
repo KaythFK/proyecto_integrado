@@ -361,3 +361,15 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
     background-color: var(--bs-pagination-disabled-bg);
     border-color: var(--bs-pagination-disabled-border-color);
 }
+
+/* Cumplimiento al 100% en indicadores/metas */
+.meta-cumplida-100 {
+    background-color: #d1e7dd !important;
+    border-left: 5px solid #198754 !important;
+    color: #0f5132 !important;
+}
+
+.modal-header-rojo-sgr {
+    background-color: #8B1D19 !important;
+    color: #ffffff !important;
+}
