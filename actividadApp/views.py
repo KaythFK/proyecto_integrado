@@ -158,6 +158,8 @@ def dashboard_profesional(request):
                 'ajuste': ind.ajuste or 0,
                 'cumplimiento': cumplimiento_num,
                 'cumplida_100': cumplimiento_num >= 100.0,
+                'supero_100': cumplimiento_num > 100.0,
+                'tope_120': cumplimiento_num >= 120.0,
                 'semaforo': ind.semaforo or semaforo_segun_umbral(cumplimiento_num, periodo_actual),
                 'registros': registros,
             })

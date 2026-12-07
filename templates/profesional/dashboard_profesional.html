@@ -144,7 +144,7 @@
                             <th class="text-center">Ajuste</th>
                             <th class="text-center">Cumplimiento</th>
                             <th class="text-center">Semáforo</th>
-                            <th class="px-4">Registros que originaron el avance</th>
+                            <th class="text-center">Actividades</th>
                             <th class="text-center px-3">Gráfica</th>
                         </tr>
                     </thead>
@@ -154,8 +154,12 @@
                             <td class="px-4">
                                 <strong>{{ fila.item_nombre }}</strong><br>
                                 <small class="text-muted">Meta #{{ fila.meta.id_meta }} · Pond. {{ fila.meta.ponderador }}%</small>
-                                {% if fila.cumplida_100 %}
-                                    <span class="badge bg-success ms-1">Meta alcanzada (100%+)</span>
+                                {% if fila.tope_120 %}
+                                    <span class="badge bg-primary ms-1">Tope 120% alcanzado</span>
+                                {% elif fila.supero_100 %}
+                                    <span class="badge bg-info text-dark ms-1">Sobre 100% (tope 120%)</span>
+                                {% elif fila.cumplida_100 %}
+                                    <span class="badge bg-success ms-1">Meta alcanzada (100%)</span>
                                 {% endif %}
                             </td>
                             <td class="text-center fw-bold">
@@ -176,31 +180,49 @@
                                     <span class="badge bg-danger">Rojo</span>
                                 {% endif %}
                             </td>
-                            <td class="px-4">
-                                {% if fila.registros %}
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-bordered bg-white m-0 texto-080">
-                                            <thead class="table-light">
-                                                <tr>
-                                                    <th>Código</th>
-                                                    <th>Solicitud / Acción</th>
-                                                    <th>Estado</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {% for reg in fila.registros %}
-                                                <tr>
-                                                    <td class="fw-bold text-nowrap">{{ reg.codigo_unico }}</td>
-                                                    <td>{{ reg.solicitud_problema|truncatechars:45 }}</td>
-                                                    <td class="text-nowrap"><span class="badge bg-success">Aprobada</span></td>
-                                                </tr>
-                                                {% endfor %}
-                                            </tbody>
-                                        </table>
+                            <td class="text-center">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm text-white fw-bold fondo-guinda redondeado-6 btn-ver-actividades"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalActividadesIndicador"
+                                    data-titulo="{{ fila.item_nombre }} (Meta #{{ fila.meta.id_meta }})"
+                                >
+                                    <i class="bi bi-list-check me-1"></i>Ver ({{ fila.registros|length }})
+                                </button>
+                                <template class="datos-actividades-meta">
+                                    {% if fila.registros %}
+                                    <div class="p-3 bg-light rounded-3 border">
+                                        <p class="text-muted mb-2 small fw-bold text-uppercase">Actividades Aprobadas Vinculadas</p>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-bordered bg-white align-middle m-0 texto-085">
+                                                <thead class="table-dark">
+                                                    <tr>
+                                                        <th>Código</th>
+                                                        <th>Solicitud / Problema</th>
+                                                        <th>Acción</th>
+                                                        <th class="text-center">Estado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for reg in fila.registros %}
+                                                    <tr>
+                                                        <td class="fw-bold text-nowrap">{{ reg.codigo_unico }}</td>
+                                                        <td>{{ reg.solicitud_problema }}</td>
+                                                        <td>{{ reg.accion|default:"Sin acción registrada" }}</td>
+                                                        <td class="text-center text-nowrap"><span class="badge bg-success">Aprobada</span></td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
-                                {% else %}
-                                    <span class="text-muted small">Sin actividades aprobadas que sumen aún.</span>
-                                {% endif %}
+                                    {% else %}
+                                    <div class="p-3 bg-light rounded-3 border text-muted fst-italic">
+                                        Sin actividades aprobadas que sumen aún en esta meta.
+                                    </div>
+                                    {% endif %}
+                                </template>
                             </td>
                             <td class="text-center px-3">
                                 <button
@@ -347,6 +369,22 @@
     </div>
 </div>
 
+<!-- MODAL POR INDICADOR: ACTIVIDADES ASOCIADAS -->
+<div class="modal fade" id="modalActividadesIndicador" tabindex="-1" aria-labelledby="modalActividadesIndicadorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white fondo-guinda">
+                <h5 class="modal-title fw-bold" id="modalActividadesIndicadorLabel">Actividades Asociadas</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-start p-4" id="cuerpoModalActividadesIndicador"></div>
+            <div class="modal-footer bg-light justify-content-end border-0">
+                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar Visor</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- MODAL POR INDICADOR: PROGRESO DE META VS OBJETIVO -->
 <div class="modal fade" id="modalGraficoIndicador" tabindex="-1" aria-labelledby="modalGraficoIndicadorLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-md">
@@ -441,6 +479,22 @@ document.addEventListener('DOMContentLoaded', function () {
                     animateRotate: true
                 }
             }
+        });
+    }
+
+    const modalActividades = document.getElementById('modalActividadesIndicador');
+    const cuerpoModalActividades = document.getElementById('cuerpoModalActividadesIndicador');
+
+    if (modalActividades && cuerpoModalActividades) {
+        modalActividades.addEventListener('show.bs.modal', function (event) {
+            const boton = event.relatedTarget;
+            if (!boton) return;
+
+            const titulo = boton.getAttribute('data-titulo') || 'Actividades Asociadas';
+            const tpl = boton.parentElement ? boton.parentElement.querySelector('.datos-actividades-meta') : null;
+
+            document.getElementById('modalActividadesIndicadorLabel').textContent = `Actividades de Meta: ${titulo}`;
+            cuerpoModalActividades.innerHTML = tpl ? tpl.innerHTML : '<div class="p-3 bg-light rounded-3 border text-muted fst-italic">Sin registros disponibles.</div>';
         });
     }
 
