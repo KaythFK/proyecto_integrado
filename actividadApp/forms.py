@@ -105,11 +105,20 @@ class ActividadProfesionalForm(EtiquetaFuncionarioMixin, forms.ModelForm):
                 )
 
             if 'solicitante_profesional' in self.fields and getattr(self.profesional_real, 'id_delegacion_id', None):
-                self.fields['solicitante_profesional'].queryset = Profesional.objects.filter(
+                filtro_solicitante = Q(
                     id_delegacion=self.profesional_real.id_delegacion_id,
                     estado=True,
-                    usuario__groups__name='Profesional'
-                ).distinct().order_by('nombres')
+                    usuario__groups__name__in=['Profesional', 'Delegado'],
+                )
+                if self.instance and self.instance.pk and self.instance.solicitante_profesional_id:
+                    filtro_solicitante |= Q(pk=self.instance.solicitante_profesional_id)
+                self.fields['solicitante_profesional'].queryset = (
+                    Profesional.objects.filter(filtro_solicitante)
+                    .select_related('id_delegacion', 'usuario')
+                    .prefetch_related('usuario__groups')
+                    .distinct()
+                    .order_by('nombres', 'apellido_paterno')
+                )
 
         if 'id_organizacion' in self.fields:
             valor_actual_org = (
@@ -136,6 +145,17 @@ class ActividadProfesionalForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         except CoreValidationError as e:
             msg = str(e.message if hasattr(e, 'message') else e.messages[0])
             self.add_error(campo, msg)
+
+    def clean_solicitante_profesional(self):
+        solicitante = self.cleaned_data.get('solicitante_profesional')
+        if (
+            solicitante
+            and self.profesional_real
+            and getattr(self.profesional_real, 'id_delegacion_id', None)
+            and solicitante.id_delegacion_id != self.profesional_real.id_delegacion_id
+        ):
+            raise forms.ValidationError("Solo puedes seleccionar un solicitante interno de tu misma delegación.")
+        return solicitante
 
     def clean_id_organizacion(self):
         org = self.cleaned_data.get('id_organizacion')
