@@ -1456,18 +1456,34 @@ def informe_de_gestion(periodo, delegacion=None, cargo=None, funcionario=None, h
             sumar(fila['retroalimentado'], por_tipo[fila['tipo']], fila['n'])
 
     ponderado = {}
+    metas_por_funcionario = {}
     indicadores = (Indicador.objects
                    .filter(estado=True, meta_id_meta__estado=True, meta_id_meta__id_periodo=periodo, id_funcionario__in=alcance)
-                   .select_related('meta_id_meta'))
+                   .select_related('id_funcionario', 'meta_id_meta__id_cargo_item__id_item'))
     for indicador in indicadores:
         cumplimiento = cumplimiento_de(indicador)
         if cumplimiento is None:
             continue
-        peso = float(indicador.meta_id_meta.ponderador or 0)
+        meta = indicador.meta_id_meta
+        objetivo_dec = Decimal(str(meta.valor_objetivo or 0))
+        avance_dec = Decimal(str(indicador.avance or 0))
+        ponderador_dec = Decimal(str(meta.ponderador or 0))
+        porcentaje_base = ((avance_dec / objetivo_dec) * Decimal('100.00')).quantize(Decimal('0.01')) if objetivo_dec > 0 else Decimal('0.00')
+        resultado_ponderado = ((porcentaje_base * ponderador_dec) / Decimal('100.00')).quantize(Decimal('0.01'))
+
+        peso = float(ponderador_dec)
         suma = ponderado.setdefault(indicador.id_funcionario_id, [0.0, 0.0])
         suma[0] += cumplimiento * peso
         suma[1] += peso
         datos.setdefault(indicador.id_funcionario_id, {c: 0 for c, _ in COLUMNAS_INFORME})
+
+        metas_por_funcionario.setdefault(indicador.id_funcionario_id, []).append({
+            'meta': f"{etiqueta_meta(meta)} (Meta: {objetivo_dec} {meta.unidad})",
+            'avance': f"{avance_dec} {meta.unidad}",
+            'ponderador': f"{ponderador_dec}%",
+            'formula': f"({avance_dec} / {objetivo_dec}) * 100 * {ponderador_dec}%",
+            'resultado': f"{resultado_ponderado} pts (Cumpl. {round(cumplimiento, 1)}%)",
+        })
 
     incluidos = set(datos) | set(funcionarios_a_monitorear().filter(pk__in=alcance).values_list('pk', flat=True))
     filas = []
@@ -1478,6 +1494,7 @@ def informe_de_gestion(periodo, delegacion=None, cargo=None, funcionario=None, h
         fila['cumplimiento'] = round(suma / peso, 1) if peso else None
         fila['semaforo'] = semaforo_segun_umbral(fila['cumplimiento'], periodo) if peso else None
         fila['funcionario'] = profesional
+        fila['metas_calculo'] = metas_por_funcionario.get(profesional.pk, [])
         filas.append(fila)
 
     suma_total = sum(s for s, _ in ponderado.values())
@@ -1489,7 +1506,6 @@ def informe_de_gestion(periodo, delegacion=None, cargo=None, funcionario=None, h
         'cumplimiento': cumplimiento,
         'semaforo': semaforo_segun_umbral(cumplimiento, periodo) if peso_total else None,
     }
-
 
 def informe_gestion_excel(request, informe, filtros):
     from openpyxl import Workbook
