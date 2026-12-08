@@ -2,7 +2,7 @@ import re
 from datetime import date
 from django import forms
 from administracionApp.models import Profesional
-from config.utils import EtiquetaFuncionarioMixin
+from config.utils import EtiquetaFuncionarioMixin, ControlConcurrenciaMixin
 from .models import CartaTubo, ObservacionCompromiso
 
 class ObservacionRegistroForm(forms.ModelForm):
@@ -21,7 +21,23 @@ class ObservacionRegistroForm(forms.ModelForm):
         }
 
 
-class CartaTuboForm(EtiquetaFuncionarioMixin, forms.ModelForm):
+class CartaTuboForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'delegacion',
+        'fecha_recepcion',
+        'numero_oficina_partes',
+        'destinatario',
+        'remitente',
+        'telefono_contacto',
+        'tema',
+        'fecha_actividad',
+        'encargado',
+        'estado_carta',
+        'pronunciamiento',
+        'derivada_a',
+        'observacion',
+    )
+
     class Meta:
         model = CartaTubo
         fields = [

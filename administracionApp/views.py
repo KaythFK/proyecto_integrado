@@ -403,13 +403,13 @@ def editar_profesional(request, id_profesional):
         datos_antiguos = model_to_dict(profesional)
         form_usuario = UsuarioSeguridadForm(request.POST, instance=usuario_asociado)
         form_profesional = ProfesionalForm(request.POST, instance=profesional)
-        
+
         if form_usuario.is_valid() and form_profesional.is_valid():
             try:
                 with transaction.atomic():
                     email = form_usuario.cleaned_data['email'].lower().strip()
                     nuevo_grupo = form_usuario.cleaned_data['rol']
-                    
+
                     if not usuario_asociado:
                         clave_temporal = generar_clave_segura(10)
                         usuario_asociado = User.objects.create_user(
@@ -423,22 +423,21 @@ def editar_profesional(request, id_profesional):
                         usuario_asociado.username = email
                         usuario_asociado.email = email
                         usuario_asociado.save()
-                    
+
                     asignar_rol(usuario_asociado, nuevo_grupo)
-                    
+
                     prof_actualizado = form_profesional.save(commit=False)
                     prof_actualizado.correo = email
                     prof_actualizado.save()
-                    
-                    # AUDITORIA
+
                     registrar_auditoria(request, "EDICION", "Profesional", prof_actualizado, datos_antiguos)
-                    
+
                     foto_archivo = request.FILES.get('foto_perfil')
                     if foto_archivo:
                         perfil_foto, creado = FotoPerfil.objects.get_or_create(usuario=usuario_asociado)
                         perfil_foto.foto = foto_archivo
                         perfil_foto.save()
-                    
+
                     messages.success(request, f'Datos y permisos de {profesional.nombres} actualizados correctamente.')
                     return redirect('administracionApp:directorio_profesional')
             except Exception as e:
@@ -449,7 +448,7 @@ def editar_profesional(request, id_profesional):
         initial_user = {'email': profesional.correo} if not usuario_asociado else None
         form_usuario = UsuarioSeguridadForm(instance=usuario_asociado, initial=initial_user)
         form_profesional = ProfesionalForm(instance=profesional)
-        
+
     return render(request, 'administrador/profesional/form_profesional.html', {
         'form_usuario': form_usuario,
         'form_profesional': form_profesional,
@@ -543,7 +542,7 @@ def crear_delegacion(request):
 @role_required('Administrador', 'Coordinador')
 def editar_delegacion(request, id_delegacion):
     delegacion = get_object_or_404(Delegacion, id_delegacion=id_delegacion)
-    
+
     if request.method == 'POST':
         datos_antiguos = model_to_dict(delegacion)
         form = DelegacionForm(request.POST, instance=delegacion)
@@ -551,19 +550,20 @@ def editar_delegacion(request, id_delegacion):
             try:
                 with transaction.atomic():
                     delegacion_guardada = form.save()
-                    
-                    # AUDITORIA
+
                     registrar_auditoria(request, "EDICION", "Delegacion", delegacion_guardada, datos_antiguos)
-                    
+
                 messages.success(request, 'La delegación se ha actualizado correctamente.')
                 return redirect('administracionApp:delegaciones')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = DelegacionForm(instance=delegacion)
-        
+
     context = {
-        'form': form, 
+        'form': form,
         'titulo': 'Editar Delegación',
         'url_retorno': obtener_url_retorno(request.user),
     }
@@ -637,27 +637,28 @@ def crear_cargo(request):
     })
 
 @role_required('Administrador', 'Coordinador')
-@login_required    
+@login_required
 def editar_cargo(request, id_cargo):
     cargo = get_object_or_404(Cargo, id_cargo=id_cargo)
-    
+
     if request.method == 'POST':
         datos_antiguos = model_to_dict(cargo)
         form = CargoForm(request.POST, instance=cargo)
         if form.is_valid():
             try:
                 cargo_guardado = form.save()
-                
-                # AUDITORIA
+
                 registrar_auditoria(request, "EDICION", "Cargo", cargo_guardado, datos_antiguos)
-                
+
                 messages.success(request, f'El cargo "{cargo.nombre}" fue actualizado.')
                 return redirect('administracionApp:lista_cargos')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = CargoForm(instance=cargo)
-        
+
     return render(request, 'administrador/cargos/form_cargos.html', {
         'form': form,
         'titulo': 'Editar Cargo'
@@ -1070,24 +1071,25 @@ def crear_vecino(request):
 @login_required
 def editar_vecino(request, id_vecino):
     vecino = get_object_or_404(Vecino, id_vecino=id_vecino)
-    
+
     if request.method == 'POST':
         datos_antiguos = model_to_dict(vecino)
         form = VecinoForm(request.POST, instance=vecino)
         if form.is_valid():
             try:
                 vecino_guardado = form.save()
-                
-                # AUDITORIA
+
                 registrar_auditoria(request, "EDICION", "Vecino", vecino_guardado, datos_antiguos)
-                
+
                 messages.success(request, f'Los datos de "{vecino.nombres}" fueron actualizados.')
                 return redirect('administracionApp:lista_vecinos')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = VecinoForm(instance=vecino)
-        
+
     return render(request, 'administrador/vecinos/form_vecino.html', {
         'form': form,
         'titulo': 'Editar Información del Vecino'

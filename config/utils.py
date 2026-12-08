@@ -11,6 +11,10 @@ from django.shortcuts import redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.timezone import localdate, make_aware
 from decimal import Decimal, InvalidOperation
+import hashlib
+import json
+from django import forms
+
 def validar_y_formatear_rut(rut_ingresado):
     """
     Valida un RUT chileno usando el algoritmo Módulo 11 de forma global 
@@ -945,3 +949,131 @@ def configurar_campo_responsable(campo):
     except Exception:
         campo.queryset = campo.queryset.select_related('id_delegacion')
     campo.label_from_instance = etiqueta_funcionario_responsable
+
+import json
+from django import forms
+
+
+class ControlConcurrenciaMixin:
+    """
+    Detecta si una instancia existente fue modificada en la BD
+    mientras el formulario estaba abierto, usando un campo oculto con hash.
+    """
+    nombre_campo_version = '_version_registro'
+    campos_concurrencia = None  # Opcional: tupla/lista de nombres de campos a vigilar
+
+    def _obtener_campos_vigilados(self):
+        if self.campos_concurrencia:
+            base = self.instance if (self.instance and getattr(self.instance, 'pk', None)) else self
+            return [c for c in self.campos_concurrencia if hasattr(base, c)]
+        return [nombre for nombre in self.fields.keys() if nombre != self.nombre_campo_version]
+    def _calcular_huella_instancia(self, instancia):
+        if not instancia or not getattr(instancia, 'pk', None):
+            return ''
+
+        payload = {}
+        for campo in self._obtener_campos_vigilados():
+            valor = getattr(instancia, campo, None)
+            # Evita falsos conflictos por orden de querysets o tipos no serializables
+            if hasattr(valor, 'pk'):
+                payload[campo] = str(valor.pk)
+            elif hasattr(valor, 'all'):
+                payload[campo] = sorted(str(obj.pk) for obj in valor.all())
+            else:
+                payload[campo] = '' if valor is None else str(valor)
+
+        serializado = json.dumps(payload, sort_keys=True, ensure_ascii=True)
+        return hashlib.sha256(serializado.encode('utf-8')).hexdigest()
+
+    def _obtener_instancia_fresca(self):
+        if not self.instance or not getattr(self.instance, 'pk', None):
+            return None
+        modelo = self.instance.__class__
+        return modelo._default_manager.filter(pk=self.instance.pk).first()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if not (self.instance and getattr(self.instance, 'pk', None)):
+            return
+
+        if self.nombre_campo_version not in self.fields:
+            self.fields[self.nombre_campo_version] = forms.CharField(
+                widget=forms.HiddenInput(),
+                required=False,
+            )
+
+        instancia_fresca = self._obtener_instancia_fresca() or self.instance
+        huella_actual = self._calcular_huella_instancia(instancia_fresca)
+
+        if not self.is_bound:
+            self.initial[self.nombre_campo_version] = huella_actual
+            self.fields[self.nombre_campo_version].initial = huella_actual
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        if not (self.instance and getattr(self.instance, 'pk', None)):
+            return cleaned_data
+
+        version_enviada = (cleaned_data.get(self.nombre_campo_version) or '').strip()
+        instancia_fresca = self._obtener_instancia_fresca()
+
+        if not instancia_fresca:
+            self.add_error(None, "El registro ya no existe o fue eliminado mientras editabas.")
+            return cleaned_data
+
+        huella_bd = self._calcular_huella_instancia(instancia_fresca)
+
+        if version_enviada and huella_bd and version_enviada != huella_bd:
+            self.instance = instancia_fresca
+            self.data = self.data.copy()
+            self.data[self.add_prefix(self.nombre_campo_version)] = huella_bd
+            self.add_error(
+                None,
+                "Este registro fue modificado por otro usuario mientras tenías el formulario abierto. "
+                "No se guardaron tus cambios para evitar sobrescribir; revisa el registro o vuelve a guardar para confirmar."
+            )
+
+        return cleaned_data
+
+
+
+
+def obtener_delegacion_activa_sesion(request):
+    """
+    Obtiene la delegación del delegado y sincroniza su ID en sesión.
+    Para Administrador/Coordinador permite seleccionar o consultar una delegación.
+    """
+    delegacion_usuario = delegacion_del_delegado(request.user)
+    if delegacion_usuario is not None:
+        request.session['delegacion_id'] = delegacion_usuario.pk
+        return delegacion_usuario
+
+    del_param = (request.GET.get('delegacion') or request.POST.get('delegacion') or '').strip()
+    if del_param.isdigit():
+        del_obj = Delegacion.objects.filter(pk=int(del_param), estado=True).first()
+        if del_obj:
+            request.session['delegacion_id'] = del_obj.pk
+            return del_obj
+
+    sesion_id = request.session.get('delegacion_id')
+    if sesion_id:
+        return Delegacion.objects.filter(pk=sesion_id, estado=True).first()
+
+    return None
+
+
+def obtener_delegacion_operativa(request):
+    """Obtiene la delegación activa para Delegado, Profesional o gestores globales."""
+    delegacion = obtener_delegacion_activa_sesion(request)
+    if delegacion:
+        return delegacion
+
+    if request.user.groups.filter(name='Profesional').exists():
+        prof = getattr(request.user, 'profesional', None)
+        if prof and prof.id_delegacion:
+            request.session['delegacion_id'] = prof.id_delegacion.pk
+            return prof.id_delegacion
+
+    return None

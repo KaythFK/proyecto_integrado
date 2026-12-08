@@ -493,6 +493,7 @@ def editar_meta(request, meta_id):
         'url_retorno': obtener_url_retorno(request.user),
     }
     return render(request, 'monitoreo/form_meta.html', context)
+
 @login_required
 @role_required('Administrador', 'Coordinador', 'Delegado')
 def cambiar_estado_meta(request, id_meta):
@@ -582,7 +583,6 @@ def editar_indicador(request, id_indicador):
             try:
                 indicador_modificado = form.save(commit=False)
                 validar_periodo_abierto(indicador_modificado.meta_id_meta)
-                sincronizar_calculos_indicador(indicador_modificado, guardar=False)
 
                 with transaction.atomic():
                     indicador_guardado = indicador_modificado.save() or indicador_modificado
@@ -594,6 +594,8 @@ def editar_indicador(request, id_indicador):
                 messages.error(request, e.message)
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = IndicadorForm(instance=indicador)
 

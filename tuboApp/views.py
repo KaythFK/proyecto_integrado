@@ -470,7 +470,8 @@ def editar_carta(request, id_carta):
             registrar_auditoria(request, "EDICION", "CartaTubo", carta, datos_antiguos)
             messages.success(request, f'La carta {carta.codigo} fue actualizada.')
             return redirect('tuboApp:lista_cartas')
-        messages.error(request, 'Revisa los datos marcados en el formulario.')
+        else:
+            messages.error(request, 'Revisa los datos marcados en el formulario.')
     return render(request, 'administrador/tubo/form_carta.html', {'form': form, 'titulo': f'Editar carta {carta.codigo}', 'carta': carta})
 
 
