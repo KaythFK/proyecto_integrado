@@ -100,11 +100,10 @@ def dashboard_profesional(request):
         actividades_asignadas = Actividad.objects.all().order_by('-fecha_registro')
         compromisos_tubo = Compromiso.objects.none()
 
-    # El período elegido filtra el desempeño (estado, cumplimiento, actividades y evidencias);
-    # el Tubo muestra siempre todos los compromisos, porque es la agenda de trabajo pendiente.
     periodos, periodo_actual = periodo_elegido(request)
     if periodo_actual:
         actividades_asignadas = actividades_asignadas.filter(id_meta__id_periodo=periodo_actual)
+        compromisos_tubo = compromisos_tubo.filter(id_actividad__id_meta__id_periodo=periodo_actual)
 
     total_asignadas = actividades_asignadas.count()
     evidencias_registradas = Evidencia.objects.filter(id_actividad__in=actividades_asignadas).count()
