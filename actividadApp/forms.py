@@ -2,31 +2,32 @@ from django import forms
 from django.db.models import Q
 from .models import Actividad, Evidencia, Validacion, Ausencia, Retroalimentacion, GestionActividad
 from config.utils import (
-    validar_texto_no_vacio, 
-    validar_fecha_no_futura, 
-    validar_profesionales_distintos, 
-    validar_que_sea_delegado, 
-    validar_entero_positivo, 
+    validar_texto_no_vacio,
+    validar_fecha_no_futura,
+    validar_profesionales_distintos,
+    validar_que_sea_delegado,
+    validar_entero_positivo,
     limitar_a_opciones_activas,
     validar_imagen_evidencia,
-    validar_datos_vecino_actividad, 
+    validar_datos_vecino_actividad,
     validar_tope_diario_actividades,
     validar_cierre_semanal,
     validar_periodo_abierto,
     validar_rango_fechas,
     validar_meta_corresponde_a_profesional,
     validar_actividad_permite_evidencias,
-    # <-- Validador modular de imágenes
+    EtiquetaFuncionarioMixin,
+    etiquetar_funcionarios,
+    ControlConcurrenciaMixin,
+    configurar_campo_responsable,
 )
-from datetime import date
+from datetime import date, timedelta
 from administracionApp.models import Periodo, Profesional
 from django.core.exceptions import ObjectDoesNotExist, ValidationError as CoreValidationError
 from django.utils import timezone
-from datetime import timedelta
 from decimal import Decimal
 from monitoreoApp.models import Meta
-from config.utils import EtiquetaFuncionarioMixin, etiquetar_funcionarios
-from config.utils import configurar_campo_responsable
+
 
 def etiqueta_meta(meta):
     try:
@@ -35,10 +36,25 @@ def etiqueta_meta(meta):
         item = f'Meta #{meta.pk}'
     return f"{item} — {meta.valor_objetivo} {meta.unidad} ({meta.id_periodo.nombre})"
 
+
 MENSAJE_TUBO_SIN_ORGANIZACION = 'Para generar un compromiso en el Tubo, selecciona la organización comunitaria.'
 
 
-class ActividadProfesionalForm(EtiquetaFuncionarioMixin, forms.ModelForm):
+class ActividadProfesionalForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'solicitud_problema',
+        'accion',
+        'estado_progreso',
+        'es_coordinacion_preparatoria',
+        'en_tubo',
+        'fecha_comprometida',
+        'fecha_finalizacion',
+        'solicitante_profesional',
+        'solicitante_vecino',
+        'id_meta',
+        'id_organizacion',
+    )
+
     class Meta:
         model = Actividad
         exclude = ['fecha_registro', 'codigo_unico', 'estado', 'id_profesional']
@@ -215,87 +231,22 @@ class ActividadProfesionalForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         return instancia
 
 
-    
-class ActividadForm(EtiquetaFuncionarioMixin, forms.ModelForm):
-    class Meta:
-        model = Actividad
-        exclude = ['codigo_unico', 'estado']
+class ActividadForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'solicitud_problema',
+        'accion',
+        'estado_progreso',
+        'es_coordinacion_preparatoria',
+        'en_tubo',
+        'fecha_comprometida',
+        'fecha_finalizacion',
+        'solicitante_profesional',
+        'solicitante_vecino',
+        'id_profesional',
+        'id_meta',
+        'id_organizacion',
+    )
 
-        widgets = {
-            'solicitud_problema': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Describe el problema o solicitud...'}),
-            'accion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Describe la acción realizada o a tomar...'}),
-            'solicitante_profesional': forms.Select(attrs={'class': 'form-select'}),
-            'solicitante_vecino': forms.Select(attrs={'class': 'form-select'}),
-            'estado_progreso': forms.Select(attrs={'class': 'form-select'}),
-            'es_coordinacion_preparatoria': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
-            'en_tubo': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
-            'id_profesional': forms.Select(attrs={'class': 'form-select'}),
-            'id_meta': forms.Select(attrs={'class': 'form-select'}),
-            'id_organizacion': forms.Select(attrs={'class': 'form-select'}),
-
-            'fecha_comprometida': forms.DateInput(
-                format='%d-%m-%Y',
-                attrs={
-                    'type': 'date',
-                    'class': 'form-control'
-                }
-            ),
-            'fecha_finalizacion': forms.DateInput(
-                format='%d-%m-%Y',
-                attrs={
-                    'type': 'date',
-                    'class': 'form-control'
-                }
-            ),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        hoy = date.today()
-        filtro = Q(id_periodo__estado=True, id_periodo__fecha_inicio__lte=hoy, id_periodo__fecha_termino__gte=hoy)
-        if self.instance.pk and self.instance.id_meta_id:
-            filtro |= Q(pk=self.instance.id_meta_id)
-        self.fields['id_meta'].queryset = self.fields['id_meta'].queryset.filter(filtro)
-        self.fields['id_meta'].label_from_instance = etiqueta_meta
-
-        if 'id_organizacion' in self.fields:
-            valor_actual_org = (
-                self.instance.id_organizacion_id
-                if self.instance and self.instance.pk and self.instance.id_organizacion_id
-                else None
-            )
-            limitar_a_opciones_activas(self.fields['id_organizacion'], valor_actual_org)
-
-        if 'id_profesional' in self.fields:
-            configurar_campo_responsable(self.fields['id_profesional'])
-
-    def clean_id_meta(self):
-        meta = self.cleaned_data.get('id_meta')
-        if meta and not meta.id_periodo.esta_vigente:
-            raise forms.ValidationError(
-                f'El período "{meta.id_periodo.nombre}" de esta meta no está vigente (cerrado o fuera de fecha). '
-                'No se pueden registrar ni modificar actividades en él.'
-            )
-        return meta
-
-    def clean_id_organizacion(self):
-        org = self.cleaned_data.get('id_organizacion')
-        if org and not org.estado:
-            es_misma_instancia = (
-                self.instance and self.instance.pk and self.instance.id_organizacion_id == org.pk
-            )
-            if not es_misma_instancia:
-                raise forms.ValidationError("No puedes seleccionar una organización comunitaria inactiva.")
-        return org
-
-    def clean(self):
-        cleaned_data = super().clean()
-        if cleaned_data.get('en_tubo') and not cleaned_data.get('id_organizacion') and 'id_organizacion' not in self.errors:
-            self.add_error('id_organizacion', MENSAJE_TUBO_SIN_ORGANIZACION)
-        return cleaned_data
-
-    
-class ActividadForm(EtiquetaFuncionarioMixin, forms.ModelForm):
     class Meta:
         model = Actividad
         exclude = ['codigo_unico', 'estado']
@@ -434,8 +385,18 @@ class ActividadDelegadoForm(ActividadForm):
             'profesionales_cargo': profesionales_cargo,
             'metas_cargo': metas_cargo,
         }
-    
-class AusenciaForm(EtiquetaFuncionarioMixin, forms.ModelForm):
+
+
+class AusenciaForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'profesional_ausente',
+        'periodo_ausencia',
+        'tipo_ausencia',
+        'fecha_inicio',
+        'fecha_termino',
+        'dias_computables',
+    )
+
     class Meta:
         model = Ausencia
         fields = ['profesional_ausente', 'periodo_ausencia', 'tipo_ausencia', 'fecha_inicio', 'fecha_termino', 'dias_computables']
@@ -511,8 +472,19 @@ class AusenciaForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         return cleaned_data
 
 
+class RetroalimentacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'tipo',
+        'porcentaje_impacto',
+        'canal_recepcion',
+        'fecha',
+        'retroalimentado',
+        'vecino',
+        'delegacion',
+        'meta',
+        'archivo_respaldo',
+    )
 
-class RetroalimentacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
     class Meta:
         model = Retroalimentacion
         exclude = ['estado', 'receptor']
@@ -622,36 +594,20 @@ class RetroalimentacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         if not archivo:
             raise forms.ValidationError("Debe adjuntar una imagen de respaldo formal.")
         return validar_imagen_evidencia(archivo)
-    def clean_porcentaje_impacto(self):
-        valor = self.cleaned_data.get('porcentaje_impacto')
-        if valor is None or valor <= Decimal('0.00'):
-            raise forms.ValidationError("Debe indicar un porcentaje de impacto mayor a 0%.")
-        if valor > Decimal('30.00'):
-            raise forms.ValidationError("El porcentaje de impacto no puede superar el 30%.")
-        return valor
 
-    def clean_canal_recepcion(self):
-        return validar_texto_no_vacio(self.cleaned_data.get('canal_recepcion'), "El canal de recepción")
 
-    def clean_fecha(self):
-        return validar_fecha_no_futura(self.cleaned_data.get('fecha'))
+class EvidenciaForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = ('archivo_foto',)
 
-    def clean_archivo_respaldo(self):
-        archivo = self.cleaned_data.get('archivo_respaldo')
-        if not archivo:
-            raise forms.ValidationError("Debe adjuntar una imagen de respaldo formal.")
-        return validar_imagen_evidencia(archivo)
-    
-class EvidenciaForm(forms.ModelForm):
     class Meta:
         model = Evidencia
         exclude = ['estado', 'metadatos', 'estado_revision', 'id_actividad']
-        
+
         labels = {
             'archivo_foto': 'Fotografía de Evidencia',
             'id_actividad': 'Actividad Asociada',
         }
-        
+
         widgets = {
             'archivo_foto': forms.ClearableFileInput(attrs={'class': 'form-control', 'required': True}),
             'id_actividad': forms.Select(attrs={'class': 'form-select', 'required': True}),
@@ -663,6 +619,8 @@ class EvidenciaForm(forms.ModelForm):
 
 
 class EvidenciaAdminForm(EvidenciaForm):
+    campos_concurrencia = ('archivo_foto', 'id_actividad')
+
     class Meta(EvidenciaForm.Meta):
         exclude = ['estado', 'metadatos', 'estado_revision']
 
@@ -682,12 +640,13 @@ class EvidenciaAdminForm(EvidenciaForm):
         return actividad
 
 
+class ValidacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = ('decision', 'observacion', 'version')
 
-class ValidacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
     class Meta:
         model = Validacion
         exclude = ['estado', 'resultado']
-        
+
         labels = {
             'decision': 'Decisión de Validación',
             'observacion': 'Observaciones (Opcional)',
@@ -695,12 +654,11 @@ class ValidacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
             'id_evidencia': 'Evidencia Asociada',
             'id_validador': 'Profesional Validador',
         }
-        
+
         widgets = {
             'decision': forms.Select(attrs={'class': 'form-select', 'required': True}),
             'observacion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Detalles o comentarios de la validación...'}),
             'version': forms.NumberInput(attrs={'class': 'form-control', 'min': '1', 'required': True}),
-            # Los hacemos ocultos o de solo lectura para que se autocomlenen de forma segura
             'id_evidencia': forms.HiddenInput(),
             'id_validador': forms.HiddenInput(),
         }
@@ -715,12 +673,13 @@ class ValidacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         return validar_entero_positivo(version, "La versión")
 
 
+class GestionActividadForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = ('tipo_gestion', 'subtipo_gestion', 'fecha_ejecucion', 'descripcion')
 
-class GestionActividadForm(forms.ModelForm):
     class Meta:
         model = GestionActividad
         fields = ['tipo_gestion', 'subtipo_gestion', 'fecha_ejecucion', 'descripcion']
-        
+
         widgets = {
             'tipo_gestion': forms.Select(attrs={
                 'class': 'form-select',
@@ -728,16 +687,16 @@ class GestionActividadForm(forms.ModelForm):
             }),
             'subtipo_gestion': forms.Select(attrs={'class': 'form-select'}),
             'fecha_ejecucion': forms.DateInput(attrs={
-                'class': 'form-control', 
+                'class': 'form-control',
                 'type': 'date'
             }),
             'descripcion': forms.Textarea(attrs={
-                'class': 'form-control', 
-                'rows': 4, 
+                'class': 'form-control',
+                'rows': 4,
                 'placeholder': 'Detalla las acciones realizadas durante esta gestión...'
             }),
         }
-        
+
         labels = {
             'tipo_gestion': 'Tipo de Gestión (*)',
             'subtipo_gestion': 'Subtipo de Gestión',

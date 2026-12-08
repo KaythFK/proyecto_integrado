@@ -41,6 +41,9 @@
 
             <form method="POST" id="formInscribirBeneficiarios" novalidate>
                 {% csrf_token %}
+                {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                {% endfor %}
 
                 {% if form.non_field_errors %}
                     <div class="alert alert-danger shadow-sm mb-4">

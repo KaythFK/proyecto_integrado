@@ -35,6 +35,9 @@
 
         <form method="POST" novalidate>
             {% csrf_token %}
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+            {% endfor %}
 
             {% for error in form.non_field_errors %}
                 <div class="alert alert-danger">{{ error }}</div>

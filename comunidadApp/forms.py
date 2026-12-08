@@ -1,6 +1,8 @@
+from datetime import date
 from django import forms
-from django.core.exceptions import ValidationError as CoreValidationError
-from .models import OrganizacionComunitaria, AfiliacionVecino, CargaFamiliar, VinculoFamiliar, CelebracionDelegacion, BeneficiarioCelebracion
+from django.core.exceptions import ValidationError, ValidationError as CoreValidationError
+from django.db.models import Q
+from administracionApp.models import Vecino, Profesional
 from config.utils import (
     validar_y_formatear_rut,
     validar_texto_no_vacio,
@@ -11,18 +13,36 @@ from config.utils import (
     validar_fecha_no_pasada,
     limitar_a_opciones_activas,
     configurar_campo_responsable,
+    ControlConcurrenciaMixin,
 )
-from datetime import date
-from django.core.exceptions import ValidationError
-from administracionApp.models import Vecino, Profesional
-from django import forms
-from django.core.exceptions import ValidationError
-from .models import CatalogoCelebracion, Celebracion
-from django.db.models import Q
+from .models import (
+    OrganizacionComunitaria,
+    AfiliacionVecino,
+    CargaFamiliar,
+    VinculoFamiliar,
+    CelebracionDelegacion,
+    BeneficiarioCelebracion,
+    CatalogoCelebracion,
+    Celebracion,
+)
 
 
+class OrganizacionComunitariaForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'nombre',
+        'tipo',
+        'subtipo',
+        'direccion',
+        'territorio',
+        'socios_activos',
+        'fecha_formacion',
+        'fecha_inscripcion_reg_date',
+        'n_reg_pj',
+        'n_reg_dir',
+        'id_delegacion',
+        'organizacion_matriz',
+    )
 
-class OrganizacionComunitariaForm(forms.ModelForm):
     class Meta:
         model = OrganizacionComunitaria
         exclude = ['estado']
@@ -177,7 +197,15 @@ class OrganizacionComunitariaForm(forms.ModelForm):
 
         return cleaned_data
 
-class AfiliacionVecinoForm(forms.ModelForm):
+
+class AfiliacionVecinoForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'vecino',
+        'organizacion',
+        'cargo_organizacion',
+        'fecha_ingreso',
+    )
+
     class Meta:
         model = AfiliacionVecino
         exclude = ['estado']
@@ -207,8 +235,6 @@ class AfiliacionVecinoForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         if 'organizacion' in self.fields:
-            # CA2: Permitir cualquier organización funcional activa de la comuna,
-            # más organizaciones territoriales activas (filtradas por delegación si aplica).
             qs_funcionales = OrganizacionComunitaria.objects.filter(
                 estado=True,
                 tipo=OrganizacionComunitaria.TipoOrganizacion.FUNCIONAL,
@@ -282,7 +308,17 @@ class AfiliacionVecinoForm(forms.ModelForm):
         return cleaned_data
 
 
-class CargaFamiliarForm(forms.ModelForm):
+class CargaFamiliarForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'rut',
+        'nombres',
+        'apellido_paterno',
+        'apellido_materno',
+        'fecha_nacimiento',
+        'genero',
+        'padres_separados',
+    )
+
     class Meta:
         model = CargaFamiliar
         fields = [
@@ -368,7 +404,14 @@ class CargaFamiliarForm(forms.ModelForm):
         return validar_fecha_no_futura(self.cleaned_data.get('fecha_nacimiento'))
 
 
-class VincularCargaForm(forms.ModelForm):
+class VincularCargaForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'familiar',
+        'parentesco',
+        'vive_con_este_vecino',
+        'observacion_custodia',
+    )
+
     class Meta:
         model = VinculoFamiliar
         fields = [
@@ -439,7 +482,9 @@ class VincularCargaForm(forms.ModelForm):
         return cleaned_data
 
 
-class CatalogoCelebracionForm(forms.ModelForm):
+class CatalogoCelebracionForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = ('nombre',)
+
     class Meta:
         model = CatalogoCelebracion
         fields = ['nombre']
@@ -463,7 +508,14 @@ class CatalogoCelebracionForm(forms.ModelForm):
         return nombre
 
 
-class CelebracionForm(forms.ModelForm):
+class CelebracionForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'tipo',
+        'nombre',
+        'fecha_tentativa',
+        'descripcion',
+    )
+
     class Meta:
         model = Celebracion
         fields = ['tipo', 'nombre', 'fecha_tentativa', 'descripcion']
@@ -507,7 +559,13 @@ class CelebracionForm(forms.ModelForm):
         return fecha
 
 
-class CelebracionDelegacionForm(forms.ModelForm):
+class CelebracionDelegacionForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'activa',
+        'fecha_ejecucion',
+        'lugar',
+    )
+
     class Meta:
         model = CelebracionDelegacion
         fields = ['activa', 'fecha_ejecucion', 'lugar']
@@ -558,7 +616,6 @@ class CelebracionDelegacionForm(forms.ModelForm):
             self.add_error('lugar', 'Debes indicar el lugar o recinto donde se realizará el evento.')
 
         return cleaned_data
-
 
 
 class InscribirBeneficiariosForm(forms.Form):

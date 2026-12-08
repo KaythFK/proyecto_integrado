@@ -1,23 +1,31 @@
+from datetime import date
 from django import forms
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, ValidationError as CoreValidationError
 from django.db.models import Q
 from administracionApp.models import CargoItem
-from datetime import date
-
-from .models import Meta, Indicador, ReglaAlerta
-from config.utils import limitar_a_opciones_activas
-from django.core.exceptions import ValidationError as CoreValidationError
-from django.db.models import Q
 from config.utils import (
+    limitar_a_opciones_activas,
     validar_texto_no_vacio,
     validar_periodo_abierto,
     validar_datos_meta,
     validar_fechas_meta_en_periodo,
+    EtiquetaFuncionarioMixin,
+    ControlConcurrenciaMixin,
 )
-from config.utils import EtiquetaFuncionarioMixin
+from .models import Meta, Indicador, ReglaAlerta
 
 
-class MetaForm(forms.ModelForm):
+class MetaForm(ControlConcurrenciaMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'valor_objetivo',
+        'unidad',
+        'ponderador',
+        'id_cargo_item',
+        'id_periodo',
+        'fecha_inicio',
+        'fecha_termino',
+    )
+
     class Meta:
         model = Meta
         exclude = ['estado', 'version', 'autor']
@@ -71,7 +79,6 @@ class MetaForm(forms.ModelForm):
                 raise forms.ValidationError(
                     f'El período "{periodo.nombre}" está cerrado. Debe reabrirse antes de crear o modificar sus metas.'
                 )
-            # Reutilizamos también validar_periodo_abierto simulando el vínculo id_periodo
             try:
                 validar_periodo_abierto(type('TmpMeta', (), {'id_periodo': periodo})())
             except CoreValidationError as e:
@@ -111,11 +118,19 @@ class MetaForm(forms.ModelForm):
         return cleaned_data
 
 
-class IndicadorForm(EtiquetaFuncionarioMixin, forms.ModelForm):
+class IndicadorForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'cumplimiento',
+        'ponderacion',
+        'ajuste',
+        'semaforo',
+        'meta_id_meta',
+    )
+
     class Meta:
         model = Indicador
         exclude = ['estado', 'fecha_calculo', 'avance']
-        
+
         labels = {
             'avance': 'Avance Actual',
             'cumplimiento': 'Cumplimiento (%)',
@@ -124,7 +139,7 @@ class IndicadorForm(EtiquetaFuncionarioMixin, forms.ModelForm):
             'semaforo': 'Semáforo de Estado',
             'meta_id_meta': 'Meta Asociada',
         }
-        
+
         widgets = {
             'avance': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', 'placeholder': 'Ej: 100.00'}),
             'cumplimiento': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', 'max': '120', 'placeholder': 'Ej: 85.50'}),
@@ -153,28 +168,38 @@ class IndicadorForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         return ponderacion
 
 
-class MetaAsignacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
+class MetaAsignacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
+    campos_concurrencia = (
+        'valor_objetivo',
+        'unidad',
+        'ponderador',
+        'id_cargo_item',
+        'id_periodo',
+        'fecha_inicio',
+        'fecha_termino',
+    )
+
     class Meta:
         model = Meta
-        exclude = ['estado', 'version'] # La versión se asigna por código (KAN-208)
+        exclude = ['estado', 'version']
         widgets = {
             'valor_objetivo': forms.NumberInput(attrs={
-                'class': 'form-control borde-gris', 
-                'step': '0.01', 
+                'class': 'form-control borde-gris',
+                'step': '0.01',
                 'min': '0.01',
                 'placeholder': 'Ej: 100.00',
                 'required': True
             }),
             'unidad': forms.TextInput(attrs={
-                'class': 'form-control borde-gris', 
+                'class': 'form-control borde-gris',
                 'placeholder': 'Ej: Porcentaje, Cantidad, Horas...',
                 'required': True
             }),
             'ponderador': forms.NumberInput(attrs={
-                'class': 'form-control borde-gris', 
-                'step': '0.01', 
-                'min': '0.01', 
-                'max': '100', 
+                'class': 'form-control borde-gris',
+                'step': '0.01',
+                'min': '0.01',
+                'max': '100',
                 'placeholder': 'Ej: 25.00',
                 'required': True
             }),
@@ -193,7 +218,6 @@ class MetaAsignacionForm(EtiquetaFuncionarioMixin, forms.ModelForm):
         periodo = cleaned_data.get('id_periodo')
 
         try:
-            # Llamamos a tu función de utils.py existente (KAN-203)
             validar_datos_meta(valor, ponderador, f_inicio, f_termino, periodo)
         except ValidationError as e:
             raise forms.ValidationError(e.message)

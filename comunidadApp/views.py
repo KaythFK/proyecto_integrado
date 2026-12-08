@@ -1,26 +1,45 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Q
+from django.db.models import Q, Case, When, Value, IntegerField, Count
 from django.db import transaction
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.forms.models import model_to_dict
-from usuariosApp.decorators import role_required
-from .models import OrganizacionComunitaria, AfiliacionVecino, CargaFamiliar, VinculoFamiliar, Celebracion, CelebracionDelegacion, CatalogoCelebracion, BeneficiarioCelebracion
-from .forms import OrganizacionComunitariaForm, AfiliacionVecinoForm, CargaFamiliarForm, VincularCargaForm, CatalogoCelebracion, CelebracionForm
-from administracionApp.models import Profesional, Auditoria, Vecino
-from config.utils import delegacion_del_profesional, paginar
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.db.models import Case, When, Value, IntegerField
 from django.core.exceptions import ValidationError
-from administracionApp.models import Delegacion
-from config.utils import delegacion_del_delegado
-from .forms import CelebracionDelegacionForm
 from django.utils import timezone
-from .models import BeneficiarioCelebracion, CelebracionDelegacion, CargaFamiliar
-from .forms import InscribirBeneficiariosForm
 from django.urls import reverse
+from django.http import JsonResponse
 import json
-from django.db.models import Count, Q
+
+from usuariosApp.decorators import role_required
+from .models import (
+    OrganizacionComunitaria,
+    AfiliacionVecino,
+    CargaFamiliar,
+    VinculoFamiliar,
+    Celebracion,
+    CelebracionDelegacion,
+    CatalogoCelebracion,
+    BeneficiarioCelebracion,
+)
+from .forms import (
+    OrganizacionComunitariaForm,
+    AfiliacionVecinoForm,
+    CargaFamiliarForm,
+    VincularCargaForm,
+    CelebracionForm,
+    CelebracionDelegacionForm,
+    InscribirBeneficiariosForm,
+)
+from administracionApp.models import Profesional, Auditoria, Vecino, Delegacion
+from config.utils import (
+    delegacion_del_profesional,
+    delegacion_del_delegado,
+    obtener_delegacion_activa_sesion,
+    obtener_delegacion_operativa,
+    paginar,
+    validar_y_formatear_rut,
+)
 
 
 # --- FUNCIÓN AUXILIAR DE AUDITORÍA ---
@@ -34,11 +53,11 @@ def registrar_auditoria(request, evento, entidad, objeto_instancia, datos_anteri
             print(f"Auditoría omitida: {request.user} no tiene un perfil de funcionario asociado.")
             return
         identificador = getattr(objeto_instancia, 'pk', 0)
-        
+
         diccionario_nuevo = model_to_dict(objeto_instancia)
         datos_nuevos_limpios = {k: str(v) for k, v in diccionario_nuevo.items()}
         datos_nuevos_limpios['descripcion_legible'] = str(objeto_instancia)
-        
+
         datos_anteriores_limpios = None
         if datos_anteriores:
             datos_anteriores_limpios = {k: str(v) for k, v in datos_anteriores.items()}
@@ -58,9 +77,6 @@ def registrar_auditoria(request, evento, entidad, objeto_instancia, datos_anteri
 
 
 # --- CRUD ORGANIZACIONES COMUNITARIAS ---
-
-
-
 
 @login_required
 @role_required('Administrador', 'Profesional')
@@ -198,11 +214,7 @@ def cambiar_estado_organizacion(request, id_organizacion):
     return redirect('comunidadApp:lista_organizaciones')
 
 
-
 # --- CRUD AFILIACIONES DE VECINOS ---
-
-
-
 
 def _resolver_next_seguro(request, fallback_url):
     siguiente = (request.POST.get('next') or request.GET.get('next') or '').strip()
@@ -373,12 +385,6 @@ def cambiar_estado_afiliacion(request, id_afiliacion):
         return redirect(_resolver_next_seguro(request, 'comunidadApp:lista_afiliaciones'))
 
     return redirect('comunidadApp:lista_afiliaciones')
-
-
-from django.http import JsonResponse
-from django.core.exceptions import ValidationError
-from config.utils import validar_y_formatear_rut
-from .forms import OrganizacionComunitariaForm, AfiliacionVecinoForm, CargaFamiliarForm, VincularCargaForm
 
 
 @login_required
@@ -714,6 +720,7 @@ def cambiar_estado_vinculo(request, id_vinculo):
 
     return redirect('comunidadApp:lista_vinculos')
 
+
 @login_required
 @role_required('Administrador', 'Profesional', 'Delegado', 'Coordinador')
 def detalle_organizacion(request, id_organizacion):
@@ -731,7 +738,6 @@ def detalle_organizacion(request, id_organizacion):
     organizacion = get_object_or_404(qs_base, id_organizacion=id_organizacion)
     query = (request.GET.get('q') or '').strip()
 
-    # Prioriza cargos de directiva al inicio de la nómina (CA3 / KAN-364)
     prioridad_cargo = Case(
         When(cargo_organizacion__icontains='president', then=Value(1)),
         When(cargo_organizacion__icontains='secretari', then=Value(2)),
@@ -836,7 +842,7 @@ def panel_profesional(request):
         'rol_menu': 'profesional',
     })
 
-#Vistas Celebraciones
+
 # --- VISTAS CELEBRACIONES ---
 
 @login_required
@@ -851,7 +857,6 @@ def lista_celebraciones(request):
         .order_by('-estado', '-fecha_tentativa', '-id_celebracion')
     )
 
-    # CA3 (KAN-400): Delegaciones y profesionales visualizan solo celebraciones globales activas
     if not es_gestor:
         celebraciones = celebraciones.filter(estado=True, tipo__estado=True)
 
@@ -906,6 +911,7 @@ def crear_celebracion(request):
         'titulo': 'Crear Celebración Global',
     })
 
+
 @login_required
 @role_required('Administrador', 'Coordinador')
 def editar_celebracion(request, id_celebracion):
@@ -938,6 +944,7 @@ def editar_celebracion(request, id_celebracion):
         'titulo': 'Editar Celebración Global',
     })
 
+
 @login_required
 @role_required('Administrador', 'Coordinador')
 def cambiar_estado_celebracion(request, id_celebracion):
@@ -957,30 +964,6 @@ def cambiar_estado_celebracion(request, id_celebracion):
     return redirect('comunidadApp:lista_celebraciones')
 
 
-def _obtener_delegacion_activa_sesion(request):
-    """
-    [KAN-406] Obtiene la delegación del delegado y sincroniza su ID en sesión.
-    Para Administrador/Coordinador permite seleccionar o consultar una delegación.
-    """
-    delegacion_usuario = delegacion_del_delegado(request.user)
-    if delegacion_usuario is not None:
-        request.session['delegacion_id'] = delegacion_usuario.pk
-        return delegacion_usuario
-
-    del_param = (request.GET.get('delegacion') or request.POST.get('delegacion') or '').strip()
-    if del_param.isdigit():
-        del_obj = Delegacion.objects.filter(pk=int(del_param), estado=True).first()
-        if del_obj:
-            request.session['delegacion_id'] = del_obj.pk
-            return del_obj
-
-    sesion_id = request.session.get('delegacion_id')
-    if sesion_id:
-        return Delegacion.objects.filter(pk=sesion_id, estado=True).first()
-
-    return None
-
-
 # ==========================================
 # HU-41: CELEBRACIONES POR DELEGACIÓN (CA1 - CA3)
 # ==========================================
@@ -990,7 +973,7 @@ def _obtener_delegacion_activa_sesion(request):
 def panel_celebraciones_delegacion(request):
     query = (request.GET.get('q') or '').strip()
     es_gestor_global = request.user.groups.filter(name__in=['Administrador', 'Coordinador']).exists()
-    delegacion = _obtener_delegacion_activa_sesion(request)
+    delegacion = obtener_delegacion_activa_sesion(request)
 
     if not delegacion and not es_gestor_global:
         messages.error(request, 'No tienes una delegación asignada para administrar celebraciones locales.')
@@ -1050,7 +1033,7 @@ def panel_celebraciones_delegacion(request):
 def toggle_celebracion_delegacion(request, id_celebracion):
     if request.method == 'POST':
         es_gestor_global = request.user.groups.filter(name__in=['Administrador', 'Coordinador']).exists()
-        delegacion = _obtener_delegacion_activa_sesion(request)
+        delegacion = obtener_delegacion_activa_sesion(request)
         profesional_actual = getattr(request.user, 'profesional', None)
 
         if not delegacion and not es_gestor_global:
@@ -1095,7 +1078,7 @@ def toggle_celebracion_delegacion(request, id_celebracion):
 @role_required('Delegado', 'Administrador', 'Coordinador')
 def configurar_celebracion_delegacion(request, id_celebracion):
     es_gestor_global = request.user.groups.filter(name__in=['Administrador', 'Coordinador']).exists()
-    delegacion = _obtener_delegacion_activa_sesion(request)
+    delegacion = obtener_delegacion_activa_sesion(request)
     profesional_actual = getattr(request.user, 'profesional', None)
 
     if not delegacion and not es_gestor_global:
@@ -1147,20 +1130,6 @@ def configurar_celebracion_delegacion(request, id_celebracion):
         'titulo': f'Configurar Evento Local — {celebracion.nombre}',
     })
 
-def _obtener_delegacion_operativa(request):
-    """Obtiene la delegación activa para Delegado, Profesional o gestores globales."""
-    delegacion = _obtener_delegacion_activa_sesion(request)
-    if delegacion:
-        return delegacion
-
-    if request.user.groups.filter(name='Profesional').exists():
-        prof = getattr(request.user, 'profesional', None)
-        if prof and prof.id_delegacion:
-            request.session['delegacion_id'] = prof.id_delegacion.pk
-            return prof.id_delegacion
-
-    return None
-
 
 # ==========================================
 # HU-42: BENEFICIARIOS Y AUDITORÍA DE ENTREGAS (CA1 - CA3)
@@ -1170,7 +1139,7 @@ def _obtener_delegacion_operativa(request):
 @role_required('Profesional', 'Delegado', 'Administrador', 'Coordinador')
 def panel_beneficiarios_celebracion(request):
     es_gestor_global = request.user.groups.filter(name__in=['Administrador', 'Coordinador']).exists()
-    delegacion = _obtener_delegacion_operativa(request)
+    delegacion = obtener_delegacion_operativa(request)
 
     if not delegacion and not es_gestor_global:
         messages.error(request, 'No tienes una delegación asignada para gestionar beneficiarios de celebraciones.')
@@ -1291,7 +1260,7 @@ def panel_beneficiarios_celebracion(request):
 @role_required('Profesional', 'Delegado', 'Administrador', 'Coordinador')
 def inscribir_beneficiarios_celebracion(request, id_cel_delegacion):
     es_gestor_global = request.user.groups.filter(name__in=['Administrador', 'Coordinador']).exists()
-    delegacion = _obtener_delegacion_operativa(request)
+    delegacion = obtener_delegacion_operativa(request)
 
     qs_evento = CelebracionDelegacion.objects.filter(pk=id_cel_delegacion).select_related(
         'celebracion',
@@ -1460,7 +1429,7 @@ def gestion_beneficios_admin(request):
 def auditar_entrega_beneficiario(request, id_beneficiario_cel):
     if request.method == 'POST':
         es_gestor_global = request.user.groups.filter(name__in=['Administrador', 'Coordinador']).exists()
-        delegacion = _obtener_delegacion_operativa(request)
+        delegacion = obtener_delegacion_operativa(request)
 
         qs = BeneficiarioCelebracion.objects.filter(pk=id_beneficiario_cel).select_related(
             'celebracion_delegacion__delegacion',

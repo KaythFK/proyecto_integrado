@@ -267,10 +267,12 @@ def editar_actividad(request, id_actividad):
             registrar_auditoria(request, "EDICION", "Actividad", actividad_guardada, datos_antiguos)
             messages.success(request, 'Actividad actualizada correctamente.')
             return redirect(url_con_filtros(request, 'actividadApp:listar_actividades'))
+        else:
+            messages.error(request, 'Por favor corrige los errores del formulario.')
     else:
         form = ActividadForm(instance=actividad)
     return render(request, 'profesional/registrar_actividad.html', {
-        'form': form, 
+        'form': form,
         'titulo': f'Editar Actividad: {actividad.codigo_unico}'
     })
 
@@ -504,7 +506,7 @@ def editar_actividad_delegado(request, id_actividad):
     bloqueo = rechazar_si_aprobada(request, actividad, 'actividadApp:actividades_delegacion')
     if bloqueo:
         return bloqueo
-    
+
     if request.method == 'POST':
         datos_antiguos = model_to_dict(actividad)
         form = ActividadDelegadoForm(request.POST, instance=actividad, delegacion=delegacion_actual)
@@ -513,7 +515,7 @@ def editar_actividad_delegado(request, id_actividad):
                 with transaction.atomic():
                     actividad_guardada = form.save()
                     registrar_auditoria(request, "EDICION", "Actividad", actividad_guardada, datos_antiguos)
-                    
+
                     if actividad_guardada.en_tubo:
                         compromiso, created = Compromiso.objects.get_or_create(
                             id_actividad=actividad_guardada,
@@ -526,7 +528,7 @@ def editar_actividad_delegado(request, id_actividad):
                         )
                         if created:
                             registrar_auditoria(request, "CREACION", "Compromiso", compromiso)
-                            
+
                     messages.success(request, f'La actividad {actividad_guardada.codigo_unico} fue actualizada correctamente.')
                     return redirect(url_con_filtros(request, 'actividadApp:actividades_delegacion'))
             except Exception as e:
@@ -538,7 +540,8 @@ def editar_actividad_delegado(request, id_actividad):
 
     context = {
         'form': form,
-        'titulo': f'Editar Actividad: {actividad.codigo_unico}'
+        'titulo': f'Editar Actividad: {actividad.codigo_unico}',
+        'filtro_metas_data': form.datos_filtro_metas(),
     }
     return render(request, 'delegado/form_actividad.html', context)
 
@@ -715,6 +718,8 @@ def editar_ausencia(request, id_ausencia):
                 return redirect('actividadApp:lista_ausencias')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = AusenciaForm(instance=ausencia, delegacion=delegacion)
 
@@ -866,6 +871,8 @@ def editar_retroalimentacion(request, id_retroalimentacion):
                 return redirect('actividadApp:lista_retroalimentaciones')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = RetroalimentacionForm(instance=retro, delegacion=delegado_prof.id_delegacion)
 
@@ -1015,10 +1022,9 @@ def editar_evidencia(request, id_evidencia):
     bloqueo = rechazar_si_aprobada(request, evidencia.id_actividad, 'actividadApp:lista_evidencias')
     if bloqueo:
         return bloqueo
-    
+
     if request.method == 'POST':
         datos_antiguos = model_to_dict(evidencia)
-        # Se incluye request.FILES por si editan y cambian la foto
         form = EvidenciaForm(request.POST, request.FILES, instance=evidencia)
         if form.is_valid():
             try:
@@ -1029,9 +1035,11 @@ def editar_evidencia(request, id_evidencia):
                 return redirect('actividadApp:lista_evidencias')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = EvidenciaForm(instance=evidencia)
-        
+
     return render(request, 'administrador/evidencias/form_evidencia.html', {
         'form': form,
         'titulo': 'Editar Evidencia'
@@ -1234,7 +1242,7 @@ def crear_validacion(request):
 @role_required('Administrador', 'Delegado')
 def editar_validacion(request, id_validacion):
     validacion = get_object_or_404(Validacion, pk=id_validacion)
-    
+
     if request.method == 'POST':
         datos_antiguos = model_to_dict(validacion)
         form = ValidacionForm(request.POST, instance=validacion)
@@ -1242,7 +1250,6 @@ def editar_validacion(request, id_validacion):
             try:
                 with transaction.atomic():
                     validacion_guardada = form.save()
-                    # La evidencia toma el estado de la nueva decisión; al guardarla se recalcula el avance.
                     evidencia = validacion_guardada.id_evidencia
                     nuevo_estado = {'APROBADO': 'APROBADO', 'RECHAZADO': 'RECHAZADO'}.get(validacion_guardada.decision, 'REVISADO')
                     if validacion_guardada.estado and evidencia.estado_revision != nuevo_estado:
@@ -1255,9 +1262,11 @@ def editar_validacion(request, id_validacion):
                 return redirect('actividadApp:lista_validaciones')
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = ValidacionForm(instance=validacion)
-        
+
     return render(request, 'administrador/validaciones/form_validacion.html', {
         'form': form,
         'titulo': 'Editar Validación'
@@ -1356,25 +1365,24 @@ def editar_gestion(request, id_gestion):
     bloqueo = rechazar_si_aprobada(request, gestion.actividad, reverse('actividadApp:lista_gestiones', args=[gestion.actividad_id]))
     if bloqueo:
         return bloqueo
-    
+
     if request.method == 'POST':
-        datos_antiguos = model_to_dict(gestion) # --- AUDITORÍA ---
+        datos_antiguos = model_to_dict(gestion)
         form = GestionActividadForm(request.POST, instance=gestion)
         if form.is_valid():
             try:
                 with transaction.atomic():
                     gestion_guardada = form.save()
-                    
-                    # --- AUDITORÍA ---
                     registrar_auditoria(request, "EDICION", "GestionActividad", gestion_guardada, datos_antiguos)
-                    
                 messages.success(request, 'La gestión fue actualizada correctamente.')
                 return redirect('actividadApp:lista_gestiones', id_actividad=gestion.actividad.id_actividad)
             except Exception as e:
                 messages.error(request, f'Error al actualizar: {str(e)}')
+        else:
+            messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
         form = GestionActividadForm(instance=gestion)
-        
+
     return render(request, 'profesional/form_gestion.html', {
         'form': form,
         'actividad': gestion.actividad,
