@@ -71,6 +71,16 @@
                         <div class="text-truncate max-ancho-250">
                             {{ actividad.solicitud_problema }}
                         </div>
+                        {% if actividad.id_organizacion %}
+                            <div class="mt-1">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                    <i class="bi bi-people-fill"></i> Intervención territorial
+                                </span>
+                                <small class="text-muted d-block text-truncate max-ancho-250">
+                                    {{ actividad.id_organizacion.nombre }}
+                                </small>
+                            </div>
+                        {% endif %}
                         <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modalSolicitud{{ actividad.id_actividad }}" class="text-primary small text-decoration-none fw-bold">
                             Ver solicitud completa
                         </a>
