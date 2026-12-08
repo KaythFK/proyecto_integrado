@@ -141,14 +141,19 @@ def mi_perfil(request):
             return redirect('usuariosApp:mi_perfil')
 
         # ACCIÓN B: EL USUARIO ESTÁ CAMBIANDO SU CONTRASEÑA
+        clave_actual = request.POST.get('clave_actual', '')
         nueva_clave = request.POST.get('nueva_clave')
         confirmar_clave = request.POST.get('confirmar_clave')
-        
+
         if nueva_clave and confirmar_clave:
             if nueva_clave != confirmar_clave:
                 messages.error(request, 'Las contraseñas no coinciden.')
             elif len(nueva_clave) < 8 or not any(c.isupper() for c in nueva_clave) or not re.search(r"[!@#$%^&*(),.?\":{}|<>]", nueva_clave):
                 messages.error(request, 'La contraseña no cumple con los requisitos.')
+            elif not request.user.check_password(clave_actual):
+                messages.error(request, 'La contraseña actual no es correcta.')
+            elif nueva_clave == clave_actual:
+                messages.error(request, 'La nueva contraseña debe ser distinta de la actual.')
             else:
                 user = request.user
                 user.set_password(nueva_clave)

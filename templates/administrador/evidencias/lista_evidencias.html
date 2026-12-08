@@ -20,7 +20,7 @@
         <!-- Botón global exclusivo para Administrador -->
         {% if request.user.profesional.cargo.nombre == 'Administrador' %}
         <a href="{% url 'actividadApp:crear_evidencia' %}" class="btn text-white fw-bold shadow-sm fondo-rojo redondeado-6">
-            + Registrar Evidencia Global
+            <i class="bi bi-plus-circle"></i> Registrar Evidencia Global
         </a>
         {% endif %}
     </div>

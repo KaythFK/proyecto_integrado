@@ -34,7 +34,7 @@
             </a>
             {% if organizacion.estado %}
             <a href="{% url 'comunidadApp:crear_afiliacion' %}?organizacion={{ organizacion.id_organizacion }}&next={{ request.path|urlencode }}" class="btn text-white fw-bold shadow-sm fondo-rojo">
-                + Vincular Vecino
+                <i class="bi bi-plus-circle"></i> Vincular Vecino
             </a>
             {% endif %}
         </div>

@@ -48,7 +48,7 @@ class CasoCP27(CasoProtocolo):
         self.verificar('Con tres gestiones el formulario de registro no se abre', cliente.get(url).status_code == 302)
         pagina = cliente.get(lista).content.decode()
         self.verificar('La lista muestra el aviso de máximo alcanzado y oculta Nueva Gestión',
-                       'Máximo de 3 gestiones alcanzado' in pagina and '+ Nueva Gestión' not in pagina)
+                       'Máximo de 3 gestiones alcanzado' in pagina and '</i> Nueva Gestión' not in pagina)
 
         registrar(tipos[0], '2026-11-03', 'Gestión de otra atención', actividad=otra_atencion)
         self.verificar('Las gestiones de otra atención no cuentan para el límite', activas(otra_atencion) == 1 and activas() == 3)

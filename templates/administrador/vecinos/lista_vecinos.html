@@ -16,7 +16,7 @@
         {% for grupo in request.user.groups.all %}
             {% if grupo.name == 'Administrador' %}
                 <a href="{% url 'administracionApp:crear_vecino' %}" class="btn text-white fw-bold fondo-rojo">
-                    + Nuevo Vecino
+                    <i class="bi bi-plus-circle"></i> Nuevo Vecino
                 </a>
             {% endif %}
         {% endfor %}

@@ -91,7 +91,13 @@
 
                     <form id="formCambioClave" method="POST" action="">
                         {% csrf_token %}
-                        
+
+                        <div class="mb-4 position-relative">
+                            <label class="form-label fw-bold text-dark small" for="clave_actual">Contraseña Actual</label>
+                            <input type="password" class="form-control redondeado-8" id="clave_actual" name="clave_actual" autocomplete="current-password" required>
+                            <div class="invalid-feedback fw-bold">Ingresa tu contraseña actual.</div>
+                        </div>
+
                         <div class="mb-4 position-relative">
                             <label class="form-label fw-bold text-dark small">Nueva Contraseña</label>
                             <input type="password" class="form-control redondeado-8" id="nueva_clave" name="nueva_clave" required>
@@ -159,12 +165,19 @@
         }
 
         btnGuardar.addEventListener('click', function(e) {
+            const inputActual = document.getElementById('clave_actual');
             const clave = inputClave.value;
             const conf = inputConf.value;
             
             // 1. Resetear estados visuales
+            inputActual.classList.remove('is-invalid');
             inputClave.classList.remove('is-invalid');
             inputConf.classList.remove('is-invalid');
+
+            if (!inputActual.value) {
+                inputActual.classList.add('is-invalid');
+                return;
+            }
             
             // 2. Validaciones estrictas
             let errores = [];
@@ -191,7 +204,7 @@
             // 3. Confirmación con SweetAlert2 si todo está perfecto
             Swal.fire({
                 title: '¿Confirmar cambio?',
-                text: "Si continúas, la nueva contraseña reemplazará a la temporal inmediatamente.",
+                text: "Si continúas, la nueva contraseña reemplazará a la actual inmediatamente.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#8B1D19', // Rojo SGR
