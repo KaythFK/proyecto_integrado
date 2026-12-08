@@ -50,7 +50,7 @@ class CasoCP30(CasoProtocolo):
         self.verificar('Sin metas: no muestra la alerta de bajo el umbral', 'bajo el umbral de desviación' not in html)
         self.verificar('Sin metas: explica que no hay metas asignadas', 'No tienes metas asignadas en el período Vigente' in html)
         self.verificar('Las actividades se cuentan solo del período elegido', r.context['total_asignadas'] == 0)
-        self.verificar('El Tubo muestra todos los compromisos', r.context['compromisos_tubo'].count() == 1)
+        self.verificar('El Tubo no muestra compromisos de otro período', r.context['compromisos_tubo'].count() == 0)
 
         r = cliente.get(url, {'periodo': pasado.pk})
         html = r.content.decode()
@@ -59,6 +59,7 @@ class CasoCP30(CasoProtocolo):
                        not r.context['sin_metas'] and r.context['semaforo'] == 'ROJO' and r.context['mi_avance']['esperado'] == 100.0)
         self.verificar('Con metas: muestra la alerta de bajo el umbral', 'bajo el umbral de desviación' in html)
         self.verificar('Cuenta las actividades del período elegido', r.context['total_asignadas'] == 1)
+        self.verificar('El Tubo muestra los compromisos del período elegido', r.context['compromisos_tubo'].count() == 1)
         self.verificar('El selector queda marcado en el período elegido', f'value="{pasado.pk}" selected' in html)
 
         self.verificar('Un período inválido vuelve al vigente', cliente.get(url, {'periodo': 'abc'}).context['periodo_actual'] == vigente)

@@ -20,6 +20,12 @@
         <div>
             <h4 class="fw-bold m-0 texto-guinda">Tablero de Desempeño y Operaciones</h4>
             <small class="text-muted">Visualización de avance, compromisos y evidencias</small>
+            {% if periodo_actual %}
+            <small class="text-muted d-block">
+                {{ periodo_actual.nombre }}: {{ periodo_actual.fecha_inicio|date:"d/m/Y" }} al {{ periodo_actual.fecha_termino|date:"d/m/Y" }}
+                {% if periodo_actual.esta_abierto %}<span class="badge bg-success ms-1">Abierto</span>{% elif periodo_actual.cerrado_por_fecha %}<span class="badge bg-secondary ms-1">Vencido</span>{% else %}<span class="badge bg-secondary ms-1">Cerrado</span>{% endif %}
+            </small>
+            {% endif %}
         </div>
         <div class="d-flex gap-2 flex-wrap justify-content-lg-end align-items-center">
             {% if periodos %}
@@ -41,6 +47,20 @@
             </a>
         </div>
     </div>
+
+    {% if periodo_actual and not periodo_actual.esta_abierto %}
+    <div class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+        <i class="bi bi-calendar-x-fill mt-1" aria-hidden="true"></i>
+        <div>
+            {% if periodo_actual.cerrado_por_fecha %}
+            <strong>El período {{ periodo_actual.nombre }} está vencido:</strong> terminó el {{ periodo_actual.fecha_termino|date:"d/m/Y" }}.
+            {% else %}
+            <strong>El período {{ periodo_actual.nombre }} está cerrado.</strong>
+            {% endif %}
+            Se muestran sus resultados finales y ya no se pueden registrar actividades en él.
+        </div>
+    </div>
+    {% endif %}
 
     <div class="row g-3 mb-4">
         <div class="col-md-3">
@@ -256,7 +276,7 @@
     <!-- NIVEL 2: AGENDA COLECTIVA / TUBO (RF-016) -->
     <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
         <div class="card-header fondo-guinda text-white border-0 py-3 d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold m-0 text-white"><i class="bi bi-calendar-event me-2"></i>Mis Compromisos (Tubo)</h6>
+            <h6 class="fw-bold m-0 text-white"><i class="bi bi-calendar-event me-2"></i>Mis Compromisos (Tubo){% if periodo_actual %} · {{ periodo_actual.nombre }}{% endif %}</h6>
             {% if total_proximos_vencer > 0 %}
                 <span class="badge bg-danger rounded-pill">{{ total_proximos_vencer }} Próximo(s) a vencer</span>
             {% endif %}
@@ -295,7 +315,7 @@
                         {% empty %}
                         <tr>
                             <td colspan="4" class="text-center py-4 text-muted">
-                                No tienes compromisos asignados en el tubo de trabajo.
+                                {% if periodo_actual %}No tienes compromisos en el período {{ periodo_actual.nombre }}.{% else %}No tienes compromisos asignados en el tubo de trabajo.{% endif %}
                             </td>
                         </tr>
                         {% endfor %}
