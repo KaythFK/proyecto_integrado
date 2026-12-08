@@ -961,7 +961,17 @@ SUFIJO_VERSION = re.compile(r'\s*\(v\d+\)$')
 @role_required('Administrador', 'Coordinador')
 @login_required
 def versionar_periodo(request, id_periodo):
+    from monitoreoApp.models import Meta, HistorialMeta
+
     periodo_original = get_object_or_404(Periodo, id_periodo=id_periodo)
+
+    if not periodo_original.estado or periodo_original.cerrado_por_fecha:
+        messages.error(
+            request,
+            f'No se puede versionar el período "{periodo_original.nombre}" porque está vencido o cerrado.'
+        )
+        return redirect('administracionApp:lista_periodos')
+
     nombre_base = SUFIJO_VERSION.sub('', periodo_original.nombre)
     familia = Periodo.objects.filter(
         Q(nombre__iexact=nombre_base) | Q(nombre__iregex=r'^' + re.escape(nombre_base) + r' \(v[0-9]+\)$')
@@ -974,6 +984,10 @@ def versionar_periodo(request, id_periodo):
         messages.error(request, f'No se pudo versionar: el nombre "{nombre_nuevo}" supera el largo permitido.')
         return redirect('administracionApp:lista_periodos')
 
+    profesional = getattr(request.user, 'profesional', None)
+    if not profesional and request.user.is_authenticated:
+        profesional = Profesional.objects.filter(usuario=request.user).first()
+
     try:
         with transaction.atomic():
             nueva_version = Periodo.objects.get(id_periodo=id_periodo)
@@ -985,6 +999,33 @@ def versionar_periodo(request, id_periodo):
 
             registrar_auditoria(request, "NUEVA_VERSION", "Periodo", nueva_version)
 
+            metas_vigentes = Meta.objects.filter(
+                id_periodo=periodo_original,
+                estado=True,
+            ).select_related('id_cargo_item')
+
+            metas_clonadas = 0
+            for meta_orig in metas_vigentes:
+                meta_clon = Meta.objects.create(
+                    valor_objetivo=meta_orig.valor_objetivo,
+                    unidad=meta_orig.unidad,
+                    ponderador=meta_orig.ponderador,
+                    id_cargo_item=meta_orig.id_cargo_item,
+                    id_periodo=nueva_version,
+                    fecha_inicio=meta_orig.fecha_inicio,
+                    fecha_termino=meta_orig.fecha_termino,
+                    version=1,
+                    autor=profesional,
+                    estado=True,
+                )
+                HistorialMeta.objects.create(
+                    meta=meta_clon,
+                    version=1,
+                    autor=profesional,
+                    id_periodo=nueva_version,
+                )
+                metas_clonadas += 1
+
         if nueva_version.esta_abierto:
             try:
                 with transaction.atomic():
@@ -995,7 +1036,7 @@ def versionar_periodo(request, id_periodo):
 
         messages.success(
             request,
-            f'Se generó la versión {nueva_version.version_parametros}. Por favor ajusta las nuevas fechas o umbrales y guarda los cambios.'
+            f'Se generó la versión {nueva_version.version_parametros} conservando {metas_clonadas} meta(s) vigente(s). Ajusta las fechas o umbrales si corresponde y guarda.'
         )
         return redirect('administracionApp:editar_periodo', id_periodo=nueva_version.id_periodo)
 
