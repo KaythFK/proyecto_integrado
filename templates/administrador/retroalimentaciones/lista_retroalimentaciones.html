@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Retroalimentaciones - Sistema Municipal{% endblock %}
+{% block title %}Felicitaciones y reclamos - SGR{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Retroalimentaciones</h3>
+<h3 class="text-white fw-bold m-0">Felicitaciones y reclamos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,10 +12,15 @@
 <div class="container mt-5">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Listado de Retroalimentaciones</h4>
-        <a href="{% url 'actividadApp:crear_retroalimentacion' %}" class="btn text-white fw-bold fondo-rojo">
-            + Nueva Retroalimentación
+        <div>
+            <h4 class="fw-bold m-0 texto-guinda">Felicitaciones y reclamos formales</h4>
+            <small class="text-muted">{% if es_admin %}Registros de todas las delegaciones.{% else %}Registros de tu delegación.{% endif %} Cada uno ajusta el indicador del funcionario en su meta.</small>
+        </div>
+        {% if puede_registrar %}
+        <a href="{% url 'actividadApp:crear_retroalimentacion' %}" class="btn text-white fw-bold fondo-rojo text-nowrap">
+            <i class="bi bi-plus-circle"></i> Felicitación / Reclamo
         </a>
+        {% endif %}
     </div>
 
     <!-- Barra de Búsqueda -->
@@ -40,6 +45,7 @@
             <thead class="table-dark">
                 <tr>
                     <th>Tipo</th>
+                    {% if es_admin %}<th>Delegación</th>{% endif %}
                     <th>Canal</th>
                     <th>Receptor</th>
                     <th>Retroalimentado</th>
@@ -50,7 +56,8 @@
             <tbody>
                 {% for r in retroalimentaciones %}
                 <tr class="{% if not r.estado %}table-secondary text-muted opacity-75{% endif %}">
-                    <td><strong>{{ r.get_tipo_display }}</strong></td>
+                    <td><span class="badge {% if r.tipo == 'FELICITACION' %}bg-success{% else %}bg-danger{% endif %}">{{ r.get_tipo_display }}</span></td>
+                    {% if es_admin %}<td>{{ r.delegacion }}</td>{% endif %}
                     <td><span class="badge bg-secondary">{{ r.canal_recepcion }}</span></td>
                     <td>{{ r.receptor }}</td>
                     <td>{{ r.retroalimentado }}</td>
@@ -100,7 +107,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center text-muted py-4">No hay retroalimentaciones registradas.</td>
+                    <td colspan="{% if es_admin %}7{% else %}6{% endif %}" class="text-center text-muted py-4">No hay felicitaciones ni reclamos registrados.</td>
                 </tr>
                 {% endfor %}
             </tbody>

@@ -37,7 +37,7 @@
         <h4 class="fw-bold m-0 texto-guinda">Cargas Familiares y Convivencia</h4>
         <a href="{% url 'comunidadApp:crear_vinculo' %}?vecino={{ vecino.pk }}&next={{ request.path|urlencode }}"
            class="btn text-white fw-bold shadow-sm fondo-rojo">
-            + Vincular Carga Familiar
+            <i class="bi bi-plus-circle"></i> Vincular Carga Familiar
         </a>
     </div>
 
@@ -113,7 +113,7 @@
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 gap-2">
         <h4 class="fw-bold m-0 texto-guinda">Organizaciones Comunitarias Afiliadas</h4>
         <a href="{% url 'comunidadApp:crear_afiliacion' %}?vecino={{ vecino.pk }}&next={{ request.path|urlencode }}" class="btn text-white fw-bold shadow-sm fondo-rojo">
-            + Afiliar a Organización
+            <i class="bi bi-plus-circle"></i> Afiliar a Organización
         </a>
     </div>
 

@@ -433,17 +433,11 @@ def actividades_delegacion(request):
     filtro = ActividadFilter(request.GET, queryset=del_equipo, profesionales=equipo, ocultar=('delegacion',))
     recordar_filtros(request, 'actividadApp:actividades_delegacion')
 
-    retroalimentaciones_delegacion = Retroalimentacion.objects.filter(
-        delegacion=delegacion_actual,
-        estado=True
-    ).select_related('retroalimentado', 'meta', 'vecino').order_by('-fecha', '-id_retroalimentacion')
-
     context = {
         'actividades': filtro.qs if filtro.is_valid() else del_equipo.none(),
         'filtro': filtro,
         'query': request.GET.get('q'),
         'delegacion_nombre': delegacion_actual.nombre,
-        'retroalimentaciones': retroalimentaciones_delegacion,
     }
     return render(request, 'delegado/lista_actividades.html', context)
 
@@ -754,19 +748,27 @@ def cambiar_estado_ausencia(request, id_ausencia):
 
 
 
+def es_admin_retroalimentaciones(user):
+    return user.is_superuser or user.groups.filter(name='Administrador').exists()
+
+
+def retroalimentaciones_visibles(user):
+    """El Administrador ve las de todas las delegaciones; el Delegado, solo las de la suya."""
+    if es_admin_retroalimentaciones(user):
+        return Retroalimentacion.objects.all()
+    delegado_prof = getattr(user, 'profesional', None)
+    if not delegado_prof or not delegado_prof.id_delegacion:
+        raise PermissionDenied("Tu usuario no tiene una delegación asociada.")
+    return Retroalimentacion.objects.filter(delegacion=delegado_prof.id_delegacion)
+
+
 @login_required
 @role_required('Delegado', 'Administrador')
 def lista_retroalimentaciones(request):
-    delegado_prof = getattr(request.user, 'profesional', None)
-    if not delegado_prof or not delegado_prof.id_delegacion:
-        raise PermissionDenied("Tu usuario no tiene una delegación asociada.")
-
     query = request.GET.get('q')
-    retroalimentaciones = Retroalimentacion.objects.filter(
-        delegacion=delegado_prof.id_delegacion
-    ).select_related(
+    retroalimentaciones = retroalimentaciones_visibles(request.user).select_related(
         'receptor', 'retroalimentado', 'vecino', 'delegacion', 'meta'
-    ).order_by('-id_retroalimentacion')
+    ).order_by('-fecha', '-id_retroalimentacion')
 
     if query:
         retroalimentaciones = retroalimentaciones.filter(
@@ -776,9 +778,12 @@ def lista_retroalimentaciones(request):
             Q(retroalimentado__nombres__icontains=query)
         ).distinct()
 
+    delegado_prof = getattr(request.user, 'profesional', None)
     return render(request, 'administrador/retroalimentaciones/lista_retroalimentaciones.html', {
         'retroalimentaciones': retroalimentaciones,
-        'query': query
+        'query': query,
+        'es_admin': es_admin_retroalimentaciones(request.user),
+        'puede_registrar': bool(delegado_prof and delegado_prof.id_delegacion),
     })
 
 
@@ -787,7 +792,8 @@ def lista_retroalimentaciones(request):
 def crear_retroalimentacion(request):
     delegado_prof = getattr(request.user, 'profesional', None)
     if not delegado_prof or not delegado_prof.id_delegacion:
-        raise PermissionDenied("Tu usuario no tiene una delegación asociada.")
+        messages.warning(request, 'Para registrar una felicitación o un reclamo tu usuario debe tener una delegación asociada.')
+        return redirect('actividadApp:lista_retroalimentaciones')
 
     if request.method == 'POST':
         form = RetroalimentacionForm(
@@ -842,12 +848,7 @@ def crear_retroalimentacion(request):
 @login_required
 @role_required('Delegado', 'Administrador')
 def editar_retroalimentacion(request, id_retroalimentacion):
-    delegado_prof = getattr(request.user, 'profesional', None)
-    retro = get_object_or_404(
-        Retroalimentacion,
-        pk=id_retroalimentacion,
-        delegacion=delegado_prof.id_delegacion if delegado_prof else None
-    )
+    retro = get_object_or_404(retroalimentaciones_visibles(request.user), pk=id_retroalimentacion)
 
     if request.method == 'POST':
         datos_antiguos = model_to_dict(retro)
@@ -855,7 +856,7 @@ def editar_retroalimentacion(request, id_retroalimentacion):
             request.POST,
             request.FILES,
             instance=retro,
-            delegacion=delegado_prof.id_delegacion
+            delegacion=retro.delegacion
         )
         if form.is_valid():
             try:
@@ -873,7 +874,7 @@ def editar_retroalimentacion(request, id_retroalimentacion):
         else:
             messages.error(request, 'Por favor corrige los errores en el formulario.')
     else:
-        form = RetroalimentacionForm(instance=retro, delegacion=delegado_prof.id_delegacion)
+        form = RetroalimentacionForm(instance=retro, delegacion=retro.delegacion)
 
     return render(request, 'administrador/retroalimentaciones/form_retroalimentacion.html', {
         'form': form,
@@ -885,12 +886,7 @@ def editar_retroalimentacion(request, id_retroalimentacion):
 @role_required('Delegado', 'Administrador')
 def cambiar_estado_retroalimentacion(request, id_retroalimentacion):
     if request.method == 'POST':
-        delegado_prof = getattr(request.user, 'profesional', None)
-        retro = get_object_or_404(
-            Retroalimentacion,
-            pk=id_retroalimentacion,
-            delegacion=delegado_prof.id_delegacion if delegado_prof else None
-        )
+        retro = get_object_or_404(retroalimentaciones_visibles(request.user), pk=id_retroalimentacion)
 
         with transaction.atomic():
             datos_antiguos = model_to_dict(retro)
