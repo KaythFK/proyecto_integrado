@@ -72,6 +72,16 @@
                                 <div class="text-truncate max-ancho-250">
                                     {{ actividad.solicitud_problema }}
                                 </div>
+                                {% if actividad.id_organizacion %}
+                                    <div class="mt-1">
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            <i class="bi bi-people-fill"></i> Intervención territorial
+                                        </span>
+                                        <small class="text-muted d-block text-truncate max-ancho-250">
+                                            {{ actividad.id_organizacion.nombre }}
+                                        </small>
+                                    </div>
+                                {% endif %}
                             </td>
 
                             <td>

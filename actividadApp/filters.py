@@ -58,5 +58,8 @@ class ActividadFilter(EtiquetaFuncionarioFiltroMixin, django_filters.FilterSet):
 
     def buscar_texto(self, queryset, name, value):
         return queryset.filter(
-            Q(codigo_unico__icontains=value) | Q(solicitud_problema__icontains=value) | Q(accion__icontains=value)
+            Q(codigo_unico__icontains=value) |
+            Q(solicitud_problema__icontains=value) |
+            Q(accion__icontains=value) |
+            Q(id_organizacion__nombre__icontains=value)
         ).distinct()
