@@ -19,7 +19,9 @@ from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from .datos import CLAVE, preparar
 
-CARPETA = Path(__file__).resolve().parent / 'resultados'
+NAVEGADOR = os.environ.get('SELENIUM_NAVEGADOR', 'chrome').lower()
+NOMBRES = {'chrome': 'Chrome', 'edge': 'Edge'}
+CARPETA = Path(__file__).resolve().parent / 'resultados' / ('' if NAVEGADOR == 'chrome' else NAVEGADOR)
 RESULTADOS = []
 
 
@@ -39,12 +41,14 @@ class PruebaSelenium(StaticLiveServerTestCase):
                                               SESSION_COOKIE_SECURE=False, CSRF_COOKIE_SECURE=False)
         cls._ajuste_media.enable()
         super().setUpClass()
-        opciones = webdriver.ChromeOptions()
+        if NAVEGADOR not in NOMBRES:
+            raise ValueError(f'SELENIUM_NAVEGADOR debe ser chrome o edge, no {NAVEGADOR}.')
+        opciones = webdriver.EdgeOptions() if NAVEGADOR == 'edge' else webdriver.ChromeOptions()
         if os.environ.get('SELENIUM_VISIBLE') != '1':
             opciones.add_argument('--headless=new')
         opciones.add_argument('--window-size=1366,900')
         opciones.add_argument('--lang=es-CL')
-        cls.navegador = webdriver.Chrome(options=opciones)
+        cls.navegador = webdriver.Edge(options=opciones) if NAVEGADOR == 'edge' else webdriver.Chrome(options=opciones)
         cls.navegador.implicitly_wait(0)
         (CARPETA / 'capturas').mkdir(parents=True, exist_ok=True)
 
@@ -157,7 +161,7 @@ def escribir_reporte():
     lineas = [
         '# Resultados de las pruebas Selenium',
         '',
-        f"Ejecución: {datetime.now():%d-%m-%Y %H:%M} · Navegador: Chrome · Casos: {len(filas)} · "
+        f"Ejecución: {datetime.now():%d-%m-%Y %H:%M} · Navegador: {NOMBRES[NAVEGADOR]} · Casos: {len(filas)} · "
         f"Aprobados: {aprobados} · Fallidos: {len(filas) - aprobados}",
         '',
         '| ID | Caso | Resultado esperado | Resultado | Detalle | Tiempo | Captura |',

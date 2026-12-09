@@ -2,6 +2,7 @@
 
 Ejecución: python manage.py test pruebas_selenium
 Con el navegador visible: $env:SELENIUM_VISIBLE = '1' antes de ejecutar.
+En Microsoft Edge: $env:SELENIUM_NAVEGADOR = 'edge' (los resultados quedan en resultados/edge/).
 """
 import io
 from datetime import date
