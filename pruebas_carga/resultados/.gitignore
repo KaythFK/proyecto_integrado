@@ -1,0 +1,5 @@
+*.html
+*_history.csv
+*_exceptions.csv
+*_failures.csv
+diagnostico*

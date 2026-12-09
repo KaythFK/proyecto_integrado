@@ -43,7 +43,7 @@ class CasoCP30(CasoProtocolo):
         html = r.content.decode()
         self.verificar('El panel carga', r.status_code == 200)
         self.verificar('Muestra el selector de período con todos los períodos',
-                       'name="periodo"' in html and '>Vigente</option>' in html and '>Pasado</option>' in html)
+                       f'href="?periodo={vigente.pk}"' in html and f'href="?periodo={pasado.pk}"' in html and 'Vigente' in html and 'Pasado' in html)
         self.verificar('Sin parámetro se elige el período vigente', r.context['periodo_actual'] == vigente)
         self.verificar('Sin metas en el período: estado SIN METAS, no ROJO',
                        r.context['sin_metas'] and r.context['semaforo'] is None and 'SIN METAS' in html)
@@ -60,7 +60,7 @@ class CasoCP30(CasoProtocolo):
         self.verificar('Con metas: muestra la alerta de bajo el umbral', 'bajo el umbral de desviación' in html)
         self.verificar('Cuenta las actividades del período elegido', r.context['total_asignadas'] == 1)
         self.verificar('El Tubo muestra los compromisos del período elegido', r.context['compromisos_tubo'].count() == 1)
-        self.verificar('El selector queda marcado en el período elegido', f'value="{pasado.pk}" selected' in html)
+        self.verificar('El selector queda marcado en el período elegido', f'href="?periodo={pasado.pk}" aria-current="true"' in html)
 
         self.verificar('Un período inválido vuelve al vigente', cliente.get(url, {'periodo': 'abc'}).context['periodo_actual'] == vigente)
         self.verificar('Un período inexistente vuelve al vigente', cliente.get(url, {'periodo': 99999}).context['periodo_actual'] == vigente)

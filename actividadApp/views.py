@@ -101,8 +101,8 @@ def avance_diario(profesional, periodo):
 def periodo_elegido(request):
     """Períodos para el selector y el elegido: el del parámetro ?periodo=, el último elegido en la sesión o el vigente."""
     periodos = Periodo.objects.order_by('-fecha_inicio')
-    elegido = request.GET.get('periodo') or ''
-    if not elegido.isdigit():
+    elegido = request.GET.get('periodo')
+    if elegido is None:
         elegido = str(request.session.get('periodo_panel', ''))
     periodo = periodos.filter(pk=elegido).first() if elegido.isdigit() else None
     if periodo:
