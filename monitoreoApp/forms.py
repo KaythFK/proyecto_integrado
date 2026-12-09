@@ -149,6 +149,36 @@ class IndicadorForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.Mo
             'meta_id_meta': forms.Select(attrs={'class': 'form-select', 'required': True}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if 'id_funcionario' in self.fields:
+            filtro = Q(
+                estado=True,
+                usuario__is_active=True,
+                usuario__groups__name='Profesional',
+            )
+            if self.instance and self.instance.pk and self.instance.id_funcionario_id:
+                filtro |= Q(pk=self.instance.id_funcionario_id)
+
+            campo_func = self.fields['id_funcionario']
+            campo_func.queryset = (
+                campo_func.queryset
+                .filter(filtro)
+                .select_related('id_cargo', 'id_delegacion')
+                .order_by('nombres', 'apellido_paterno')
+                .distinct()
+            )
+            campo_func.widget.attrs.setdefault('class', 'form-select')
+            campo_func.label = 'Funcionario'
+            campo_func.label_from_instance = self._etiqueta_cargo_delegacion
+
+    @staticmethod
+    def _etiqueta_cargo_delegacion(profesional):
+        nombre = f'{profesional.nombres} {profesional.apellido_paterno}'.strip()
+        cargo = profesional.id_cargo.nombre if profesional.id_cargo_id else 'Sin cargo'
+        delegacion = profesional.id_delegacion.nombre if profesional.id_delegacion_id else 'Sin delegación'
+        return f'{nombre} ({cargo} · {delegacion})'
+
     def clean_avance(self):
         avance = self.cleaned_data.get('avance')
         if avance is not None and avance < 0:
@@ -167,7 +197,7 @@ class IndicadorForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.Mo
             raise forms.ValidationError("La ponderación debe estar entre 0 y 100.")
         return ponderacion
 
-
+    
 class MetaAsignacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.ModelForm):
     campos_concurrencia = (
         'valor_objetivo',
