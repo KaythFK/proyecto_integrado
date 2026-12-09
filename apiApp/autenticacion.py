@@ -111,11 +111,12 @@ class RenovarTokenView(TokenRefreshView):
 def mi_perfil(request):
     usuario = request.user
     delegacion = delegacion_de(usuario)
-    if delegacion is None and hasattr(usuario, 'profesional'):
-        delegacion = usuario.profesional.id_delegacion
+    profesional = getattr(usuario, 'profesional', None)
+    if delegacion is None and profesional:
+        delegacion = profesional.id_delegacion
     return Response({
         'usuario': usuario.get_username(),
-        'nombre': usuario.get_full_name() or usuario.get_username(),
+        'nombre': str(profesional) if profesional else (usuario.get_full_name() or usuario.get_username()),
         'rol': rol_principal(usuario),
         'delegacion': str(delegacion) if delegacion else None,
     })
