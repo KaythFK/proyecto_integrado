@@ -7,6 +7,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from actividadApp.views import periodo_vigente
+from administracionApp.models import Periodo
 from usuariosApp.models import ClaveTemporal
 
 from .permissions import delegacion_de, rol_principal
@@ -97,7 +98,7 @@ class RenovarTokenView(TokenRefreshView):
 @extend_schema(
     tags=['Autenticación'],
     summary='Perfil del usuario del token',
-    description='Indica a qué usuario, rol y delegación corresponde el access token enviado, y el período vigente (null si no hay uno abierto).',
+    description='Indica a qué usuario, rol y delegación corresponde el access token enviado, el período vigente (null si no hay uno abierto) y la lista de períodos, del más reciente al más antiguo.',
     responses={
         200: inline_serializer('Perfil', {
             'usuario': serializers.CharField(),
@@ -109,7 +110,15 @@ class RenovarTokenView(TokenRefreshView):
                 'nombre': serializers.CharField(),
                 'fecha_inicio': serializers.DateField(),
                 'fecha_termino': serializers.DateField(),
+                'estado': serializers.CharField(),
             }, allow_null=True),
+            'periodos': inline_serializer('PeriodoLista', {
+                'id_periodo': serializers.IntegerField(),
+                'nombre': serializers.CharField(),
+                'fecha_inicio': serializers.DateField(),
+                'fecha_termino': serializers.DateField(),
+                'estado': serializers.CharField(help_text='Abierto, Vencido o Cerrado.'),
+            }, many=True),
         }),
         401: OpenApiResponse(ERROR, description='Sin token o con un token vencido.'),
     },
@@ -127,6 +136,7 @@ def mi_perfil(request):
         'rol': rol_principal(usuario),
         'delegacion': str(delegacion) if delegacion else None,
         'periodo': datos_periodo(periodo_vigente()),
+        'periodos': [datos_periodo(p) for p in Periodo.objects.order_by('-fecha_inicio')],
     })
 
 
@@ -138,4 +148,5 @@ def datos_periodo(periodo):
         'nombre': periodo.nombre,
         'fecha_inicio': periodo.fecha_inicio,
         'fecha_termino': periodo.fecha_termino,
+        'estado': 'Abierto' if periodo.esta_abierto else 'Vencido' if periodo.cerrado_por_fecha else 'Cerrado',
     }
