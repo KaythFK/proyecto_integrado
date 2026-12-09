@@ -143,7 +143,7 @@ def crear_organizacion(request):
 
     return render(request, 'administrador/organizaciones/form_organizaciones.html', {
         'form': form,
-        'titulo': 'Registrar Nueva Organización Comunitaria'
+        'titulo': 'Registrar nueva organización comunitaria'
     })
 
 
@@ -183,7 +183,7 @@ def editar_organizacion(request, id_organizacion):
 
     return render(request, 'administrador/organizaciones/form_organizaciones.html', {
         'form': form,
-        'titulo': 'Editar Organización Comunitaria'
+        'titulo': 'Editar organización comunitaria'
     })
 
 
@@ -324,7 +324,7 @@ def crear_afiliacion(request):
 
     return render(request, 'administrador/afiliaciones/form_afiliacion.html', {
         'form': form,
-        'titulo': f'Registrar Afiliación para {vecino_obj}' if vecino_obj else 'Registrar Nueva Afiliación',
+        'titulo': f'Registrar afiliación para {vecino_obj}' if vecino_obj else 'Registrar nueva afiliación',
         'vecino_obj': vecino_obj,
         'organizacion_obj': organizacion_obj,
         'next_url': next_url,
@@ -361,7 +361,7 @@ def editar_afiliacion(request, id_afiliacion):
 
     return render(request, 'administrador/afiliaciones/form_afiliacion.html', {
         'form': form,
-        'titulo': 'Editar Afiliación',
+        'titulo': 'Editar afiliación',
         'next_url': next_url,
     })
 
@@ -481,7 +481,7 @@ def crear_carga(request):
 
     return render(request, 'administrador/cargas/form_carga.html', {
         'form': form,
-        'titulo': 'Registrar Carga Familiar',
+        'titulo': 'Registrar carga familiar',
     })
 
 
@@ -510,7 +510,7 @@ def editar_carga(request, id_carga):
 
     return render(request, 'administrador/cargas/form_carga.html', {
         'form': form,
-        'titulo': 'Editar Carga Familiar',
+        'titulo': 'Editar carga familiar',
     })
 
 
@@ -652,7 +652,7 @@ def crear_vinculo(request):
         'carga_existente': carga_existente,
         'vecino_obj': vecino_obj,
         'next_url': next_url,
-        'titulo': 'Registrar Vínculo Familiar',
+        'titulo': 'Registrar vínculo familiar',
         'es_edicion': False,
     })
 
@@ -697,7 +697,7 @@ def editar_vinculo(request, id_vinculo):
         'carga_form': carga_form,
         'carga_existente': carga,
         'next_url': next_url,
-        'titulo': 'Editar Vínculo Familiar',
+        'titulo': 'Editar vínculo familiar',
         'es_edicion': True,
     })
 
@@ -817,7 +817,7 @@ def panel_profesional(request):
             badge_residencia = 'Vive en este domicilio'
             badge_clase = 'bg-success'
         elif v.carga.padres_separados:
-            badge_residencia = 'Padres separados - Vive con otro progenitor'
+            badge_residencia = 'Padres separados - vive con otro progenitor'
             badge_clase = 'bg-warning text-dark'
         else:
             badge_residencia = 'No vive en este domicilio'
@@ -908,7 +908,7 @@ def crear_celebracion(request):
 
     return render(request, 'administrador/celebraciones/form_celebraciones.html', {
         'form': form,
-        'titulo': 'Crear Celebración Global',
+        'titulo': 'Crear celebración global',
     })
 
 
@@ -941,7 +941,7 @@ def editar_celebracion(request, id_celebracion):
 
     return render(request, 'administrador/celebraciones/form_celebraciones.html', {
         'form': form,
-        'titulo': 'Editar Celebración Global',
+        'titulo': 'Editar celebración global',
     })
 
 
@@ -1127,7 +1127,7 @@ def configurar_celebracion_delegacion(request, id_celebracion):
         'form': form,
         'celebracion': celebracion,
         'delegacion': delegacion,
-        'titulo': f'Configurar Evento Local — {celebracion.nombre}',
+        'titulo': f'Configurar evento local — {celebracion.nombre}',
     })
 
 

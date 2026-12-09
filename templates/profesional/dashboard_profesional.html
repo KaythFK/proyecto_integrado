@@ -18,7 +18,7 @@
 
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Tablero de Desempeño y Operaciones</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Tablero de desempeño y operaciones</h4>
             <small class="text-muted">Visualización de avance, compromisos y evidencias</small>
             {% if profesional_actual.id_delegacion %}
             <small class="d-block fw-bold texto-oscuro"><i class="bi bi-geo-alt-fill texto-guinda me-1"></i>Delegación: {{ profesional_actual.id_delegacion }}</small>
@@ -59,7 +59,7 @@
                 Mis gestiones
             </a>
             <a href="{% url 'actividadApp:registrar_actividad' %}{% if periodo_actual %}?periodo={{ periodo_actual.pk }}{% endif %}" class="btn btn-dark fw-bold px-4 py-2 shadow-sm redondeado-8">
-                <i class="bi bi-plus-circle"></i> Nueva Actividad
+                <i class="bi bi-plus-circle"></i> Nueva actividad
             </a>
         </div>
     </div>
@@ -84,7 +84,7 @@
                 <div class="card shadow-sm tarjeta-resumen flex-fill px-3 py-2 d-flex flex-row align-items-center gap-3" style="border-left-color: {% if semaforo == 'VERDE' %}#198754{% elif semaforo == 'AMARILLO' %}#d97706{% elif semaforo == 'ROJO' %}#dc3545{% else %}#adb5bd{% endif %} !important;">
                     <i class="bi bi-stoplights-fill fs-4 {% if semaforo == 'VERDE' %}text-success{% elif semaforo == 'AMARILLO' %}text-warning{% elif semaforo == 'ROJO' %}text-danger{% else %}text-muted{% endif %}"></i>
                     <div class="flex-grow-1">
-                        <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Estado Global</h6>
+                        <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Estado global</h6>
                         <small class="text-muted">{% if mi_avance %}Avance diario vs. esperado{% elif sin_metas %}Sin metas asignadas en el período{% else %}Sin período vigente{% endif %}</small>
                     </div>
                     <span class="fw-bold fs-4 {% if semaforo == 'VERDE' %}text-success{% elif semaforo == 'AMARILLO' %}text-warning{% elif semaforo == 'ROJO' %}text-danger{% else %}text-muted{% endif %}">{% if sin_metas %}SIN METAS{% else %}{{ semaforo|default:"SIN DATOS" }}{% endif %}</span>
@@ -107,7 +107,7 @@
         <div class="col-md-5">
             <div class="card shadow-sm tarjeta-resumen py-3 px-4 h-100 d-flex flex-column justify-content-center" style="border-left-color: #8B1D19 !important;">
                 <div class="text-center mb-1">
-                    <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Cumplimiento del Periodo</h6>
+                    <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Cumplimiento del periodo</h6>
                 </div>
 
                 <div class="position-relative d-flex justify-content-center align-items-center mt-2" style="height: 110px;">
@@ -160,7 +160,7 @@
     <!-- MIS METAS E INDICADORES DEL PERÍODO (HU-06) -->
     <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
         <div class="card-header fondo-guinda text-white border-0 py-3 d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold m-0 text-white"><i class="bi bi-bullseye me-2"></i>Mis Metas e Indicadores{% if periodo_actual %} · {{ periodo_actual.nombre }}{% endif %}</h6>
+            <h6 class="fw-bold m-0 text-white"><i class="bi bi-bullseye me-2"></i>Mis metas e indicadores{% if periodo_actual %} · {{ periodo_actual.nombre }}{% endif %}</h6>
             <span class="badge bg-light text-dark">{{ indicadores_profesional|length }} indicador(es)</span>
         </div>
         <div class="card-body p-0">
@@ -168,8 +168,8 @@
                 <table class="table table-hover align-middle m-0 texto-090">
                     <thead class="table-light">
                         <tr>
-                            <th class="px-4">Ítem / Meta</th>
-                            <th class="text-center">Avance / Objetivo</th>
+                            <th class="px-4">Ítem / meta</th>
+                            <th class="text-center">Avance / objetivo</th>
                             <th class="text-center">Ajuste</th>
                             <th class="text-center">Cumplimiento</th>
                             <th class="text-center">Semáforo</th>
@@ -222,13 +222,13 @@
                                 <template class="datos-actividades-meta">
                                     {% if fila.registros %}
                                     <div class="p-3 bg-light rounded-3 border">
-                                        <p class="text-muted mb-2 small fw-bold text-uppercase">Actividades Aprobadas Vinculadas</p>
+                                        <p class="text-muted mb-2 small fw-bold text-uppercase">Actividades aprobadas vinculadas</p>
                                         <div class="table-responsive">
                                             <table class="table table-sm table-bordered bg-white align-middle m-0 texto-085">
                                                 <thead class="table-dark">
                                                     <tr>
                                                         <th>Código</th>
-                                                        <th>Solicitud / Problema</th>
+                                                        <th>Solicitud / problema</th>
                                                         <th>Acción</th>
                                                         <th class="text-center">Estado</th>
                                                     </tr>
@@ -285,7 +285,7 @@
     <!-- NIVEL 2: AGENDA COLECTIVA / TUBO (RF-016) -->
     <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
         <div class="card-header fondo-guinda text-white border-0 py-3 d-flex justify-content-between align-items-center">
-            <h6 class="fw-bold m-0 text-white"><i class="bi bi-calendar-event me-2"></i>Mis Compromisos (Tubo){% if periodo_actual %} · {{ periodo_actual.nombre }}{% endif %}</h6>
+            <h6 class="fw-bold m-0 text-white"><i class="bi bi-calendar-event me-2"></i>Mis compromisos (Tubo){% if periodo_actual %} · {{ periodo_actual.nombre }}{% endif %}</h6>
             {% if total_proximos_vencer > 0 %}
                 <span class="badge bg-danger rounded-pill">{{ total_proximos_vencer }} Próximo(s) a vencer</span>
             {% endif %}
@@ -297,7 +297,7 @@
                         <tr>
                             <th class="px-4">Vencimiento</th>
                             <th>Territorio</th>
-                            <th>Compromiso / Solicitante</th>
+                            <th>Compromiso / solicitante</th>
                             <th>Estado</th>
                         </tr>
                     </thead>
@@ -336,17 +336,17 @@
 
     <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
         <div class="card-header fondo-guinda text-white border-0 py-3">
-            <h6 class="fw-bold m-0 text-white"><i class="bi bi-list-task me-2"></i>Historial de Actividades Registradas</h6>
+            <h6 class="fw-bold m-0 text-white"><i class="bi bi-list-task me-2"></i>Historial de actividades registradas</h6>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle m-0 texto-090">
                     <thead class="table-light">
                         <tr>
-                            <th class="px-4">Código Único</th>
-                            <th>Solicitud / Problema</th>
-                            <th>Estado Actividad</th>
-                            <th>Estado Evidencia</th>
+                            <th class="px-4">Código único</th>
+                            <th>Solicitud / problema</th>
+                            <th>Estado actividad</th>
+                            <th>Estado evidencia</th>
                             <th class="text-center px-4">Acciones</th>
                         </tr>
                     </thead>
@@ -365,7 +365,7 @@
                                 {% if actividad.estado_evidencia == 'SIN_EVIDENCIA' %}
                                     <span class="badge bg-secondary">Sin respaldo</span>
                                 {% elif actividad.estado_evidencia == 'PENDIENTE' %}
-                                    <span class="badge bg-info text-dark">Revisión Pendiente</span>
+                                    <span class="badge bg-info text-dark">Revisión pendiente</span>
                                 {% elif actividad.estado_evidencia == 'APROBADO' %}
                                     <span class="badge bg-success">Aprobada</span>
                                 {% elif actividad.estado_evidencia == 'RECHAZADO' %}
@@ -387,7 +387,7 @@
                         {% empty %}
                         <tr>
                             <td colspan="5" class="text-center py-5 text-muted">
-                                No tienes actividades registradas. Haz clic en "Nueva Actividad" para comenzar.
+                                No tienes actividades registradas. Haz clic en "Nueva actividad" para comenzar.
                             </td>
                         </tr>
                         {% endfor %}
@@ -403,12 +403,12 @@
     <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold" id="modalActividadesIndicadorLabel">Actividades Asociadas</h5>
+                <h5 class="modal-title fw-bold" id="modalActividadesIndicadorLabel">Actividades asociadas</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-start p-4" id="cuerpoModalActividadesIndicador"></div>
             <div class="modal-footer bg-light justify-content-end border-0">
-                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar Visor</button>
+                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar visor</button>
             </div>
         </div>
     </div>
@@ -419,7 +419,7 @@
     <div class="modal-dialog modal-dialog-centered modal-md">
         <div class="modal-content border-0 shadow">
             <div class="modal-header modal-header-rojo-sgr">
-                <h5 class="modal-title fw-bold" id="modalGraficoIndicadorLabel">Progreso de Meta</h5>
+                <h5 class="modal-title fw-bold" id="modalGraficoIndicadorLabel">Progreso de meta</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-4">
@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const boton = event.relatedTarget;
             if (!boton) return;
 
-            const titulo = boton.getAttribute('data-titulo') || 'Actividades Asociadas';
+            const titulo = boton.getAttribute('data-titulo') || 'Actividades asociadas';
             const tpl = boton.parentElement ? boton.parentElement.querySelector('.datos-actividades-meta') : null;
 
             document.getElementById('modalActividadesIndicadorLabel').textContent = `Actividades de Meta: ${titulo}`;

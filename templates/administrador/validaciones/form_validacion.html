@@ -4,7 +4,7 @@
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Validaciones</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de validaciones</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -48,7 +48,7 @@
                 {% if evidencia %}
                 <div class="card mb-4 shadow-sm border bg-light">
                     <div class="card-body p-4 text-center">
-                        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle"></i> Información y Evidencias de la Actividad</h5>
+                        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle"></i> Información y evidencias de la actividad</h5>
                         
                         <div class="d-flex flex-wrap justify-content-center gap-3 mb-3">
                             {% for ev_item in evidencias_grupo %}
@@ -66,12 +66,12 @@
                         <!-- DATOS DE LA ACTIVIDAD -->
                         <div class="row text-start mt-2 px-md-4">
                             <div class="col-md-6 mb-1">
-                                <p class="mb-1"><strong>Código de Actividad:</strong> <span class="texto-guinda">{{ evidencia.id_actividad.codigo_unico }}</span></p>
+                                <p class="mb-1"><strong>Código de actividad:</strong> <span class="texto-guinda">{{ evidencia.id_actividad.codigo_unico }}</span></p>
                                 <p class="mb-1"><strong>Profesional a cargo:</strong> {{ evidencia.id_actividad.id_profesional }}</p>
                             </div>
                             <div class="col-md-6 mb-1">
-                                <p class="mb-1"><strong>Fecha de Registro:</strong> {{ evidencia.fecha|date:"d/m/Y H:i" }}</p>
-                                <p class="mb-0"><strong>Solicitud / Problema:</strong> {{ evidencia.id_actividad.solicitud_problema }}</p>
+                                <p class="mb-1"><strong>Fecha de registro:</strong> {{ evidencia.fecha|date:"d/m/Y H:i" }}</p>
+                                <p class="mb-0"><strong>Solicitud / problema:</strong> {{ evidencia.id_actividad.solicitud_problema }}</p>
                             </div>
                         </div>
                     </div>
@@ -79,7 +79,7 @@
                 {% endif %}
 
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    Detalles de la Validación Técnica
+                    Detalles de la validación técnica
                 </h5>
                 
                 <div class="row p-3 rounded mb-4 caja-gris">
@@ -104,7 +104,7 @@
                         Cancelar
                     </a>
                     <button type="submit" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto shadow-sm fondo-rojo">
-                        Guardar Validación
+                        Guardar validación
                     </button>
                 </div>
             </form>

@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Tablero de Metas — Coordinación{% endblock %}
+{% block title %}Tablero de metas — coordinación{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Tablero de Gestión de Metas</h3>
+<h3 class="text-white fw-bold m-0 text-center">Tablero de gestión de metas</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -14,17 +14,17 @@
     <!-- Encabezado y accesos -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Control de Metas por Período y Cargo</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Control de metas por período y cargo</h4>
             <p class="text-muted m-0 mt-1 texto-090">
                 Definición, vigencia y cobertura de metas (el consolidado de avance se gestiona en Indicadores).
             </p>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="{% url 'monitoreoApp:lista_indicadores' %}" class="btn btn-outline-dark redondeado-6">
-                Ver Indicadores
+                Ver indicadores
             </a>
             <a href="{% url 'monitoreoApp:crear_meta' %}" class="btn text-white fw-bold shadow-sm fondo-rojo redondeado-6">
-                <i class="bi bi-plus-circle"></i> Nueva Meta
+                <i class="bi bi-plus-circle"></i> Nueva meta
             </a>
         </div>
     </div>
@@ -34,7 +34,7 @@
         <div class="col-6 col-lg-3">
             <div class="card border-0 shadow-sm redondeado-10 h-100">
                 <div class="card-body">
-                    <div class="text-muted texto-085 fw-semibold">Metas en Vista</div>
+                    <div class="text-muted texto-085 fw-semibold">Metas en vista</div>
                     <div class="fs-3 fw-bold texto-guinda mt-1">{{ total_metas }}</div>
                 </div>
             </div>
@@ -58,7 +58,7 @@
         <div class="col-6 col-lg-3">
             <div class="card border-0 shadow-sm redondeado-10 h-100">
                 <div class="card-body">
-                    <div class="text-muted texto-085 fw-semibold">Cargo—Ítem sin Meta</div>
+                    <div class="text-muted texto-085 fw-semibold">Cargo—ítem sin meta</div>
                     <div class="fs-3 fw-bold {% if faltantes_cargo_item %}text-warning{% else %}text-success{% endif %} mt-1">
                         {{ faltantes_cargo_item|length }}
                     </div>
@@ -73,7 +73,7 @@
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm redondeado-10 h-100">
                 <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
-                    <span class="fw-bold texto-guinda texto-090">Ponderación por Cargo ({{ periodo_diagnostico.nombre }})</span>
+                    <span class="fw-bold texto-guinda texto-090">Ponderación por cargo ({{ periodo_diagnostico.nombre }})</span>
                     <span class="badge bg-light text-dark border texto-075">Meta: 100%</span>
                 </div>
                 <div class="card-body py-2">
@@ -103,7 +103,7 @@
         <div class="col-12 col-lg-6">
             <div class="card border-0 shadow-sm redondeado-10 h-100">
                 <div class="card-header bg-white border-bottom py-2 d-flex justify-content-between align-items-center">
-                    <span class="fw-bold texto-guinda texto-090">Pendientes de Asignar ({{ periodo_diagnostico.nombre }})</span>
+                    <span class="fw-bold texto-guinda texto-090">Pendientes de asignar ({{ periodo_diagnostico.nombre }})</span>
                     {% if faltantes_cargo_item %}
                         <span class="badge bg-warning text-dark texto-075">{{ faltantes_cargo_item|length }} pendiente(s)</span>
                     {% else %}
@@ -181,7 +181,7 @@
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">Período</th>
-                    <th scope="col">Cargo — Ítem</th>
+                    <th scope="col">Cargo — ítem</th>
                     <th scope="col">Objetivo</th>
                     <th scope="col" class="text-center">Ponderador</th>
                     <th scope="col" class="text-center">Versión</th>
@@ -218,7 +218,7 @@
                                     <i class="bi bi-three-dots-vertical"></i> Acciones
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end menu-flotante shadow border-0 py-2">
-                                    <li><button type="button" class="dropdown-item fw-semibold text-dark py-2" data-id="{{ meta.id_meta }}" data-version="{{ meta.version|default:1 }}" data-periodo="{{ meta.id_periodo }}" data-periodo-estado="{% if meta.id_periodo.esta_abierto %}Abierto{% else %}Cerrado{% endif %}" data-cargo="{{ meta.id_cargo_item.id_cargo|default:'Sin cargo' }}" data-item="{{ meta.id_cargo_item.id_item|default:'Sin ítem' }}" data-cargo-item="{{ meta.id_cargo_item|default:'Sin asignar' }}" data-objetivo="{{ meta.valor_objetivo }} {{ meta.unidad }}" data-ponderador="{{ meta.ponderador }}%" data-fecha-inicio="{{ meta.fecha_inicio|date:'d/m/Y'|default:'No definida' }}" data-fecha-termino="{{ meta.fecha_termino|date:'d/m/Y'|default:'No definida' }}" data-autor="{{ meta.autor|default:'Sistema / No registrado' }}" data-fecha-creacion="{{ meta.fecha_creacion|date:'d/m/Y H:i'|default:'No registrada' }}" data-estado="{% if meta.estado %}Activa{% else %}Inactiva{% endif %}" onclick="verDetalleMeta(this)"><i class="bi bi-eye me-2 texto-guinda"></i>Ver detalle</button></li>
+                                    <li><button type="button" class="dropdown-item fw-semibold text-dark py-2" data-id="{{ meta.id_meta }}" data-version="{{ meta.version|default:1 }}" data-periodo="{{ meta.id_periodo }}" data-periodo-estado="{% if meta.id_periodo.esta_abierto %}Abierto{% else %}Cerrado{% endif %}" data-cargo="{{ meta.id_cargo_item.id_cargo|default:'Sin cargo' }}" data-item="{{ meta.id_cargo_item.id_item|default:'Sin ítem' }}" data-cargo-item="{{ meta.id_cargo_item|default:'Sin asignar' }}" data-objetivo="{{ meta.valor_objetivo }} {{ meta.unidad }}" data-ponderador="{{ meta.ponderador }}%" data-fecha-inicio="{{ meta.fecha_inicio|date:'d/m/Y'|default:'No definida' }}" data-fecha-termino="{{ meta.fecha_termino|date:'d/m/Y'|default:'No definida' }}" data-autor="{{ meta.autor|default:'Sistema / no registrado' }}" data-fecha-creacion="{{ meta.fecha_creacion|date:'d/m/Y H:i'|default:'No registrada' }}" data-estado="{% if meta.estado %}Activa{% else %}Inactiva{% endif %}" onclick="verDetalleMeta(this)"><i class="bi bi-eye me-2 texto-guinda"></i>Ver detalle</button></li>
                                     {% if meta.id_periodo.esta_abierto %}
                                     <li><a href="{% url 'monitoreoApp:editar_meta' meta.id_meta %}" class="dropdown-item fw-semibold text-dark py-2"><i class="bi bi-pencil-square me-2 texto-guinda"></i>Editar</a></li>
                                     {% else %}
@@ -232,7 +232,7 @@
                                 <span class="badge mb-1 {% if meta.estado %}bg-success{% else %}bg-danger bg-opacity-50{% endif %} text-white texto-075">
                                     {% if meta.estado %}Activo{% else %}Inactivo{% endif %}
                                 </span>
-                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/Desactivar">
+                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/desactivar">
                                     <input class="form-check-input switch-estado m-0 switch-estado-sgr"
                                         type="checkbox"
                                         role="switch"
@@ -261,23 +261,23 @@
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white fondo-guinda">
                 <h5 class="modal-title fw-bold">
-                    Detalle de Meta #<span id="detMetaId"></span>
+                    Detalle de meta #<span id="detMetaId"></span>
                     <span class="badge bg-light text-dark ms-2 texto-080" id="detMetaVersion"></span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-4">
                 <div class="caja-gris redondeado-8 p-3 mb-3">
-                    <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Período y Estado</div>
+                    <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Período y estado</div>
                     <div class="row g-2 texto-090">
                         <div class="col-md-6"><strong>Período:</strong> <span id="detMetaPeriodo"></span></div>
-                        <div class="col-md-6"><strong>Estado del Período:</strong> <span id="detMetaPeriodoEstado"></span></div>
-                        <div class="col-md-6"><strong>Estado de la Meta:</strong> <span id="detMetaEstado"></span></div>
+                        <div class="col-md-6"><strong>Estado del período:</strong> <span id="detMetaPeriodoEstado"></span></div>
+                        <div class="col-md-6"><strong>Estado de la meta:</strong> <span id="detMetaEstado"></span></div>
                     </div>
                 </div>
 
                 <div class="caja-gris redondeado-8 p-3 mb-3">
-                    <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Asignación y Medición</div>
+                    <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Asignación y medición</div>
                     <div class="row g-2 texto-090">
                         <div class="col-md-6"><strong>Cargo:</strong> <span id="detMetaCargo"></span></div>
                         <div class="col-md-6"><strong>Ítem:</strong> <span id="detMetaItem"></span></div>
@@ -287,12 +287,12 @@
                 </div>
 
                 <div class="caja-gris redondeado-8 p-3">
-                    <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Vigencia y Trazabilidad</div>
+                    <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Vigencia y trazabilidad</div>
                     <div class="row g-2 texto-090">
-                        <div class="col-md-6"><strong>Fecha Inicio:</strong> <span id="detMetaFechaInicio"></span></div>
-                        <div class="col-md-6"><strong>Fecha Término:</strong> <span id="detMetaFechaTermino"></span></div>
+                        <div class="col-md-6"><strong>Fecha inicio:</strong> <span id="detMetaFechaInicio"></span></div>
+                        <div class="col-md-6"><strong>Fecha término:</strong> <span id="detMetaFechaTermino"></span></div>
                         <div class="col-md-6"><strong>Autor:</strong> <span id="detMetaAutor"></span></div>
-                        <div class="col-md-6"><strong>Fecha Creación:</strong> <span id="detMetaFechaCreacion"></span></div>
+                        <div class="col-md-6"><strong>Fecha creación:</strong> <span id="detMetaFechaCreacion"></span></div>
                     </div>
                 </div>
             </div>
@@ -308,7 +308,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstadoMeta">
-                <h5 class="modal-title fw-bold" id="modalTituloEstadoMeta">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstadoMeta">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -360,16 +360,16 @@ function confirmarCambioMeta(event, idMeta, estadoActualStr) {
 
     if (estaActiva) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Inhabilitar Meta';
+        titulo.innerText = 'Inhabilitar meta';
         mensaje.innerText = '¿Estás segura/o de inhabilitar la meta';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Inhabilitar';
+        btn.innerText = 'Sí, inhabilitar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Habilitar Meta';
+        titulo.innerText = 'Habilitar meta';
         mensaje.innerText = '¿Deseas habilitar nuevamente la meta';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Habilitar';
+        btn.innerText = 'Sí, habilitar';
     }
 
     idStr.innerText = 'Meta #' + idMeta;

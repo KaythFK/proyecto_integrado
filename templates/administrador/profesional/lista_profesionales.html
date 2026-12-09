@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Directorio de Profesionales{% endblock %}
+{% block title %}Directorio de profesionales{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Profesionales</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de profesionales</h3>
 {% endblock %}
 
 {% block contenido %}
 <div class="container mt-5">
     
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Directorio de Profesionales</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Directorio de profesionales</h4>
         <a href="{% url 'administracionApp:crear_profesional' %}" class="btn text-white fw-bold align-self-stretch align-self-md-auto text-center shadow-sm fondo-rojo redondeado-6">
             <i class="bi bi-plus-circle"></i> Nuevo Profesional
         </a>
@@ -50,8 +50,8 @@
             <thead class="table-dark">
                 <tr>
                     <th scope="col">RUT</th>
-                    <th scope="col">Nombre Completo</th>
-                    <th scope="col">Correo (Usuario)</th>
+                    <th scope="col">Nombre completo</th>
+                    <th scope="col">Correo (usuario)</th>
                     <th scope="col">Cargo</th>
                     <th scope="col">Estado</th>
                     <th scope="col" class="text-center">Acciones</th>
@@ -91,7 +91,7 @@
                                     {% if profesional.estado %}Activo{% else %}Inactivo{% endif %}
                                 </span>
 
-                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/Desactivar">
+                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/desactivar">
                                     <input class="form-check-input switch-estado m-0 switch-estado-sgr" type="checkbox" role="switch"
                                            {% if profesional.estado %}checked{% endif %}
                                            onclick="confirmarCambio(event, '{{ profesional.id_profesional }}', '{{ profesional.nombres }} {{ profesional.apellido_paterno }}', '{{ profesional.estado }}')">
@@ -120,7 +120,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -188,13 +188,13 @@ function confirmarCambio(event, id, nombre, estadoActualStr) {
         titulo.innerText = 'Desactivar Profesional';
         mensaje.innerText = '¿Estás segura/o de desactivar el acceso al sistema de';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754'; 
         titulo.innerText = 'Reactivar Profesional';
         mensaje.innerText = '¿Deseas restaurar el acceso al sistema de';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Restaurar';
+        btn.innerText = 'Sí, restaurar';
     }
     
     nombreStr.innerText = nombre;

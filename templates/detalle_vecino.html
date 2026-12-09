@@ -1,17 +1,17 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Historial del Vecino - Sistema Municipal{% endblock %}
+{% block title %}Historial del vecino - Sistema municipal{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Ficha e Historial del Vecino</h3>
+<h3 class="text-white fw-bold m-0">Ficha e historial del vecino</h3>
 {% endblock %}
 
 {% block contenido %}
 {% include 'parciales/mensajes.html' %}
 <div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold m-0 texto-guinda">Detalle del Ciudadano</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Detalle del ciudadano</h4>
         <a href="javascript:history.back()" class="btn btn-secondary fw-bold shadow-sm">
             <i class="bi bi-arrow-left"></i> Volver
         </a>
@@ -22,11 +22,11 @@
         <div class="row">
             <div class="col-md-6">
                 <h4 class="fw-bold text-dark mb-3">{{ vecino.nombres }} {{ vecino.apellido_paterno }} {{ vecino.apellido_materno|default:"" }}</h4>
-                <p class="mb-1"><strong>RUT / Identificador:</strong> {{ vecino.rut|default:"No especificado" }}</p>
+                <p class="mb-1"><strong>RUT / identificador:</strong> {{ vecino.rut|default:"No especificado" }}</p>
                 <p class="mb-1"><strong>Teléfono:</strong> {{ vecino.telefono|default:"Sin registro" }}</p>
             </div>
             <div class="col-md-6">
-                <p class="mb-1"><strong>Correo Electrónico:</strong> {{ vecino.correo|default:"Sin registro" }}</p>
+                <p class="mb-1"><strong>Correo electrónico:</strong> {{ vecino.correo|default:"Sin registro" }}</p>
                 <p class="mb-1"><strong>Dirección:</strong> {{ vecino.direccion|default:"Sin registro" }}</p>
             </div>
         </div>
@@ -34,10 +34,10 @@
 
     <!-- Cargas Familiares y Convivencia (HU-39 / KAN-382 - KAN-383) -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 gap-2">
-        <h4 class="fw-bold m-0 texto-guinda">Cargas Familiares y Convivencia</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Cargas familiares y convivencia</h4>
         <a href="{% url 'comunidadApp:crear_vinculo' %}?vecino={{ vecino.pk }}&next={{ request.path|urlencode }}"
            class="btn text-white fw-bold shadow-sm fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Vincular Carga Familiar
+            <i class="bi bi-plus-circle"></i> Vincular carga familiar
         </a>
     </div>
 
@@ -47,10 +47,10 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-dark">
                         <tr>
-                            <th>Carga Familiar</th>
+                            <th>Carga familiar</th>
                             <th>Parentesco</th>
-                            <th class="text-center">Convivencia / Custodia</th>
-                            <th>Otro Progenitor / Observación</th>
+                            <th class="text-center">Convivencia / custodia</th>
+                            <th>Otro progenitor / observación</th>
                             <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
@@ -111,9 +111,9 @@
 
     <!-- Organizaciones Comunitarias Afiliadas (HU-38 / CA1 - CA2 - CA3) -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 gap-2">
-        <h4 class="fw-bold m-0 texto-guinda">Organizaciones Comunitarias Afiliadas</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Organizaciones comunitarias afiliadas</h4>
         <a href="{% url 'comunidadApp:crear_afiliacion' %}?vecino={{ vecino.pk }}&next={{ request.path|urlencode }}" class="btn text-white fw-bold shadow-sm fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Afiliar a Organización
+            <i class="bi bi-plus-circle"></i> Afiliar a organización
         </a>
     </div>
 
@@ -125,8 +125,8 @@
                         <tr>
                             <th>Organización</th>
                             <th class="text-center">Tipo</th>
-                            <th>Cargo / Rol</th>
-                            <th class="text-center">Fecha Ingreso</th>
+                            <th>Cargo / rol</th>
+                            <th class="text-center">Fecha ingreso</th>
                             <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
@@ -151,7 +151,7 @@
                             <td class="text-center">
                                 <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
                                     <a href="{% url 'comunidadApp:detalle_organizacion' afi.organizacion.pk %}" class="btn btn-sm btn-outline-dark px-2 shadow-sm redondeado-6" title="Ver detalle de organización">
-                                        Ver Organización
+                                        Ver organización
                                     </a>
                                     <a href="{% url 'comunidadApp:editar_afiliacion' afi.id_afiliacion %}?next={{ request.path|urlencode }}" class="btn btn-sm text-white px-2 shadow-sm fondo-guinda redondeado-6" title="Editar afiliación">
                                         Editar
@@ -183,7 +183,7 @@
     </div>
 
     <!-- Listado y agrupación de Actividades asociadas (KAN-184 / KAN-185) -->
-    <h4 class="fw-bold mb-3 texto-guinda">Actividades y Atenciones Asociadas</h4>
+    <h4 class="fw-bold mb-3 texto-guinda">Actividades y atenciones asociadas</h4>
 
     <div class="card shadow-sm border-0 redondeado-15 overflow-hidden">
         <div class="card-body p-0">
@@ -192,10 +192,10 @@
                     <thead class="table-dark">
                         <tr>
                             <th>Código</th>
-                            <th>Fecha Registro</th>
-                            <th>Solicitud / Problema</th>
-                            <th>Acción Tomada</th>
-                            <th class="text-center">Estado Progreso</th>
+                            <th>Fecha registro</th>
+                            <th>Solicitud / problema</th>
+                            <th>Acción tomada</th>
+                            <th class="text-center">Estado progreso</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -236,7 +236,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderAfi">
-                <h5 class="modal-title fw-bold" id="modalTituloAfi">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloAfi">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -270,16 +270,16 @@ function confirmarCambioAfiliacion(event, id, nombreOrg, estadoActualStr) {
 
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Afiliación';
+        titulo.innerText = 'Desactivar afiliación';
         mensaje.innerText = '¿Estás segura de inhabilitar la afiliación con';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Afiliación';
+        titulo.innerText = 'Reactivar afiliación';
         mensaje.innerText = '¿Deseas restaurar la afiliación con';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = nombreOrg + '?';

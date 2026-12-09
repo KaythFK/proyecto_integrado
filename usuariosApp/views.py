@@ -306,7 +306,7 @@ def crear_rol(request):
             messages.success(request, f'El rol "{rol.nombre}" fue creado con los accesos del perfil {rol.perfil_base}.')
             return redirect('usuariosApp:lista_roles')
         messages.error(request, 'Por favor corrige los errores en el formulario.')
-    return render(request, 'administrador/roles/form_rol.html', {'form': form, 'titulo': 'Registrar Rol'})
+    return render(request, 'administrador/roles/form_rol.html', {'form': form, 'titulo': 'Registrar rol'})
 
 
 @login_required
@@ -329,7 +329,7 @@ def editar_rol(request, id_rol):
         messages.error(request, 'Por favor corrige los errores en el formulario.')
     return render(request, 'administrador/roles/form_rol.html', {
         'form': form,
-        'titulo': f'Editar Rol: {rol.nombre}',
+        'titulo': f'Editar rol: {rol.nombre}',
         'rol': rol,
         'accesos': accesos_de_perfil(rol.perfil_base),
         'usuarios': usuarios_del_rol(rol),

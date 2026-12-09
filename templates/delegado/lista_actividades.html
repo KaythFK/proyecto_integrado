@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Actividades del Equipo - SGR{% endblock %}
+{% block title %}Actividades del equipo - SGR{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Actividades</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de actividades</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,11 +12,11 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Registro de Actividades del Equipo</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Registro de actividades del equipo</h4>
             <p class="text-muted m-0 mt-1">Delegación: {{ delegacion_nombre }}</p>
         </div>
         <a href="{% url 'actividadApp:registrar_actividad_delegado' %}" class="btn text-white fw-bold shadow-sm fondo-rojo redondeado-6">
-            <i class="bi bi-plus-circle"></i> Nueva Actividad
+            <i class="bi bi-plus-circle"></i> Nueva actividad
         </a>
     </div>
 
@@ -38,11 +38,11 @@
             <thead class="table-dark">
                 <tr>
                     <th scope="col">Código</th>
-                    <th scope="col">Fecha Registro</th>
-                    <th scope="col">Solicitud / Problema</th>
+                    <th scope="col">Fecha registro</th>
+                    <th scope="col">Solicitud / problema</th>
                     <th scope="col">Solicitante</th>
                     <th scope="col">Progreso</th>
-                    <th scope="col" class="text-center">Gestión y Acciones</th>
+                    <th scope="col" class="text-center">Gestión y acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -146,7 +146,7 @@
                                     {% if actividad.estado %}Activo{% else %}Inactivo{% endif %}
                                 </span>
 
-                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/Desactivar">
+                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/desactivar">
                                     <input class="form-check-input switch-estado m-0 switch-estado-sgr" type="checkbox" role="switch" {% if actividad.aprobada %}disabled title="Actividad aprobada"{% endif %}
                                            {% if actividad.estado %}checked{% endif %}
                                            onclick="confirmarCambioActividad(event, '{{ actividad.id_actividad }}', '{{ actividad.codigo_unico }}', '{{ actividad.estado }}')">
@@ -177,30 +177,30 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold">Auditoría de Actividad: <span id="detCodigo" class="text-warning"></span></h5>
+                <h5 class="modal-title fw-bold">Auditoría de actividad: <span id="detCodigo" class="text-warning"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-start p-4">
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small fw-bold text-uppercase">Fecha y Hora de Registro</p>
+                        <p class="text-muted mb-1 small fw-bold text-uppercase">Fecha y hora de registro</p>
                         <p class="fs-6" id="detFecha"></p>
                     </div>
                     <div class="col-md-6">
-                        <p class="text-muted mb-1 small fw-bold text-uppercase">Estado de Progreso</p>
+                        <p class="text-muted mb-1 small fw-bold text-uppercase">Estado de progreso</p>
                         <p class="fs-6 fw-bold" id="detEstado"></p>
                     </div>
                 </div>
                 
                 <!-- Sección de Información del Vecino en el Modal -->
                 <div class="mb-3 p-3 bg-light rounded-3 border">
-                    <p class="text-muted mb-1 small fw-bold text-uppercase">Vecino Solicitante</p>
+                    <p class="text-muted mb-1 small fw-bold text-uppercase">Vecino solicitante</p>
                     <div id="seccionVecinoModal">
                         <p class="mb-1"><strong>Nombre:</strong> <span id="detVecinoNombre"></span></p>
                         <p class="mb-1"><strong>RUT:</strong> <span id="detVecinoRut"></span></p>
                         <p class="mb-2"><strong>Teléfono:</strong> <span id="detVecinoTel"></span></p>
                         <a id="detVecinoLink" href="#" class="btn btn-sm text-white fw-bold fondo-guinda">
-                            <i class="bi bi-person-badge"></i> Ver Historial Completo del Vecino
+                            <i class="bi bi-person-badge"></i> Ver historial completo del vecino
                         </a>
                     </div>
                     <div id="seccionSinVecinoModal" class="text-muted fst-italic" style="display: none;">
@@ -210,23 +210,23 @@
 
                 <!-- Sección para Ver la Fotografía de Evidencia -->
                 <div class="mb-3 p-3 bg-light rounded-3 border text-center" id="seccionEvidenciaModal" style="display: none;">
-                    <p class="text-muted mb-2 small fw-bold text-uppercase text-start">Fotografía de Evidencia Adjunta</p>
+                    <p class="text-muted mb-2 small fw-bold text-uppercase text-start">Fotografía de evidencia adjunta</p>
                     <a id="btnVerFotoEvidencia" href="#" target="_blank" class="btn btn-sm text-white fw-bold shadow-sm" style="background-color: #e9950b;">
-                        <i class="bi bi-image"></i> Ver Fotografía de Evidencia en Grande
+                        <i class="bi bi-image"></i> Ver fotografía de evidencia en grande
                     </a>
                 </div>
 
                 <div class="mb-3">
-                    <p class="text-muted mb-1 small fw-bold text-uppercase">Solicitud / Problema Reportado</p>
+                    <p class="text-muted mb-1 small fw-bold text-uppercase">Solicitud / problema reportado</p>
                     <div class="p-3 bg-light rounded-3 border text-dark" id="detProblema" style="min-height: 70px;"></div>
                 </div>
                 <div class="mb-2">
-                    <p class="text-muted mb-1 small fw-bold text-uppercase">Acción Realizada</p>
+                    <p class="text-muted mb-1 small fw-bold text-uppercase">Acción realizada</p>
                     <div class="p-3 bg-light rounded-3 border text-dark" id="detAccion" style="min-height: 70px;"></div>
                 </div>
             </div>
             <div class="modal-footer bg-light justify-content-end border-0">
-                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar Visor</button>
+                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar visor</button>
             </div>
         </div>
     </div>
@@ -237,7 +237,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -332,16 +332,16 @@ function confirmarCambioActividad(event, id, codigo, estadoActualStr) {
     
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Actividad';
+        titulo.innerText = 'Desactivar actividad';
         mensaje.innerText = '¿Estás segura de inhabilitar la actividad';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Actividad';
+        titulo.innerText = 'Reactivar actividad';
         mensaje.innerText = '¿Deseas restaurar la actividad';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
     
     nombreStr.innerText = codigo;

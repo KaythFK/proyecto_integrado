@@ -424,7 +424,7 @@ def crear_meta(request):
 
     context = {
         'form': form,
-        'titulo': 'Registrar Nueva Meta',
+        'titulo': 'Registrar nueva meta',
         'url_listado': url_con_filtros(request, 'monitoreoApp:listar_metas'),
         'url_retorno': obtener_url_retorno(request.user),
     }
@@ -488,7 +488,7 @@ def editar_meta(request, meta_id):
 
     context = {
         'form': form,
-        'titulo': f'Editar Meta #{meta.id_meta}',
+        'titulo': f'Editar meta #{meta.id_meta}',
         'url_listado': url_con_filtros(request, 'monitoreoApp:listar_metas'),
         'url_retorno': obtener_url_retorno(request.user),
     }
@@ -567,7 +567,7 @@ def crear_indicador(request):
 
     return render(request, 'administrador/indicadores/form_indicador.html', {
         'form': form,
-        'titulo': 'Registrar Nuevo Indicador'
+        'titulo': 'Registrar nuevo indicador'
     })
 
 
@@ -601,7 +601,7 @@ def editar_indicador(request, id_indicador):
 
     return render(request, 'administrador/indicadores/form_indicador.html', {
         'form': form,
-        'titulo': f'Editar Indicador #{indicador.id_indicador}'
+        'titulo': f'Editar indicador #{indicador.id_indicador}'
     })
 
 @login_required

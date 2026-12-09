@@ -278,7 +278,7 @@ def registrar_actividad(request, actividad_id=None):
 
     context = {
         'form': form,
-        'titulo': 'Nueva Intervención Profesional',
+        'titulo': 'Nueva intervención profesional',
         'bloqueo': motivo_periodo_elegido(request) or motivo_sin_registro(form, propio=True),
         'url_volver': reverse('actividadApp:dashboard_profesional'),
     }
@@ -305,7 +305,7 @@ def editar_actividad(request, id_actividad):
         form = ActividadForm(instance=actividad)
     return render(request, 'profesional/registrar_actividad.html', {
         'form': form,
-        'titulo': f'Editar Actividad: {actividad.codigo_unico}'
+        'titulo': f'Editar actividad: {actividad.codigo_unico}'
     })
 
 # No olvides importar la función arriba:
@@ -518,7 +518,7 @@ def registrar_actividad_delegado(request):
 
     context = {
         'form': form,
-        'titulo': 'Registrar Nueva Actividad',  # (o el título de editar)
+        'titulo': 'Registrar nueva actividad',  # (o el título de editar)
         'filtro_metas_data': form.datos_filtro_metas(),
         'bloqueo': motivo_sin_registro(form),
         'url_volver': reverse('actividadApp:actividades_delegacion'),
@@ -568,7 +568,7 @@ def editar_actividad_delegado(request, id_actividad):
 
     context = {
         'form': form,
-        'titulo': f'Editar Actividad: {actividad.codigo_unico}',
+        'titulo': f'Editar actividad: {actividad.codigo_unico}',
         'filtro_metas_data': form.datos_filtro_metas(),
     }
     return render(request, 'delegado/form_actividad.html', context)
@@ -718,7 +718,7 @@ def crear_ausencia(request):
 
     return render(request, 'administrador/ausencias/form_ausencia.html', {
         'form': form,
-        'titulo': 'Registrar Ausencia o Permiso'
+        'titulo': 'Registrar ausencia o permiso'
     })
 
 @login_required
@@ -753,7 +753,7 @@ def editar_ausencia(request, id_ausencia):
 
     return render(request, 'administrador/ausencias/form_ausencia.html', {
         'form': form,
-        'titulo': 'Editar Ausencia'
+        'titulo': 'Editar ausencia'
     })
 
 @login_required
@@ -876,7 +876,7 @@ def crear_retroalimentacion(request):
 
     return render(request, 'administrador/retroalimentaciones/form_retroalimentacion.html', {
         'form': form,
-        'titulo': 'Registrar Felicitación o Reclamo Formal'
+        'titulo': 'Registrar felicitación o reclamo formal'
     })
 
 
@@ -913,7 +913,7 @@ def editar_retroalimentacion(request, id_retroalimentacion):
 
     return render(request, 'administrador/retroalimentaciones/form_retroalimentacion.html', {
         'form': form,
-        'titulo': 'Editar Retroalimentación'
+        'titulo': 'Editar retroalimentación'
     })
 
 
@@ -1021,7 +1021,7 @@ def crear_evidencia(request):
                     
                     evidencia.metadatos = {
                         "registrado_por": request.user.username,
-                        "origen": "Panel de Administración Global",
+                        "origen": "Panel de administración global",
                         "fecha_sistema": str(date.today())
                     }
                     
@@ -1041,7 +1041,7 @@ def crear_evidencia(request):
         
     return render(request, 'administrador/evidencias/form_evidencia.html', {
         'form': form,
-        'titulo': 'Registrar Evidencia Global'
+        'titulo': 'Registrar evidencia global'
     })
 
 @login_required
@@ -1072,7 +1072,7 @@ def editar_evidencia(request, id_evidencia):
 
     return render(request, 'administrador/evidencias/form_evidencia.html', {
         'form': form,
-        'titulo': 'Editar Evidencia'
+        'titulo': 'Editar evidencia'
     })
 
 @login_required
@@ -1263,7 +1263,7 @@ def crear_validacion(request):
 
     return render(request, 'administrador/validaciones/form_validacion.html', {
         'form': form,
-        'titulo': 'Registrar Validación de Evidencia',
+        'titulo': 'Registrar validación de evidencia',
         'evidencia': evidencia_obj,
         'evidencias_grupo': evidencias_objetivo,
     })
@@ -1299,7 +1299,7 @@ def editar_validacion(request, id_validacion):
 
     return render(request, 'administrador/validaciones/form_validacion.html', {
         'form': form,
-        'titulo': 'Editar Validación'
+        'titulo': 'Editar validación'
     })
 
 @login_required
@@ -1384,7 +1384,7 @@ def crear_gestion(request, id_actividad):
     return render(request, 'profesional/form_gestion.html', {
         'form': form,
         'actividad': actividad,
-        'titulo': f'Registrar Gestión para {actividad.codigo_unico}'
+        'titulo': f'Registrar gestión para {actividad.codigo_unico}'
     })
 
 @login_required
@@ -1416,7 +1416,7 @@ def editar_gestion(request, id_gestion):
     return render(request, 'profesional/form_gestion.html', {
         'form': form,
         'actividad': gestion.actividad,
-        'titulo': 'Editar Gestión'
+        'titulo': 'Editar gestión'
     })
 
 @login_required
@@ -1550,7 +1550,7 @@ def detalle_vecino(request, id_vecino):
             badge_residencia = 'Vive en este domicilio'
             badge_clase = 'bg-success'
         elif v.carga.padres_separados:
-            badge_residencia = 'Padres separados - Vive con otro progenitor'
+            badge_residencia = 'Padres separados - vive con otro progenitor'
             badge_clase = 'bg-warning text-dark'
         else:
             badge_residencia = 'No vive en este domicilio'

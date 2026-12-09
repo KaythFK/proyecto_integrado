@@ -5,7 +5,7 @@
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Actividades</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de actividades</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -13,11 +13,11 @@
 <div class="container-fluid px-4 mt-4 mb-5" style="max-width: 1500px;">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Actividades Diarias</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Actividades diarias</h4>
             <p class="text-muted m-0 mt-1">Gestión y registro de mis intervenciones territoriales.</p>
         </div>
         <a href="{% url 'actividadApp:registrar_actividad' %}" class="btn text-white fw-bold align-self-stretch align-self-md-auto text-center shadow-sm fondo-rojo redondeado-6">
-            <i class="bi bi-plus-circle"></i> Nueva Actividad
+            <i class="bi bi-plus-circle"></i> Nueva actividad
         </a>
     </div>
 
@@ -39,10 +39,10 @@
                     <thead class="table-dark">
                         <tr>
                             <th>Código</th>
-                            <th>Fechas y Estado</th>
-                            <th>Solicitud / Problema</th>
+                            <th>Fechas y estado</th>
+                            <th>Solicitud / problema</th>
                             <th>Solicitante</th>
-                            <th>Tipos de Gestión</th>
+                            <th>Tipos de gestión</th>
                             <th class="text-center">Progreso</th>
                             <th class="text-center">Gestión</th>
                         </tr>
@@ -113,7 +113,7 @@
                                     <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
                                         <select name="nuevo_estado" class="form-select form-select-sm select-estado-sgr" {% if not actividad.estado or actividad.aprobada %}disabled{% endif %}>
                                             <option value="PENDIENTE" {% if actividad.estado_progreso == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
-                                            <option value="EN_PROCESO" {% if actividad.estado_progreso == 'EN_PROCESO' %}selected{% endif %}>En Proceso</option>
+                                            <option value="EN_PROCESO" {% if actividad.estado_progreso == 'EN_PROCESO' %}selected{% endif %}>En proceso</option>
                                             <option value="FINALIZADA" {% if actividad.estado_progreso == 'FINALIZADA' %}selected{% endif %}>Finalizada</option>
                                         </select>
                                         
@@ -214,7 +214,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold">Detalle de Actividad: <span id="detCodigo" class="text-warning"></span></h5>
+                <h5 class="modal-title fw-bold">Detalle de actividad: <span id="detCodigo" class="text-warning"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-start p-4">
@@ -229,7 +229,7 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <p class="text-muted mb-1 small fw-bold text-uppercase">Solicitud / Problema reportado</p>
+                    <p class="text-muted mb-1 small fw-bold text-uppercase">Solicitud / problema reportado</p>
                     <div class="p-3 bg-light rounded shadow-sm border text-dark" id="detProblema" style="min-height: 80px;"></div>
                 </div>
                 <div class="mb-4">
@@ -243,9 +243,9 @@
             </div>
             <div class="modal-footer bg-light justify-content-between border-0">
                 <a href="#" id="btnIrBitacora" class="btn text-white fondo-guinda px-4 fw-bold shadow-sm">
-                    <i class="bi bi-chat-text-fill"></i> Ver Bitácora y Notas
+                    <i class="bi bi-chat-text-fill"></i> Ver bitácora y notas
                 </a>
-                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar Visor</button>
+                <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cerrar visor</button>
             </div>
         </div>
     </div>
@@ -255,7 +255,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow">
       <div class="modal-header text-white" id="modalHeaderBg">
-        <h5 class="modal-title fw-bold" id="modalTituloTexto">Confirmar Acción</h5>
+        <h5 class="modal-title fw-bold" id="modalTituloTexto">Confirmar acción</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body text-center py-4">
@@ -298,12 +298,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const esDesactivar = accion === 'desactivar';
 
             document.getElementById('modalNombreItem').textContent = switchBtn.getAttribute('data-bs-codigo');
-            document.getElementById('modalTituloTexto').textContent = esDesactivar ? 'Desactivar Actividad' : 'Reactivar Actividad';
+            document.getElementById('modalTituloTexto').textContent = esDesactivar ? 'Desactivar actividad' : 'Reactivar actividad';
             document.getElementById('modalSubtexto').textContent = esDesactivar ? '¿Deseas inhabilitar esta actividad?' : '¿Deseas restaurar esta actividad?';
             
             const btnConfirmar = document.getElementById('btnConfirmarModal');
             btnConfirmar.href = switchBtn.getAttribute('data-bs-url');
-            btnConfirmar.textContent = esDesactivar ? 'Sí, Desactivar' : 'Sí, Reactivar';
+            btnConfirmar.textContent = esDesactivar ? 'Sí, desactivar' : 'Sí, reactivar';
             
             const colorHeader = esDesactivar ? 'bg-danger' : 'bg-success';
             const colorBtn = esDesactivar ? 'btn-danger' : 'btn-success';

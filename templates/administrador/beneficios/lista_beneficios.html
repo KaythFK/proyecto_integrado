@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Beneficios en Celebraciones{% endblock %}
+{% block title %}Beneficios en celebraciones{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Beneficios en Celebraciones</h3>
+<h3 class="text-white fw-bold m-0 text-center">Beneficios en celebraciones</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -13,11 +13,11 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Consulta General de Beneficios</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Consulta general de beneficios</h4>
             <small class="text-muted">Revisa el estado de beneficios asignados y entregados por delegación y celebración.</small>
         </div>
         <a href="{% url 'comunidadApp:lista_celebraciones' %}" class="btn btn-outline-dark fw-bold shadow-sm">
-            Volver a Celebraciones
+            Volver a celebraciones
         </a>
     </div>
 
@@ -72,7 +72,7 @@
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
             <div class="card shadow-sm border-0 p-3 redondeado-12 caja-gris h-100">
-                <small class="text-muted fw-bold">Total Asignados</small>
+                <small class="text-muted fw-bold">Total asignados</small>
                 <h3 class="fw-bold m-0 texto-guinda">{{ total_asignados }}</h3>
             </div>
         </div>
@@ -101,7 +101,7 @@
                             <th>Celebración</th>
                             <th>Delegación</th>
                             <th class="text-center">Estado</th>
-                            <th class="text-center">Fecha / Hora Entrega</th>
+                            <th class="text-center">Fecha / hora entrega</th>
                             <th>Observación</th>
                         </tr>
                     </thead>
@@ -119,7 +119,7 @@
                             </td>
                             <td class="text-center">
                                 {% if item.carga_familiar %}
-                                    <span class="badge bg-info text-dark">Carga Familiar</span>
+                                    <span class="badge bg-info text-dark">Carga familiar</span>
                                 {% else %}
                                     <span class="badge bg-primary">Vecino</span>
                                 {% endif %}

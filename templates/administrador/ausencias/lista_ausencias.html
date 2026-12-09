@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Ausencias - Sistema Municipal{% endblock %}
+{% block title %}Ausencias - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Ausencias y Permisos</h3>
+<h3 class="text-white fw-bold m-0">Gestión de ausencias y permisos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -14,11 +14,11 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Listado de Inasistencias{% if delegacion %}: {{ delegacion.nombre }}{% endif %}</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Listado de inasistencias{% if delegacion %}: {{ delegacion.nombre }}{% endif %}</h4>
             <small class="text-muted">Los días hábiles de ausencia se descuentan de las metas del período y el semáforo se recalcula al guardar.</small>
         </div>
         <a href="{% url 'actividadApp:crear_ausencia' %}" class="btn text-white fw-bold fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Nueva Ausencia
+            <i class="bi bi-plus-circle"></i> Nueva ausencia
         </a>
     </div>
 
@@ -44,11 +44,11 @@
             <thead class="table-dark">
                 <tr>
                     <th>Funcionario</th>
-                    <th>Tipo de Ausencia</th>
+                    <th>Tipo de ausencia</th>
                     <th>Período</th>
                     <th class="text-center">Desde</th>
                     <th class="text-center">Hasta</th>
-                    <th class="text-center">Días Comp.</th>
+                    <th class="text-center">Días comp.</th>
                     <th class="text-center">Acciones</th>
                 </tr>
             </thead>
@@ -99,7 +99,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -132,16 +132,16 @@ function confirmarCambio(event, id, textoDetalle, estadoActualStr) {
     
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Ausencia';
+        titulo.innerText = 'Desactivar ausencia';
         mensaje.innerText = '¿Estás segura de inhabilitar el registro de';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Ausencia';
+        titulo.innerText = 'Reactivar ausencia';
         mensaje.innerText = '¿Deseas restaurar el registro de';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
     
     nombreStr.innerText = textoDetalle;

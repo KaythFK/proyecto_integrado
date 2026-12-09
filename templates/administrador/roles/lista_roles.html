@@ -3,7 +3,7 @@
 {% block title %}Roles - SGR{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Roles</h3>
+<h3 class="text-white fw-bold m-0">Gestión de roles</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -11,10 +11,10 @@
 <div class="container mt-5" style="max-width: 1450px;">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-2 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Roles del Sistema</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Roles del sistema</h4>
             <small class="text-muted">El rol define qué puede ver y hacer cada usuario.</small>
         </div>
-        <a href="{% url 'usuariosApp:crear_rol' %}" class="btn text-white fw-bold fondo-rojo"><i class="bi bi-plus-circle"></i> Nuevo Rol</a>
+        <a href="{% url 'usuariosApp:crear_rol' %}" class="btn text-white fw-bold fondo-rojo"><i class="bi bi-plus-circle"></i> Nuevo rol</a>
     </div>
 
     <div class="alert alert-secondary py-2 small my-4" role="note">
@@ -81,7 +81,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -109,16 +109,16 @@ function confirmarCambio(event, id, nombre, estadoActualStr) {
 
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        document.getElementById('modalTituloEstado').innerText = 'Desactivar Rol';
+        document.getElementById('modalTituloEstado').innerText = 'Desactivar rol';
         document.getElementById('modalMensajeEstado').innerText = '¿Estás segura de desactivar el rol';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        document.getElementById('modalTituloEstado').innerText = 'Reactivar Rol';
+        document.getElementById('modalTituloEstado').innerText = 'Reactivar rol';
         document.getElementById('modalMensajeEstado').innerText = '¿Deseas reactivar el rol';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = nombre;

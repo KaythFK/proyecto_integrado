@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Configurar Matriz - {{ cargo.nombre }}{% endblock %}
+{% block title %}Configurar matriz - {{ cargo.nombre }}{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Cargos</h3>
+<h3 class="text-white fw-bold m-0">Gestión de cargos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,7 +12,7 @@
     <div class="card shadow border-0" style="border-radius: 15px; max-width: 800px; margin: 0 auto;">
         
         <div class="card-header text-white px-4 py-3 fondo-guinda redondeado-sup-15">
-            <h4 class="mb-0 fw-bold">Configurar Matriz y Vigencia: {{ cargo.nombre }}</h4>
+            <h4 class="mb-0 fw-bold">Configurar matriz y vigencia: {{ cargo.nombre }}</h4>
         </div>
         
         <div class="card-body p-4 p-md-5">
@@ -27,25 +27,25 @@
 
             <!-- Instrucciones recuperadas -->
             <div class="alert alert-info shadow-sm mb-4 borde-gris">
-                <i class="bi bi-info-circle-fill me-2"></i> <strong>Instrucción:</strong> Recuerda crear los items a asignar en el Panel de Catálogos <strong>La suma total debe ser exactamente 100%.</strong>
+                <i class="bi bi-info-circle-fill me-2"></i> <strong>Instrucción:</strong> Recuerda crear los items a asignar en el panel de catálogos <strong>La suma total debe ser exactamente 100%.</strong>
             </div>
 
             <form method="POST" id="form-matriz">
                 {% csrf_token %}
                 
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    Período de Vigencia
+                    Período de vigencia
                 </h5>
                 <div class="row p-3 rounded mb-4 borde-gris">
                     <div class="col-12 col-md-6 mb-3">
-                        <label for="fecha_inicio" class="form-label fw-bold text-dark">Fecha de Inicio *</label>
+                        <label for="fecha_inicio" class="form-label fw-bold text-dark">Fecha de inicio *</label>
                         <input type="date" class="form-control" id="fecha_inicio" name="fecha_inicio" 
                                value="{{ cargo.fecha_inicio|date:'Y-m-d' }}" required>
                         <div class="form-text">Los cambios rigen a partir de esta fecha.</div>
                     </div>
                     
                     <div class="col-12 col-md-6 mb-3">
-                        <label for="fecha_termino" class="form-label fw-bold text-dark">Fecha de Término (Opcional)</label>
+                        <label for="fecha_termino" class="form-label fw-bold text-dark">Fecha de término (opcional)</label>
                         <input type="date" class="form-control" id="fecha_termino" name="fecha_termino" 
                                value="{{ cargo.fecha_termino|date:'Y-m-d' }}">
                         <div class="form-text">Dejar en blanco si es indefinida.</div>
@@ -54,11 +54,11 @@
 
                 <div class="d-flex justify-content-between align-items-end mb-3">
                     <h5 class="fw-bold mb-0 titulo-seccion">
-                        Ítems de Medición
+                        Ítems de medición
                     </h5>
                     <!-- Botón a Catálogos recuperado -->
                     <a href="{% url 'administracionApp:panel_catalogos' %}" class="btn btn-sm text-white fondo-guinda fw-bold px-3 py-2">
-                        <i class="bi bi-card-list me-1"></i> Ir a Catálogos
+                        <i class="bi bi-card-list me-1"></i> Ir a catálogos
                     </a>
                 </div>
                 
@@ -68,7 +68,7 @@
                             <table class="table table-hover align-middle mb-0">
                                 <thead>
                                     <tr>
-                                        <th class="text-dark">Ítem de Catálogo</th>
+                                        <th class="text-dark">Ítem de catálogo</th>
                                         <th class="text-dark text-center" style="width: 30%;">Ponderación (%)</th>
                                     </tr>
                                 </thead>
@@ -97,7 +97,7 @@
                                 </tbody>
                                 <tfoot>
                                     <tr class="fondo-gris-claro">
-                                        <td class="text-end fw-bold text-dark pe-4">Suma Total:</td>
+                                        <td class="text-end fw-bold text-dark pe-4">Suma total:</td>
                                         <td class="text-center">
                                             <span id="total-porcentaje" class="fw-bold fs-5">0.00</span><span class="fs-5 fw-bold">%</span>
                                         </td>
@@ -113,7 +113,7 @@
                         Cancelar
                     </a>
                     <button type="submit" id="btn-guardar" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto fondo-rojo">
-                        Guardar Configuración
+                        Guardar configuración
                     </button>
                 </div>
             </form>

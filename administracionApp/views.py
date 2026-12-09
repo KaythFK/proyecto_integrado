@@ -104,7 +104,7 @@ SECCIONES_PANEL_ADMIN = [
         ('Cargas', 'Cargas familiares', 'diagram-3', 'comunidadApp:lista_cargas'),
         ('Vínculos', 'Relaciones familiares', 'link-45deg', 'comunidadApp:lista_vinculos'),
         ('Retroalimentaciones', 'Felicitaciones y reclamos', 'chat-heart', 'actividadApp:lista_retroalimentaciones'),
-        ('Celebraciones', 'Celebraciones Territoriales', 'calendar-event', 'comunidadApp:lista_celebraciones'),
+        ('Celebraciones', 'Celebraciones territoriales', 'calendar-event', 'comunidadApp:lista_celebraciones'),
         ('Gestión de beneficios', 'A vecinos y cargas', 'gift', 'comunidadApp:gestion_beneficios_admin'),
     ]),
     ('Configuración', [
@@ -204,7 +204,7 @@ def crear_actividad(request):
 
     return render(request, 'administrador/actividades/form_actividades.html', {
         'form': form,
-        'titulo': 'Registrar Nueva Actividad',
+        'titulo': 'Registrar nueva actividad',
         'bloqueo': motivo_sin_registro(form),
         'url_volver': reverse('administracionApp:admin-actividades'),
     })
@@ -254,7 +254,7 @@ def editar_actividad(request, id_actividad):
         
     return render(request, 'administrador/actividades/form_actividades.html', {
         'form': form,
-        'titulo': f'Editar Actividad {actividad.codigo_unico}'
+        'titulo': f'Editar actividad {actividad.codigo_unico}'
     })
 
 @role_required('Administrador')
@@ -355,7 +355,7 @@ def crear_profesional(request):
     return render(request, 'administrador/profesional/form_profesional.html', {
         'form_usuario': form_usuario,
         'form_profesional': form_profesional,
-        'titulo': 'Registrar Nuevo Profesional',
+        'titulo': 'Registrar nuevo profesional',
         'es_creacion': True,
     })
 
@@ -455,7 +455,7 @@ def editar_profesional(request, id_profesional):
     return render(request, 'administrador/profesional/form_profesional.html', {
         'form_usuario': form_usuario,
         'form_profesional': form_profesional,
-        'titulo': 'Editar Profesional y Permisos'
+        'titulo': 'Editar profesional y permisos'
     })
 
 @role_required('Administrador')
@@ -536,7 +536,7 @@ def crear_delegacion(request):
         
     context = {
         'form': form, 
-        'titulo': 'Registrar Nueva Delegación',
+        'titulo': 'Registrar nueva delegación',
         'url_retorno': obtener_url_retorno(request.user),
     }
     return render(request, 'administrador/delegaciones/form_delegaciones.html', context)
@@ -567,7 +567,7 @@ def editar_delegacion(request, id_delegacion):
 
     context = {
         'form': form,
-        'titulo': 'Editar Delegación',
+        'titulo': 'Editar delegación',
         'url_retorno': obtener_url_retorno(request.user),
     }
     return render(request, 'administrador/delegaciones/form_delegaciones.html', context)
@@ -636,7 +636,7 @@ def crear_cargo(request):
         
     return render(request, 'administrador/cargos/form_cargos.html', {
         'form': form,
-        'titulo': 'Registrar Nuevo Cargo'
+        'titulo': 'Registrar nuevo cargo'
     })
 
 @role_required('Administrador', 'Coordinador')
@@ -664,7 +664,7 @@ def editar_cargo(request, id_cargo):
 
     return render(request, 'administrador/cargos/form_cargos.html', {
         'form': form,
-        'titulo': 'Editar Cargo'
+        'titulo': 'Editar cargo'
     })
 
 @role_required('Administrador', 'Coordinador')
@@ -876,7 +876,7 @@ def crear_periodo(request):
 
     return render(request, 'administrador/periodos/form_periodo.html', {
         'form': form,
-        'titulo': 'Registrar Nuevo Periodo',
+        'titulo': 'Registrar nuevo periodo',
         'url_retorno': obtener_url_retorno(request.user)
     })
 
@@ -922,7 +922,7 @@ def editar_periodo(request, id_periodo):
 
     return render(request, 'administrador/periodos/form_periodo.html', {
         'form': form,
-        'titulo': f'Editar Periodo v{periodo.version_parametros}',
+        'titulo': f'Editar periodo v{periodo.version_parametros}',
         'url_retorno': obtener_url_retorno(request.user)
     })
 
@@ -1108,7 +1108,7 @@ def crear_vecino(request):
         
     return render(request, 'administrador/vecinos/form_vecino.html', {
         'form': form,
-        'titulo': 'Registrar Nuevo Vecino'
+        'titulo': 'Registrar nuevo vecino'
     })
 
 @role_required('Administrador', 'Profesional')
@@ -1136,7 +1136,7 @@ def editar_vecino(request, id_vecino):
 
     return render(request, 'administrador/vecinos/form_vecino.html', {
         'form': form,
-        'titulo': 'Editar Información del Vecino'
+        'titulo': 'Editar información del vecino'
     })
 
 @role_required('Administrador', 'Profesional')

@@ -39,7 +39,7 @@ class MetaForm(ControlConcurrenciaMixin, forms.ModelForm):
             }),
             'unidad': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: Porcentaje, Cantidad, Horas...',
+                'placeholder': 'Ej: porcentaje, cantidad, horas...',
                 'minlength': '2',
                 'required': True,
             }),
@@ -132,12 +132,12 @@ class IndicadorForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.Mo
         exclude = ['estado', 'fecha_calculo', 'avance']
 
         labels = {
-            'avance': 'Avance Actual',
+            'avance': 'Avance actual',
             'cumplimiento': 'Cumplimiento (%)',
             'ponderacion': 'Ponderación',
             'ajuste': 'Ajuste',
-            'semaforo': 'Semáforo de Estado',
-            'meta_id_meta': 'Meta Asociada',
+            'semaforo': 'Semáforo de estado',
+            'meta_id_meta': 'Meta asociada',
         }
 
         widgets = {
@@ -222,7 +222,7 @@ class MetaAsignacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, for
             }),
             'unidad': forms.TextInput(attrs={
                 'class': 'form-control borde-gris',
-                'placeholder': 'Ej: Porcentaje, Cantidad, Horas...',
+                'placeholder': 'Ej: porcentaje, cantidad, horas...',
                 'required': True
             }),
             'ponderador': forms.NumberInput(attrs={
@@ -268,7 +268,7 @@ class ReglaAlertaForm(forms.ModelForm):
         fields = ['umbral', 'notificar_delegado', 'notificar_coordinador', 'vigente_desde']
         labels = {
             'notificar_delegado': 'Notificar al Delegado de la delegación',
-            'notificar_coordinador': 'Notificar a los Coordinadores',
+            'notificar_coordinador': 'Notificar a los coordinadores',
             'vigente_desde': 'Aplicar desde',
         }
         widgets = {

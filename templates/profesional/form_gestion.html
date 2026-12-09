@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ titulo }} - Sistema Municipal{% endblock %}
+{% block title %}{{ titulo }} - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestiones de Actividad</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestiones de actividad</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -74,7 +74,7 @@
             <div class="d-flex justify-content-end gap-3 mt-4">
                 <a href="{% url 'actividadApp:lista_gestiones' actividad.id_actividad %}" class="btn btn-secondary px-4 fw-bold shadow-sm redondeado-8">Cancelar</a>
                 <button type="submit" class="btn px-4 fw-bold text-white shadow-sm" style="background-color: #C41230; border-radius: 8px;">
-                    Guardar Gestión
+                    Guardar gestión
                 </button>
             </div>
         </form>

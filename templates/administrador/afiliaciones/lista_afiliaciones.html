@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Afiliaciones - Sistema Municipal{% endblock %}
+{% block title %}Afiliaciones - Sistema municipal{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Afiliaciones de Vecinos</h3>
+<h3 class="text-white fw-bold m-0">Gestión de afiliaciones de vecinos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,9 +12,9 @@
 <div class="container mt-5 mb-5">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Listado de Afiliaciones</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Listado de afiliaciones</h4>
         <a href="{% url 'comunidadApp:crear_afiliacion' %}" class="btn text-white fw-bold fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Nueva Afiliación
+            <i class="bi bi-plus-circle"></i> Nueva afiliación
         </a>
     </div>
 
@@ -50,7 +50,7 @@
                     <th>Vecino</th>
                     <th>Organización</th>
                     <th>Cargo</th>
-                    <th class="text-center">Fecha Ingreso</th>
+                    <th class="text-center">Fecha ingreso</th>
                     <th class="text-center">Acciones</th>
                 </tr>
             </thead>
@@ -99,7 +99,7 @@
                                 <span class="badge mb-1 {% if afi.estado %}bg-success{% else %}bg-danger bg-opacity-50{% endif %} text-white texto-075">
                                     {% if afi.estado %}Activo{% else %}Inactivo{% endif %}
                                 </span>
-                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/Desactivar">
+                                <div class="form-check form-switch m-0 fs-5 d-flex justify-content-center w-100" title="Activar/desactivar">
                                     <input class="form-check-input switch-estado m-0 switch-estado-sgr" type="checkbox" role="switch"
                                         {% if afi.estado %}checked{% endif %}
                                         onclick="confirmarCambio(event, '{{ afi.id_afiliacion }}', '{{ afi.vecino.nombres|escapejs }} {{ afi.vecino.apellido_paterno|escapejs }} ({{ afi.organizacion.nombre|escapejs }})', '{{ afi.estado }}')">
@@ -124,7 +124,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -157,16 +157,16 @@ function confirmarCambio(event, id, textoDetalle, estadoActualStr) {
 
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Afiliación';
+        titulo.innerText = 'Desactivar afiliación';
         mensaje.innerText = '¿Estás segura de inhabilitar la afiliación de';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Afiliación';
+        titulo.innerText = 'Reactivar afiliación';
         mensaje.innerText = '¿Deseas restaurar la afiliación de';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = textoDetalle;
