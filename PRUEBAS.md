@@ -162,7 +162,20 @@ Después de desplegar las correcciones en el servidor (PR #109):
 | Infraestructura | 29 de 29 |
 | Carga sin sesión | 0 fallas con 200 usuarios |
 | Carga con sesión por rol | 0 fallas con 50 usuarios |
-| Funcionales de interfaz (Selenium, `pruebas_selenium/`) | 14 de 14 ([reporte](pruebas_selenium/resultados/reporte.md)) |
+| Selenium en Chrome, escritorio (`pruebas_selenium/`) | 14 de 14 ([reporte](pruebas_selenium/resultados/reporte.md)) |
+| Selenium en Chrome, vista móvil | 14 de 14 ([reporte](pruebas_selenium/resultados/movil/reporte.md)) |
+| Selenium en Edge, escritorio | 14 de 14 ([reporte](pruebas_selenium/resultados/edge/reporte.md)) |
+| Selenium en Edge, vista móvil | 14 de 14 ([reporte](pruebas_selenium/resultados/edge/movil/reporte.md)) |
+
+Selenium se ejecuta por defecto en Chrome con una ventana de 1366 × 900. Las variables se pueden combinar:
+
+```powershell
+python manage.py test pruebas_selenium
+$env:SELENIUM_NAVEGADOR = 'edge'; python manage.py test pruebas_selenium
+$env:SELENIUM_MOVIL = '1'; python manage.py test pruebas_selenium
+```
+
+`SELENIUM_MOVIL=1` emula un celular de 390 × 844. Cada combinación guarda su reporte y sus capturas en una carpeta propia dentro de `pruebas_selenium/resultados/`. Con esto se verifica el RNF-013 (flujos críticos en Chrome y Edge, en escritorio y móvil).
 
 ## 6. Relación con ISO/IEC 27001:2022 e ISO/IEC 27002:2022
 
@@ -180,6 +193,7 @@ Los controles se citan con la numeración del Anexo A de ISO/IEC 27001:2022, que
 | 6 | php-fpm no arrancaba con el sistema: tras un reinicio, phpMyAdmin quedaba fuera de servicio | Prueba de infraestructura | Servicio habilitado al arranque | 5.30 Preparación de las TIC para la continuidad del negocio | Corregido |
 | 7 | Renovación automática del certificado HTTPS deshabilitada: el certificado vencería y el sitio perdería el cifrado | Prueba de infraestructura | `certbot-renew.timer` habilitado (dos ejecuciones diarias) | 8.24 Uso de criptografía | Corregido |
 | 8 | El inicio de sesión tarda entre 16 y 27 s cuando 50 usuarios entran a la vez | Prueba de carga y estrés | Documentado: aumentar vCPU y workers de gunicorn antes de un ingreso masivo | 8.6 Gestión de la capacidad | Recomendación |
+| 9 | En pantallas de menos de 768 px el menú lateral ocupaba toda la primera pantalla y el contenido aparecía recién al desplazarse | Selenium en vista móvil | El menú queda contraído detrás de un botón (`templates/base.html`, `static/css/estilos.css`) | No aplica (usabilidad) | Corregido y desplegado |
 
 ### 6.2 Controles verificados sin defectos
 
