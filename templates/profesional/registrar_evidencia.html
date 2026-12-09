@@ -36,7 +36,7 @@
                         </div>
                     {% endif %}
 
-                    <form method="POST" enctype="multipart/form-data">
+                    <form method="POST" enctype="multipart/form-data" id="formEvidencias">
                         {% csrf_token %}
 
                         <div class="mb-3">
@@ -49,13 +49,23 @@
                                    multiple
                                    required>
                             <div class="form-text text-muted">Puedes seleccionar uno o más archivos. Formatos permitidos: JPG, PNG, WEBP o PDF. Tamaño máximo: 10 MB por archivo.</div>
+                            <div id="erroresArchivos" class="alert alert-danger py-2 mt-2 mb-0 small d-none"></div>
+                        </div>
+
+                        <div id="revision" class="mb-4 d-none">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small text-muted text-uppercase">Revisa los archivos antes de guardar</span>
+                                <span id="contadorArchivos" class="badge bg-secondary"></span>
+                            </div>
+                            <div id="listaArchivos" class="d-flex flex-column gap-2"></div>
+                            <div class="form-text">Haz clic en una imagen para verla en grande. Usa la <i class="bi bi-x-lg"></i> para quitar un archivo.</div>
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center">
                             <a href="{% url 'actividadApp:dashboard_profesional' %}" class="btn btn-secondary">
                                 <i class="bi bi-arrow-left"></i> Cancelar
                             </a>
-                            <button type="submit" class="btn btn-danger fw-bold shadow-sm px-4">
+                            <button type="button" id="btnGuardar" class="btn btn-danger fw-bold shadow-sm px-4">
                                 <i class="bi bi-check-lg"></i> Guardar Evidencias
                             </button>
                         </div>
@@ -66,4 +76,163 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalImagen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-dark border-0">
+            <div class="modal-header border-0 py-2">
+                <h6 class="modal-title text-white text-truncate" id="tituloImagen"></h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-2 text-center">
+                <img id="imagenGrande" alt="" class="img-fluid rounded" style="max-height: 80vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white fondo-guinda">
+                <h5 class="modal-title fw-bold"><i class="bi bi-cloud-upload me-2"></i><span id="tituloConfirmar"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <ul id="resumenConfirmar" class="small mb-3 ps-3"></ul>
+                <div class="alert alert-warning small mb-0">
+                    <i class="bi bi-info-circle me-1"></i> Las evidencias quedarán pendientes de revisión del Delegado.
+                </div>
+            </div>
+            <div class="modal-footer border-0 pb-4 d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Volver a revisar</button>
+                <button type="button" id="btnConfirmar" class="btn btn-danger fw-bold px-4"><i class="bi bi-check-lg"></i> Sí, guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    ['modalImagen', 'modalConfirmar'].forEach(id => document.body.appendChild(document.getElementById(id)));
+    const MAXIMO = 10 * 1024 * 1024;
+    const TIPOS = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    const form = document.getElementById('formEvidencias');
+    const input = document.getElementById('{{ form.archivo_foto.id_for_label }}');
+    const revision = document.getElementById('revision');
+    const lista = document.getElementById('listaArchivos');
+    const contador = document.getElementById('contadorArchivos');
+    const errores = document.getElementById('erroresArchivos');
+    let archivos = [];
+    let urls = [];
+
+    const peso = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+    const esPdf = a => a.type === 'application/pdf' || a.name.toLowerCase().endsWith('.pdf');
+
+    function sincronizar() {
+        const dt = new DataTransfer();
+        archivos.forEach(a => dt.items.add(a));
+        input.files = dt.files;
+    }
+
+    function mostrarErrores(mensajes) {
+        errores.innerHTML = '';
+        mensajes.forEach(m => {
+            const linea = document.createElement('div');
+            linea.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>';
+            linea.append(m);
+            errores.appendChild(linea);
+        });
+        errores.classList.toggle('d-none', mensajes.length === 0);
+    }
+
+    function dibujar() {
+        urls.forEach(u => URL.revokeObjectURL(u));
+        urls = [];
+        lista.innerHTML = '';
+        archivos.forEach((archivo, i) => {
+            const fila = document.createElement('div');
+            fila.className = 'd-flex align-items-center gap-3 border rounded p-2 bg-white';
+            const miniatura = document.createElement(esPdf(archivo) ? 'a' : 'button');
+            miniatura.className = 'btn p-0 border-0 flex-shrink-0 rounded overflow-hidden bg-light d-flex align-items-center justify-content-center';
+            miniatura.style.cssText = 'width:64px;height:64px;';
+            const url = URL.createObjectURL(archivo);
+            urls.push(url);
+            if (esPdf(archivo)) {
+                miniatura.href = url;
+                miniatura.target = '_blank';
+                miniatura.title = 'Abrir PDF en otra pestaña';
+                miniatura.innerHTML = '<i class="bi bi-file-earmark-pdf-fill text-danger fs-2"></i>';
+            } else {
+                miniatura.type = 'button';
+                miniatura.title = 'Ver en grande';
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = archivo.name;
+                img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+                miniatura.appendChild(img);
+                miniatura.addEventListener('click', () => {
+                    document.getElementById('imagenGrande').src = url;
+                    document.getElementById('tituloImagen').textContent = archivo.name;
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalImagen')).show();
+                });
+            }
+            const datos = document.createElement('div');
+            datos.className = 'flex-grow-1 text-truncate';
+            datos.innerHTML = '<div class="fw-bold text-truncate"></div><small class="text-muted"></small>';
+            datos.children[0].textContent = archivo.name;
+            datos.children[1].textContent = (esPdf(archivo) ? 'Documento PDF' : 'Imagen') + ' · ' + peso(archivo.size);
+            const quitar = document.createElement('button');
+            quitar.type = 'button';
+            quitar.className = 'btn btn-sm btn-outline-secondary border-0';
+            quitar.title = 'Quitar archivo';
+            quitar.innerHTML = '<i class="bi bi-x-lg"></i>';
+            quitar.addEventListener('click', () => {
+                archivos.splice(i, 1);
+                sincronizar();
+                dibujar();
+            });
+            fila.append(miniatura, datos, quitar);
+            lista.appendChild(fila);
+        });
+        contador.textContent = archivos.length === 1 ? '1 archivo' : archivos.length + ' archivos';
+        revision.classList.toggle('d-none', archivos.length === 0);
+    }
+
+    input.addEventListener('change', () => {
+        const rechazados = [];
+        archivos = Array.from(input.files).filter(a => {
+            if (!TIPOS.includes(a.type) && !esPdf(a)) { rechazados.push(`${a.name}: formato no permitido.`); return false; }
+            if (a.size > MAXIMO) { rechazados.push(`${a.name}: pesa ${peso(a.size)}, el máximo es 10 MB.`); return false; }
+            return true;
+        });
+        mostrarErrores(rechazados);
+        sincronizar();
+        dibujar();
+    });
+
+    document.getElementById('btnGuardar').addEventListener('click', () => {
+        if (archivos.length === 0) {
+            mostrarErrores(['Selecciona al menos un archivo.']);
+            input.focus();
+            return;
+        }
+        const n = archivos.length;
+        document.getElementById('tituloConfirmar').textContent = n === 1 ? '¿Guardar 1 evidencia?' : `¿Guardar ${n} evidencias?`;
+        const resumen = document.getElementById('resumenConfirmar');
+        resumen.innerHTML = '';
+        archivos.forEach(a => {
+            const li = document.createElement('li');
+            li.textContent = `${a.name} (${peso(a.size)})`;
+            resumen.appendChild(li);
+        });
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConfirmar')).show();
+    });
+
+    document.getElementById('btnConfirmar').addEventListener('click', e => {
+        e.currentTarget.disabled = true;
+        e.currentTarget.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Guardando…';
+        form.submit();
+    });
+});
+</script>
 {% endblock %}

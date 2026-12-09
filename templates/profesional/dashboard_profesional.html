@@ -20,6 +20,9 @@
         <div>
             <h4 class="fw-bold m-0 texto-guinda">Tablero de Desempeño y Operaciones</h4>
             <small class="text-muted">Visualización de avance, compromisos y evidencias</small>
+            {% if profesional_actual.id_delegacion %}
+            <small class="d-block fw-bold texto-oscuro"><i class="bi bi-geo-alt-fill texto-guinda me-1"></i>Delegación: {{ profesional_actual.id_delegacion }}</small>
+            {% endif %}
             {% if periodo_actual %}
             <small class="text-muted d-block">
                 {{ periodo_actual.nombre }}: {{ periodo_actual.fecha_inicio|date:"d/m/Y" }} al {{ periodo_actual.fecha_termino|date:"d/m/Y" }}
