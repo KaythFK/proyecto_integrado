@@ -63,30 +63,34 @@
                     
                     <!-- Botones Institucionales (Estilo Pill) -->
                     <td class="text-center">
-                        <div class="d-flex justify-content-center gap-2">
+                        {% if reg.valor_anterior or reg.valor_nuevo %}
+                        <div class="d-inline-grid gap-2" style="grid-template-columns: 105px 105px;">
                             {% if reg.valor_anterior %}
-                                <button type="button" class="btn btn-sm border-0 rounded-pill px-3 fw-bold text-white shadow-sm" 
+                                <button type="button" class="btn btn-sm border-0 rounded-pill fw-bold text-white shadow-sm w-100"
                                         style="background-color: #495057;"
                                         onclick="mostrarJSON('Anterior', '{{ forloop.counter }}', '{{ reg.id_auditoria }}')"
                                         title="Ver datos antes de la modificación">
                                     <i class="bi bi-clock-history"></i> Antes
                                 </button>
                                 <div id="json-ant-{{ forloop.counter }}" class="d-none">{{ reg.valor_anterior }}</div>
+                            {% else %}
+                                <span></span>
                             {% endif %}
                             
                             {% if reg.valor_nuevo %}
-                                <button type="button" class="btn btn-sm border-0 rounded-pill px-3 fw-bold text-white shadow-sm fondo-guinda"
+                                <button type="button" class="btn btn-sm border-0 rounded-pill fw-bold text-white shadow-sm fondo-guinda w-100"
                                         onclick="mostrarJSON('Nuevo', '{{ forloop.counter }}', '{{ reg.id_auditoria }}')"
                                         title="Ver datos aplicados">
                                     <i class="bi bi-file-earmark-check"></i> Después
                                 </button>
                                 <div id="json-nvo-{{ forloop.counter }}" class="d-none">{{ reg.valor_nuevo }}</div>
-                            {% endif %}
-                            
-                            {% if not reg.valor_anterior and not reg.valor_nuevo %}
-                                <span class="text-muted texto-075">Sin cambios</span>
+                            {% else %}
+                                <span></span>
                             {% endif %}
                         </div>
+                        {% else %}
+                            <span class="text-muted texto-075">Sin cambios</span>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}
