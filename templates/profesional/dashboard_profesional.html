@@ -45,7 +45,7 @@
             <a href="{% url 'actividadApp:mis_gestiones' %}" class="btn btn-outline-dark fw-bold px-4 py-2 shadow-sm redondeado-8">
                 Mis gestiones
             </a>
-            <a href="{% url 'actividadApp:registrar_actividad' %}" class="btn btn-dark fw-bold px-4 py-2 shadow-sm redondeado-8">
+            <a href="{% url 'actividadApp:registrar_actividad' %}{% if periodo_actual %}?periodo={{ periodo_actual.pk }}{% endif %}" class="btn btn-dark fw-bold px-4 py-2 shadow-sm redondeado-8">
                 <i class="bi bi-plus-circle"></i> Nueva Actividad
             </a>
         </div>

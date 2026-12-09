@@ -78,6 +78,20 @@ def motivo_sin_registro(form, propio=False):
     return None
 
 
+def motivo_periodo_elegido(request):
+    """Si se llega desde el panel con un período vencido o cerrado elegido, explica por qué no se puede registrar en él."""
+    elegido = request.GET.get('periodo') or ''
+    periodo = Periodo.objects.filter(pk=elegido).first() if elegido.isdigit() else None
+    if periodo is None or periodo.esta_abierto:
+        return None
+    situacion = 'vencido' if periodo.cerrado_por_fecha else 'cerrado'
+    motivo = f'El período {periodo.nombre} está {situacion}: no se pueden registrar actividades en él.'
+    vigente = periodo_vigente()
+    if vigente:
+        motivo += f' Para registrar una nueva actividad, cambia al período vigente {vigente.nombre} en tu panel.'
+    return motivo
+
+
 def avance_diario(profesional, periodo):
     """Avance real vs. esperado al día; None si el profesional no tiene metas asignadas en el período."""
     filas = resumen_indicadores(None, periodo, profesional=profesional)[0]
@@ -265,7 +279,7 @@ def registrar_actividad(request, actividad_id=None):
     context = {
         'form': form,
         'titulo': 'Nueva Intervención Profesional',
-        'bloqueo': motivo_sin_registro(form, propio=True),
+        'bloqueo': motivo_periodo_elegido(request) or motivo_sin_registro(form, propio=True),
         'url_volver': reverse('actividadApp:dashboard_profesional'),
     }
     return render(request, 'profesional/registrar_actividad.html', context)
