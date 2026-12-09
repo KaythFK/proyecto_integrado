@@ -8,6 +8,17 @@ from django.urls import reverse
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 
+
+def es_profesional_medible(profesional):
+    """Verifica que el profesional exista, esté activo y pertenezca al grupo 'Profesional'."""
+    if not profesional or not profesional.estado:
+        return False
+    usuario = getattr(profesional, 'usuario', None)
+    if not usuario or not usuario.is_active:
+        return False
+    return usuario.groups.filter(name='Profesional').exists()
+
+
 def calcular_indicadores_meta(avance_real, meta):
     """
     Calcula el cumplimiento, resultado ponderado y semáforo de una meta (KAN-205).
@@ -411,13 +422,14 @@ def sincronizar_indicadores_actividad(actividad):
 def asegurar_indicadores_profesional(profesional, periodo_id=None, fecha_referencia=None):
     """
     [KAN-414 / KAN-415] Asegura indicadores en 0 para las metas activas del cargo
-    del profesional cuya vigencia aplique en la fecha de referencia, sin alterar
-    períodos cerrados ni aplicar cambios antes de su fecha de vigencia.
+    del profesional cuya vigencia aplique en la fecha de referencia, solo para el
+    rol 'Profesional' y sin alterar períodos cerrados ni aplicar cambios antes de
+    su fecha de vigencia.
     """
     from django.db import DatabaseError, transaction
     from .models import Indicador, Meta
 
-    if not profesional or not profesional.estado or not profesional.id_cargo_id:
+    if not es_profesional_medible(profesional) or not profesional.id_cargo_id:
         return []
 
     cargo = profesional.id_cargo
@@ -473,11 +485,11 @@ def asegurar_indicadores_profesional(profesional, periodo_id=None, fecha_referen
             print(f"Error asegurando indicador para {profesional} en meta {meta}: {exc}")
 
     return indicadores
-
 def inicializar_items_vigentes_periodo(periodo):
     """
     [KAN-414 - CA2] Al iniciar o abrir un período, asigna automáticamente
-    los ítems/metas vigentes de cada cargo a todos los profesionales activos.
+    los ítems/metas vigentes de cada cargo a los profesionales activos
+    pertenecientes al grupo 'Profesional'.
     """
     from django.db import DatabaseError, transaction
     from administracionApp.models import Profesional
@@ -485,10 +497,16 @@ def inicializar_items_vigentes_periodo(periodo):
     if not periodo or not periodo.esta_abierto:
         return 0
 
-    profesionales_activos = Profesional.objects.filter(
-        estado=True,
-        id_cargo__estado=True,
-    ).select_related('id_cargo', 'id_delegacion')
+    profesionales_activos = (
+        Profesional.objects.filter(
+            estado=True,
+            usuario__is_active=True,
+            usuario__groups__name='Profesional',
+            id_cargo__estado=True,
+        )
+        .select_related('id_cargo', 'id_delegacion')
+        .distinct()
+    )
 
     total_asignados = 0
     for prof in profesionales_activos:
@@ -508,11 +526,20 @@ def inicializar_items_vigentes_periodo(periodo):
 def asegurar_indicadores_para_tablero(periodo_param='', delegacion_param=''):
     """
     Asegura los indicadores vigentes según cargo para los profesionales activos
-    antes de consultar el tablero (respeta vigencia y períodos cerrados).
+    del grupo 'Profesional' antes de consultar el tablero (respeta vigencia y
+    períodos cerrados).
     """
     from administracionApp.models import Profesional
 
-    profesionales_qs = Profesional.objects.filter(estado=True).select_related('id_cargo', 'id_delegacion')
+    profesionales_qs = (
+        Profesional.objects.filter(
+            estado=True,
+            usuario__is_active=True,
+            usuario__groups__name='Profesional',
+        )
+        .select_related('id_cargo', 'id_delegacion')
+        .distinct()
+    )
     if delegacion_param and str(delegacion_param).isdigit():
         profesionales_qs = profesionales_qs.filter(id_delegacion_id=int(delegacion_param))
 
@@ -521,7 +548,7 @@ def asegurar_indicadores_para_tablero(periodo_param='', delegacion_param=''):
     for prof in profesionales_qs:
         asegurar_indicadores_profesional(prof, periodo_id=periodo_id)
 
-
+        
 def registrar_avance_por_validacion_aprobada(validacion):
     """
     Cuando una validación se aprueba, marca la evidencia como APROBADO,
