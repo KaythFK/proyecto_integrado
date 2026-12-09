@@ -126,9 +126,14 @@ class PruebaSelenium(StaticLiveServerTestCase):
         self.navegador.save_screenshot(str(ruta))
         return ruta.name
 
+    def capturar_ahora(self):
+        """Toma la captura del caso en este punto, en vez de al final."""
+        self.captura_tomada = self.capturar(self.codigo_caso)
+
     @contextmanager
     def caso(self, codigo, descripcion, esperado):
         escribir(f'\n{codigo} {descripcion}')
+        self.codigo_caso, self.captura_tomada = codigo, None
         inicio = time.time()
         try:
             yield
@@ -139,7 +144,7 @@ class PruebaSelenium(StaticLiveServerTestCase):
             escribir(f'  FALLA  {detalle}')
             escribir(traceback.format_exc(limit=3))
             raise
-        captura = self.capturar(codigo)
+        captura = self.captura_tomada or self.capturar(codigo)
         RESULTADOS.append((codigo, descripcion, esperado, 'APROBADO', '', captura, time.time() - inicio))
         escribir(f'  OK     ({time.time() - inicio:.1f} s)')
 
