@@ -1,0 +1,1 @@
+{% if p.esta_vigente %}<span class="badge bg-success">Abierto</span>{% elif p.esta_abierto %}<span class="badge bg-info text-dark">Próximo</span>{% elif p.cerrado_por_fecha %}<span class="badge bg-secondary">Vencido</span>{% else %}<span class="badge bg-dark">Cerrado</span>{% endif %}
