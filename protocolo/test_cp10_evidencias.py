@@ -39,8 +39,13 @@ class CasoCP10(CasoProtocolo):
         _, cAdm = usuario('admin', 'Administrador', d2, 4)
         _, cCoo = usuario('coord', 'Coordinador', d2, 5)
         org = crear(OrganizacionComunitaria)
+        from datetime import date, timedelta
+        from administracionApp.models import Periodo
+        hoy = date.today()
+        vigente = Periodo.objects.create(nombre='Vigente', fecha_inicio=hoy - timedelta(days=10), fecha_termino=hoy + timedelta(days=10),
+                                         dias_computables=10, umbral_regular=60, umbral_exelencia=90, version_parametros=1)
         def compromiso(prof):
-            act = crear(Actividad, id_profesional=prof, id_meta=crear(Meta), id_organizacion=org)
+            act = crear(Actividad, id_profesional=prof, id_meta=crear(Meta, id_periodo=vigente), id_organizacion=org)
             return Compromiso.objects.create(territorio='t', fecha_comprometida='2026-12-01', id_funcionario=prof, id_actividad=act, organizacion=org)
         compA, compB = compromiso(profA), compromiso(profB)
 
