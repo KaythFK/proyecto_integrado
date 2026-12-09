@@ -14,7 +14,7 @@ class UsuarioSeguridadForm(ControlConcurrenciaMixin, forms.ModelForm):
     rol = forms.ModelChoiceField(
         queryset=Group.objects.none(),
         empty_label="Seleccione un rol en el sistema...",
-        label="Rol / Nivel de Permisos",
+        label="Rol / nivel de permisos",
         widget=forms.Select(attrs={'class': 'form-select', 'required': True})
     )
 
@@ -22,7 +22,7 @@ class UsuarioSeguridadForm(ControlConcurrenciaMixin, forms.ModelForm):
         model = User
         fields = ['email']
         labels = {
-            'email': 'Correo Electrónico Corporativo',
+            'email': 'Correo electrónico corporativo',
         }
         widgets = {
             'email': forms.EmailInput(attrs={
@@ -182,7 +182,7 @@ class CargoForm(ControlConcurrenciaMixin, forms.ModelForm):
         widgets = {
             'nombre': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: Supervisor de Obras',
+                'placeholder': 'Ej: supervisor de obras',
                 'minlength': '3',
                 'required': True,
             }),
@@ -238,7 +238,7 @@ class PeriodoForm(ControlConcurrenciaMixin, forms.ModelForm):
         model = Periodo
         exclude = ['estado']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Evaluación Semestre 1'}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: evaluación semestre 1'}),
             'fecha_inicio': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'fecha_termino': forms.DateInput(format='%Y-%m-%d', attrs={'class': 'form-control', 'type': 'date'}),
             'dias_computables': forms.NumberInput(attrs={'class': 'form-control bg-light text-muted fw-bold', 'readonly': 'readonly', 'style': 'cursor: not-allowed;'}),

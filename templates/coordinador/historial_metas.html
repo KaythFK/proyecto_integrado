@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Historial de Meta #{{ meta.id_meta }}{% endblock %}
+{% block title %}Historial de meta #{{ meta.id_meta }}{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Historial de Versiones — Meta #{{ meta.id_meta }}</h3>
+<h3 class="text-white fw-bold m-0 text-center">Historial de versiones — meta #{{ meta.id_meta }}</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -32,7 +32,7 @@
     <!-- Resumen de la versión vigente de la Meta -->
     <div class="card caja-gris redondeado-10 shadow-sm mb-4">
         <div class="card-body">
-            <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Configuración Vigente</div>
+            <div class="fw-bold texto-guinda texto-085 text-uppercase mb-2">Configuración vigente</div>
             <div class="row g-3 texto-090">
                 <div class="col-12 col-md-4">
                     <strong>Objetivo actual:</strong> {{ meta.valor_objetivo }} {{ meta.unidad }}
@@ -58,7 +58,7 @@
                     {% endif %}
                 </div>
                 <div class="col-6 col-md-4">
-                    <strong>Creada por:</strong> {{ meta.autor|default:"Sistema / No registrado" }}
+                    <strong>Creada por:</strong> {{ meta.autor|default:"Sistema / no registrado" }}
                 </div>
                 <div class="col-6 col-md-4">
                     <strong>Fecha creación:</strong> {{ meta.fecha_creacion|date:"d/m/Y H:i"|default:"No registrada" }}
@@ -76,9 +76,9 @@
             <thead class="table-dark">
                 <tr>
                     <th scope="col" class="text-center">Versión</th>
-                    <th scope="col">Fecha de Modificación</th>
+                    <th scope="col">Fecha de modificación</th>
                     <th scope="col">Modificado por</th>
-                    <th scope="col">Período Asociado</th>
+                    <th scope="col">Período asociado</th>
                     <th scope="col" class="text-center">Tipo</th>
                 </tr>
             </thead>
@@ -91,7 +91,7 @@
                         </span>
                     </td>
                     <td>{{ item.fecha|date:"d/m/Y H:i"|default:"No registrada" }}</td>
-                    <td>{{ item.autor|default:"Sistema / No registrado" }}</td>
+                    <td>{{ item.autor|default:"Sistema / no registrado" }}</td>
                     <td>{{ item.periodo.nombre }}</td>
                     <td class="text-center">
                         {% if item.es_creacion %}

@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Monitoreo de Compromisos - Sistema Municipal{% endblock %}
+{% block title %}Monitoreo de compromisos - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Tubo de Compromisos</h3>
+<h3 class="text-white fw-bold m-0 text-center">Tubo de compromisos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -13,13 +13,13 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Panel de Compromisos</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Panel de compromisos</h4>
             <p class="text-muted m-0 mt-1">Delegación: {{ delegacion_nombre }}</p>
             {% if not es_delegado %}<small class="text-muted">Puedes consultar todos los compromisos de tu delegación y actualizar el estado de los tuyos mientras no estén realizados.</small>{% endif %}
         </div>
         {% if es_delegado %}
         <a href="{% url 'actividadApp:crear_retroalimentacion' %}" class="btn text-white fw-bold shadow-sm fondo-rojo redondeado-6">
-            <i class="bi bi-plus-circle"></i> Felicitación / Reclamo
+            <i class="bi bi-plus-circle"></i> Felicitación / reclamo
         </a>
         {% endif %}
     </div>
@@ -75,11 +75,11 @@
             <thead class="table-dark">
                 <tr>
                     <th scope="col">Actividad</th>
-                    <th scope="col">Responsable (Tu equipo)</th>
+                    <th scope="col">Responsable (tu equipo)</th>
                     <th scope="col">Territorio</th>
                     <th scope="col">Fechas</th>
                     <th scope="col">Estado</th>
-                    <th scope="col" class="text-center">Cambiar Progreso</th>
+                    <th scope="col" class="text-center">Cambiar progreso</th>
                     <th scope="col" class="text-center">Observaciones</th>
                 </tr>
             </thead>
@@ -122,7 +122,7 @@
                         {% elif compromiso.estado_progreso == 'PENDIENTE' %}
                             <span class="badge bg-warning text-dark">Pendiente</span>
                         {% elif compromiso.estado_progreso == 'EN_PROCESO' %}
-                            <span class="badge bg-primary">En Proceso</span>
+                            <span class="badge bg-primary">En proceso</span>
                         {% else %}
                             <span class="badge bg-success">Realizado</span>
                         {% endif %}
@@ -136,7 +136,7 @@
                                 <select name="nuevo_estado" class="form-select form-select-sm select-estado-sgr" {% if not compromiso.estado %}disabled{% endif %}>
                                     <option value="INGRESADO" {% if compromiso.estado_progreso == 'INGRESADO' %}selected{% endif %}>Ingresado</option>
                                     <option value="PENDIENTE" {% if compromiso.estado_progreso == 'PENDIENTE' %}selected{% endif %}>Pendiente</option>
-                                    <option value="EN_PROCESO" {% if compromiso.estado_progreso == 'EN_PROCESO' %}selected{% endif %}>En Proceso</option>
+                                    <option value="EN_PROCESO" {% if compromiso.estado_progreso == 'EN_PROCESO' %}selected{% endif %}>En proceso</option>
                                     <option value="REALIZADO" {% if compromiso.estado_progreso == 'REALIZADO' %}selected{% endif %}>Realizado</option>
                                 </select>
                                 <button type="submit" class="btn btn-sm text-white shadow-sm fondo-rojo redondeado-6" {% if not compromiso.estado %}disabled{% endif %}>
@@ -203,7 +203,7 @@
                     <div class="mb-1">
                         <label class="fw-bold mb-2" for="motivoReasignacion">Motivo *</label>
                         <textarea name="motivo" id="motivoReasignacion" class="form-control" rows="3" minlength="10" required
-                                  placeholder="Ej: El responsable está con licencia médica hasta el 30/11."></textarea>
+                                  placeholder="Ej: el responsable está con licencia médica hasta el 30/11."></textarea>
                         <div class="form-text">Queda registrado en la auditoría junto al responsable anterior, el nuevo, tu nombre y la fecha.</div>
                     </div>
                 </div>

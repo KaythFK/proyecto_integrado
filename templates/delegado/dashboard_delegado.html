@@ -13,7 +13,7 @@
 <div class="container mt-4 mb-5">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Resumen Ejecutivo: {{ delegacion_nombre }}</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Resumen ejecutivo: {{ delegacion_nombre }}</h4>
             {% if periodo %}
             <small class="text-muted">
                 {{ periodo.nombre }}: {{ periodo.fecha_inicio|date:"d/m/Y" }} al {{ periodo.fecha_termino|date:"d/m/Y" }}
@@ -31,7 +31,7 @@
                 </select>
             </form>
             <a href="{% url 'actividadApp:crear_retroalimentacion' %}" class="btn text-white fw-bold shadow-sm fondo-rojo redondeado-6 text-nowrap">
-                <i class="bi bi-plus-circle"></i> Felicitación / Reclamo
+                <i class="bi bi-plus-circle"></i> Felicitación / reclamo
             </a>
             <a href="{% url 'actividadApp:lista_retroalimentaciones' %}" class="btn btn-outline-dark fw-bold shadow-sm redondeado-6 text-nowrap">
                 Ver felicitaciones y reclamos
@@ -184,7 +184,7 @@
 
     {% include 'parciales/avance_esperado.html' with periodos=None %}
 
-    <h6 class="fw-bold text-muted mb-3"><i class="bi bi-funnel-fill"></i> Tubo de Compromisos del Equipo <span class="fw-normal">· {{ tubo.total }} en total</span></h6>
+    <h6 class="fw-bold text-muted mb-3"><i class="bi bi-funnel-fill"></i> Tubo de compromisos del equipo <span class="fw-normal">· {{ tubo.total }} en total</span></h6>
     <div class="row g-4 mb-5">
         <div class="col-12 col-sm-6 col-lg-3">
             <a href="{% url 'monitoreoApp:tubo_delegacion' %}{% if periodo %}?desde={{ periodo.fecha_inicio|date:'Y-m-d' }}&hasta={{ periodo.fecha_termino|date:'Y-m-d' }}{% endif %}" class="text-decoration-none">
@@ -229,7 +229,7 @@
         <div class="col-12 col-md-4">
             <a href="{% url 'actividadApp:actividades_delegacion' %}{% if periodo %}?periodo={{ periodo.pk }}{% endif %}" class="text-decoration-none">
                 <div class="card shadow-sm border-0 text-center py-4 h-100" style="border-bottom: 5px solid #1a202c !important; border-radius: 15px;">
-                    <h6 class="text-muted fw-bold text-uppercase mb-3">Total Registradas</h6>
+                    <h6 class="text-muted fw-bold text-uppercase mb-3">Total registradas</h6>
                     <h1 class="display-5 fw-bold text-dark m-0">{{ total_actividades }}</h1>
                 </div>
             </a>
@@ -238,7 +238,7 @@
         <div class="col-12 col-md-4">
             <a href="{% url 'actividadApp:actividades_delegacion' %}?estado=EN_PROCESO{% if periodo %}&periodo={{ periodo.pk }}{% endif %}" class="text-decoration-none">
                 <div class="card shadow-sm border-0 text-center py-4 h-100" style="border-bottom: 5px solid #ffc107 !important; border-radius: 15px;">
-                    <h6 class="text-muted fw-bold text-uppercase mb-3">En Proceso</h6>
+                    <h6 class="text-muted fw-bold text-uppercase mb-3">En proceso</h6>
                     <h1 class="display-5 fw-bold text-warning m-0">{{ en_proceso }}</h1>
                 </div>
             </a>

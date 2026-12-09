@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Vecinos - Sistema Municipal{% endblock %}
+{% block title %}Vecinos - Sistema municipal{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Vecinos</h3>
+<h3 class="text-white fw-bold m-0">Gestión de vecinos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,11 +12,11 @@
 <div class="container mt-5 mb-5">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Listado General de Vecinos</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Listado general de vecinos</h4>
         {% for grupo in request.user.groups.all %}
             {% if grupo.name == 'Administrador' %}
                 <a href="{% url 'administracionApp:crear_vecino' %}" class="btn text-white fw-bold fondo-rojo">
-                    <i class="bi bi-plus-circle"></i> Nuevo Vecino
+                    <i class="bi bi-plus-circle"></i> Nuevo vecino
                 </a>
             {% endif %}
         {% endfor %}
@@ -52,8 +52,8 @@
             <thead class="table-dark">
                 <tr>
                     <th>RUT</th>
-                    <th>Nombre Completo</th>
-                    <th>Teléfono / Correo</th>
+                    <th>Nombre completo</th>
+                    <th>Teléfono / correo</th>
                     <th>Dirección</th>
                     <th class="text-center">Acciones</th>
                 </tr>
@@ -119,7 +119,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderVecino">
-                <h5 class="modal-title fw-bold" id="modalTituloVecino">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloVecino">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -152,16 +152,16 @@ function confirmarCambioVecino(event, id, nombre, estadoActualStr) {
 
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Vecino';
+        titulo.innerText = 'Desactivar vecino';
         mensaje.innerText = '¿Estás segura de inhabilitar el registro de';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Vecino';
+        titulo.innerText = 'Reactivar vecino';
         mensaje.innerText = '¿Deseas reactivar el registro de';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = nombre + '?';

@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Catálogo de Cargos{% endblock %}
+{% block title %}Catálogo de cargos{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Cargos</h3>
+<h3 class="text-white fw-bold m-0">Gestión de cargos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,11 +12,11 @@
     
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Catálogo de Cargos</h4>
+            <h4 class="fw-bold m-0 texto-guinda">Catálogo de cargos</h4>
             <small class="text-muted">Cargos define el puesto de la persona y las metas que tiene que cumplir.</small>
         </div>
         <a href="{% url 'administracionApp:crear_cargo' %}" class="btn text-white fw-bold align-self-stretch align-self-md-auto text-center fondo-rojo redondeado-8">
-            <i class="bi bi-plus-circle"></i> Nuevo Cargo
+            <i class="bi bi-plus-circle"></i> Nuevo cargo
         </a>
     </div>
 
@@ -52,7 +52,7 @@
             <thead class="table-dark">
                 <tr>
                     <th scope="col">ID</th>
-                    <th scope="col">Nombre del Cargo</th>
+                    <th scope="col">Nombre del cargo</th>
                     <th scope="col">Vigencia</th>
                     <th scope="col">Estado</th>
                     <th scope="col" class="text-center">Acciones</th>
@@ -140,11 +140,11 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold">Matriz de Asignaciones: {{ cargo.nombre }}</h5>
+                <h5 class="modal-title fw-bold">Matriz de asignaciones: {{ cargo.nombre }}</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <p class="text-muted small mb-3">Funciones e ítems configurados para este puesto (Regla RN-001):</p>
+                <p class="text-muted small mb-3">Funciones e ítems configurados para este puesto (regla RN-001):</p>
                 
                 {% with asignaciones=cargo.cargoitem_set.all %}
                     {% if asignaciones %}
@@ -152,7 +152,7 @@
                             <table class="table table-sm table-hover align-middle mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Función / Ítem</th>
+                                        <th>Función / ítem</th>
                                         <th class="text-center" style="width: 30%;">Ponderación</th>
                                     </tr>
                                 </thead>
@@ -186,7 +186,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -219,16 +219,16 @@ function confirmarCambio(event, id, nombre, estadoActualStr) {
     
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Cargo';
+        titulo.innerText = 'Desactivar cargo';
         mensaje.innerText = '¿Estás segura de inhabilitar el cargo de';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Cargo';
+        titulo.innerText = 'Reactivar cargo';
         mensaje.innerText = '¿Deseas restaurar el cargo de';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
     
     nombreStr.innerText = nombre;

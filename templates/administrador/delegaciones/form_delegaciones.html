@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ titulo }} - Sistema Municipal{% endblock %}
+{% block title %}{{ titulo }} - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Delegaciones</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de delegaciones</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -43,7 +43,7 @@
                 {% csrf_token %}
                 
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    Información de la Delegación
+                    Información de la delegación
                 </h5>
                 
                 <div class="row p-3 rounded mb-4 caja-gris">
@@ -72,7 +72,7 @@
                     </a>
                     
                     <button type="submit" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto shadow-sm fondo-rojo">
-                        Guardar Delegación
+                        Guardar delegación
                     </button>
                 </div>
             </form>

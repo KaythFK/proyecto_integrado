@@ -3,7 +3,7 @@
 {% block title %}Reglas de alerta - SGR{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Reglas de Alerta</h3>
+<h3 class="text-white fw-bold m-0 text-center">Reglas de alerta</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -22,7 +22,7 @@
                     {% if regla.vigente %}
                     <p class="mb-2"><strong>Umbral:</strong> {{ regla.vigente.umbral|floatformat:"0" }} {{ regla.vigente.unidad_umbral }}</p>
                     <p class="mb-2"><strong>Destinatarios:</strong>
-                        {% if regla.vigente.notificar_delegado %}Delegado{% endif %}{% if regla.vigente.notificar_delegado and regla.vigente.notificar_coordinador %} y {% endif %}{% if regla.vigente.notificar_coordinador %}Coordinadores{% endif %}
+                        {% if regla.vigente.notificar_delegado %}Delegado{% endif %}{% if regla.vigente.notificar_delegado and regla.vigente.notificar_coordinador %} y {% endif %}{% if regla.vigente.notificar_coordinador %}coordinadores{% endif %}
                     </p>
                     <p class="mb-3 text-muted small">Vigente desde el {{ regla.vigente.vigente_desde|date:"d/m/Y" }}</p>
                     {% else %}

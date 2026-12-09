@@ -52,7 +52,7 @@ def validar_y_formatear_rut(rut_ingresado):
         dv_calculado = str(esperado)
         
     if dv_calculado != dv:
-        raise ValidationError("El dígito verificador del RUT es incorrecto (Módulo 11 inválido).")
+        raise ValidationError("El dígito verificador del RUT es incorrecto (módulo 11 inválido).")
         
     # Formateo automático con puntos y guion
     cuerpo_invertido = cuerpo[::-1]
@@ -930,7 +930,7 @@ def validar_fecha_no_pasada(fecha, nombre_campo="La fecha"):
 
 
 def etiqueta_funcionario_responsable(profesional):
-    """Formato claro para selector de responsable: Nombre — Delegación — Cargo."""
+    """Formato claro para selector de responsable: nombre — delegación — cargo."""
     nombre_completo = f"{profesional.nombres} {profesional.apellido_paterno}".strip()
     if getattr(profesional, 'apellido_materno', None):
         nombre_completo = f"{nombre_completo} {profesional.apellido_materno}".strip()

@@ -5,7 +5,7 @@
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Cargos</h3>
+<h3 class="text-white fw-bold m-0">Gestión de cargos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -44,11 +44,11 @@
                 {% endfor %}
                 
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    Información del Cargo
+                    Información del cargo
                 </h5>
                 <div class="row p-3 rounded mb-4 borde-gris">
                     <div class="col-12 mb-3">
-                        <label class="form-label fw-bold text-dark">Nombre del Cargo *</label>
+                        <label class="form-label fw-bold text-dark">Nombre del cargo *</label>
                         {{ form.nombre }}
                         {% for error in form.nombre.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -56,7 +56,7 @@
                     </div>
 
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Fecha de Inicio de Vigencia *</label>
+                        <label class="form-label fw-bold text-dark">Fecha de inicio de vigencia *</label>
                         {{ form.fecha_inicio }}
                         {% for error in form.fecha_inicio.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -64,7 +64,7 @@
                     </div>
 
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Fecha de Término de Vigencia *</label>
+                        <label class="form-label fw-bold text-dark">Fecha de término de vigencia *</label>
                         {{ form.fecha_termino }}
                         {% for error in form.fecha_termino.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -78,7 +78,7 @@
                         Cancelar
                     </a>
                     <button type="submit" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto fondo-rojo">
-                        Guardar Cargo
+                        Guardar cargo
                     </button>
                 </div>
             </form>

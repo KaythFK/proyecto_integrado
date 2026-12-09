@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Directorio de Profesionales{% endblock %}
+{% block title %}Directorio de profesionales{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Personal</h3>
+<h3 class="text-white fw-bold m-0">Gestión de personal</h3>
 {% endblock %}
 
 {% block contenido %}
 {% include 'parciales/mensajes.html' %}
 <div class="container mt-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold texto-guinda">Directorio de Profesionales</h4>
+        <h4 class="fw-bold texto-guinda">Directorio de profesionales</h4>
         <button class="btn text-white fw-bold fondo-rojo">
             <i class="bi bi-plus-circle"></i> Nuevo Profesional
         </button>
@@ -45,8 +45,8 @@
             <thead class="table-dark">
                 <tr>
                     <th scope="col">ID</th>
-                    <th scope="col">Nombre Completo</th>
-                    <th scope="col">Correo Corporativo</th>
+                    <th scope="col">Nombre completo</th>
+                    <th scope="col">Correo corporativo</th>
                     <th scope="col">Cargo</th>
                     <th scope="col">Delegación</th>
                     <th scope="col" class="text-center">Acciones</th>

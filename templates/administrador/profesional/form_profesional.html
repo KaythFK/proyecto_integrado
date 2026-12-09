@@ -5,7 +5,7 @@
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Personal y Accesos</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de personal y accesos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -31,7 +31,7 @@
                 
                 <!-- 1. DATOS DE SEGURIDAD Y PERMISOS -->
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    1. Credenciales y Permisos del Sistema
+                    1. Credenciales y permisos del sistema
                 </h5>
                 <div class="row mb-4 p-3 rounded caja-gris">
                     <div class="col-12 col-md-6 mb-3">
@@ -61,7 +61,7 @@
 
                 <!-- 2. FICHA LABORAL -->
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    2. Ficha Laboral del Profesional (RRHH)
+                    2. Ficha laboral del Profesional (RRHH)
                 </h5>
                 <div class="row p-3 rounded mb-4 borde-gris">
                     <div class="col-12 col-md-4 mb-3">
@@ -79,14 +79,14 @@
                         {% endfor %}
                     </div>
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Apellido Paterno *</label>
+                        <label class="form-label fw-bold text-dark">Apellido paterno *</label>
                         {{ form_profesional.apellido_paterno }}
                         {% for error in form_profesional.apellido_paterno.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Apellido Materno</label>
+                        <label class="form-label fw-bold text-dark">Apellido materno</label>
                         {{ form_profesional.apellido_materno }}
                         {% for error in form_profesional.apellido_materno.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -117,11 +117,11 @@
 
                 <!-- 3. FOTO DE PERFIL -->
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    3. Fotografía de Perfil (Opcional)
+                    3. Fotografía de perfil (opcional)
                 </h5>
                 <div class="row p-3 rounded mb-4" style="border: 1px solid #dee2e6; background-color: #f8f9fa;">
                     <div class="col-12">
-                        <label for="foto_perfil" class="form-label fw-bold text-dark">Seleccionar Imagen</label>
+                        <label for="foto_perfil" class="form-label fw-bold text-dark">Seleccionar imagen</label>
                         <input type="file" name="foto_perfil" id="foto_perfil" class="form-control" accept="image/*">
                         <div class="form-text mt-2 text-muted fw-bold">
                             <i class="bi bi-info-circle me-1"></i> Formatos recomendados: JPG o PNG. La foto se asociará directamente a la cuenta del usuario.
@@ -135,7 +135,7 @@
                         Cancelar
                     </a>
                     <button type="submit" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto fondo-rojo">
-                        Guardar Registro
+                        Guardar registro
                     </button>
                 </div>
             </form>

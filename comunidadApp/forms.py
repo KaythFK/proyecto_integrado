@@ -48,18 +48,18 @@ class OrganizacionComunitariaForm(ControlConcurrenciaMixin, forms.ModelForm):
         exclude = ['estado']
 
         labels = {
-            'nombre': 'Nombre de la Organización',
-            'tipo': 'Clasificación Territorial / Funcional',
-            'subtipo': 'Subtipo de Organización',
+            'nombre': 'Nombre de la organización',
+            'tipo': 'Clasificación territorial / funcional',
+            'subtipo': 'Subtipo de organización',
             'direccion': 'Domicilio',
             'territorio': 'Territorio',
-            'socios_activos': 'Socios Activos',
-            'fecha_formacion': 'Fecha de Formación',
-            'fecha_inscripcion_reg_date': 'Fecha Inscripción Registro',
-            'n_reg_pj': 'Número Registro Personalidad Jurídica',
-            'n_reg_dir': 'Número Registro Directorio',
-            'id_delegacion': 'Delegación Municipal',
-            'organizacion_matriz': 'Junta de Vecinos Matriz (Opcional para Comités)',
+            'socios_activos': 'Socios activos',
+            'fecha_formacion': 'Fecha de formación',
+            'fecha_inscripcion_reg_date': 'Fecha inscripción registro',
+            'n_reg_pj': 'Número registro personalidad jurídica',
+            'n_reg_dir': 'Número registro directorio',
+            'id_delegacion': 'Delegación municipal',
+            'organizacion_matriz': 'Junta de vecinos matriz (opcional para comités)',
         }
 
         widgets = {
@@ -211,10 +211,10 @@ class AfiliacionVecinoForm(ControlConcurrenciaMixin, forms.ModelForm):
         exclude = ['estado']
 
         labels = {
-            'vecino': 'Vecino / Ciudadano',
-            'organizacion': 'Organización Comunitaria',
-            'cargo_organizacion': 'Cargo o Rol en la Organización',
-            'fecha_ingreso': 'Fecha de Ingreso',
+            'vecino': 'Vecino / ciudadano',
+            'organizacion': 'Organización comunitaria',
+            'cargo_organizacion': 'Cargo o rol en la organización',
+            'fecha_ingreso': 'Fecha de ingreso',
         }
 
         widgets = {
@@ -222,7 +222,7 @@ class AfiliacionVecinoForm(ControlConcurrenciaMixin, forms.ModelForm):
             'organizacion': forms.Select(attrs={'class': 'form-select', 'required': True}),
             'cargo_organizacion': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: Socio, Presidente, Tesorero, Delegado de enlace',
+                'placeholder': 'Ej: socio, presidente, tesorero, Delegado de enlace',
                 'maxlength': '100',
                 'required': True,
             }),
@@ -331,11 +331,11 @@ class CargaFamiliarForm(ControlConcurrenciaMixin, forms.ModelForm):
             'padres_separados',
         ]
         labels = {
-            'rut': 'RUT de la Carga',
+            'rut': 'RUT de la carga',
             'nombres': 'Nombres',
-            'apellido_paterno': 'Apellido Paterno',
-            'apellido_materno': 'Apellido Materno',
-            'fecha_nacimiento': 'Fecha de Nacimiento',
+            'apellido_paterno': 'Apellido paterno',
+            'apellido_materno': 'Apellido materno',
+            'fecha_nacimiento': 'Fecha de nacimiento',
             'genero': 'Género',
             'padres_separados': 'Padres separados',
         }
@@ -421,7 +421,7 @@ class VincularCargaForm(ControlConcurrenciaMixin, forms.ModelForm):
             'observacion_custodia',
         ]
         labels = {
-            'familiar': 'Vecino / Progenitor',
+            'familiar': 'Vecino / progenitor',
             'parentesco': 'Parentesco',
             'vive_con_este_vecino': 'Vive con este vecino',
             'observacion_custodia': 'Observación de custodia / convivencia',
@@ -433,7 +433,7 @@ class VincularCargaForm(ControlConcurrenciaMixin, forms.ModelForm):
             }),
             'parentesco': forms.TextInput(attrs={
                 'class': 'form-control borde-guinda',
-                'placeholder': 'Ej: Madre, Padre, Hijo/a, Tutor/a',
+                'placeholder': 'Ej: madre, padre, hijo/a, tutor/a',
                 'id': 'id_parentesco_vinculo',
             }),
             'vive_con_este_vecino': forms.CheckboxInput(attrs={
@@ -443,7 +443,7 @@ class VincularCargaForm(ControlConcurrenciaMixin, forms.ModelForm):
             }),
             'observacion_custodia': forms.TextInput(attrs={
                 'class': 'form-control borde-guinda',
-                'placeholder': 'Ej: Domicilio principal, fines de semana, custodia compartida...',
+                'placeholder': 'Ej: domicilio principal, fines de semana, custodia compartida...',
                 'id': 'id_observacion_custodia_vinculo',
             }),
         }
@@ -489,7 +489,7 @@ class CatalogoCelebracionForm(ControlConcurrenciaMixin, forms.ModelForm):
         model = CatalogoCelebracion
         fields = ['nombre']
         labels = {
-            'nombre': 'Nombre del Tipo de Celebración',
+            'nombre': 'Nombre del tipo de celebración',
         }
         widgets = {
             'nombre': forms.TextInput(attrs={
@@ -520,9 +520,9 @@ class CelebracionForm(ControlConcurrenciaMixin, forms.ModelForm):
         model = Celebracion
         fields = ['tipo', 'nombre', 'fecha_tentativa', 'descripcion']
         labels = {
-            'tipo': 'Tipo de Celebración (Catálogo)',
-            'nombre': 'Nombre de la Celebración Global',
-            'fecha_tentativa': 'Fecha Tentativa',
+            'tipo': 'Tipo de celebración (catálogo)',
+            'nombre': 'Nombre de la celebración global',
+            'fecha_tentativa': 'Fecha tentativa',
             'descripcion': 'Descripción',
         }
         widgets = {
@@ -571,8 +571,8 @@ class CelebracionDelegacionForm(ControlConcurrenciaMixin, forms.ModelForm):
         fields = ['activa', 'fecha_ejecucion', 'lugar']
         labels = {
             'activa': 'Participación activa en esta delegación',
-            'fecha_ejecucion': 'Fecha de Ejecución Local',
-            'lugar': 'Lugar / Recinto del Evento',
+            'fecha_ejecucion': 'Fecha de ejecución local',
+            'lugar': 'Lugar / recinto del evento',
         }
         widgets = {
             'activa': forms.CheckboxInput(attrs={
@@ -588,7 +588,7 @@ class CelebracionDelegacionForm(ControlConcurrenciaMixin, forms.ModelForm):
             ),
             'lugar': forms.TextInput(attrs={
                 'class': 'form-control borde-guinda',
-                'placeholder': 'Ej: Plaza de Armas, Sede Vecinal Sector 3...',
+                'placeholder': 'Ej: Plaza de Armas, sede vecinal sector 3...',
             }),
         }
 
@@ -622,7 +622,7 @@ class InscribirBeneficiariosForm(forms.Form):
     vecinos = forms.ModelMultipleChoiceField(
         queryset=Vecino.objects.none(),
         required=False,
-        label='Vecinos a Inscribir',
+        label='Vecinos a inscribir',
         widget=forms.SelectMultiple(attrs={
             'class': 'form-select borde-guinda',
             'size': '7',
@@ -631,7 +631,7 @@ class InscribirBeneficiariosForm(forms.Form):
     cargas_familiares = forms.ModelMultipleChoiceField(
         queryset=CargaFamiliar.objects.none(),
         required=False,
-        label='Cargas Familiares a Inscribir',
+        label='Cargas familiares a inscribir',
         widget=forms.SelectMultiple(attrs={
             'class': 'form-select borde-guinda',
             'size': '7',
@@ -640,10 +640,10 @@ class InscribirBeneficiariosForm(forms.Form):
     observacion = forms.CharField(
         required=False,
         max_length=255,
-        label='Observación General de Inscripción',
+        label='Observación general de inscripción',
         widget=forms.TextInput(attrs={
             'class': 'form-control borde-guinda',
-            'placeholder': 'Ej: Inscrito para entrega de regalo navideño...',
+            'placeholder': 'Ej: inscrito para entrega de regalo navideño...',
         }),
     )
 

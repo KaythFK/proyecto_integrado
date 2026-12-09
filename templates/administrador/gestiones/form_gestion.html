@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
-{% block title %}Gestiones de Actividad{% endblock %}
+{% block title %}Gestiones de actividad{% endblock %}
 
 
 {% block contenido %}
 <div class="container mt-5 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold texto-guinda">Historial de Gestiones</h3>
+            <h3 class="fw-bold texto-guinda">Historial de gestiones</h3>
             <h6 class="text-muted">Actividad: {{ actividad.codigo_unico }} | {{ actividad.solicitud_problema|truncatechars:50 }}</h6>
         </div>
         <a href="{% url 'actividadApp:crear_gestion' actividad.id_actividad %}" class="btn text-white fw-bold shadow-sm fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Registrar Nueva Gestión
+            <i class="bi bi-plus-circle"></i> Registrar nueva gestión
         </a>
     </div>
 
@@ -26,7 +26,7 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-dark">
                 <tr>
-                    <th>Fecha Registro</th>
+                    <th>Fecha registro</th>
                     <th>Tipo</th>
                     <th>Descripción</th>
                     <th>Profesional</th>
@@ -55,7 +55,7 @@
                             </a>
                             <form method="POST" action="{% url 'actividadApp:cambiar_estado_gestion' ges.id_gestion %}" class="d-inline">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-sm {% if ges.estado %}btn-outline-danger{% else %}btn-outline-success{% endif %}" title="Cambiar Estado">
+                                <button type="submit" class="btn btn-sm {% if ges.estado %}btn-outline-danger{% else %}btn-outline-success{% endif %}" title="Cambiar estado">
                                     <i class="bi {% if ges.estado %}bi-toggle-on{% else %}bi-toggle-off{% endif %}"></i>
                                 </button>
                             </form>

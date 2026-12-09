@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Auditoría del Sistema - Municipalidad{% endblock %}
+{% block title %}Auditoría del sistema - Municipalidad{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Auditoría y Trazabilidad del Sistema</h3>
+<h3 class="text-white fw-bold m-0 text-center">Auditoría y trazabilidad del sistema</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -13,8 +13,8 @@
 <div class="container-fluid mt-4 mb-5 px-4">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Registro de Actividad (Inalterable)</h4>
-        <span class="badge bg-secondary px-3 py-2 shadow-sm"><i class="bi bi-lock-fill"></i> Modo Solo Lectura</span>
+        <h4 class="fw-bold m-0 texto-guinda">Registro de actividad (inalterable)</h4>
+        <span class="badge bg-secondary px-3 py-2 shadow-sm"><i class="bi bi-lock-fill"></i> Modo solo lectura</span>
     </div>
 
     {% include 'parciales/filtros.html' %}
@@ -25,7 +25,7 @@
         <table class="table table-hover align-middle mb-0 texto-090">
             <thead class="table-dark">
                 <tr>
-                    <th>Fecha y Hora</th>
+                    <th>Fecha y hora</th>
                     <th>Funcionario</th>
                     <th>Evento</th>
                     <th>Entidad / ID</th>
@@ -124,7 +124,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold" id="modalJSONTitle">Detalle de Cambios</h5>
+                <h5 class="modal-title fw-bold" id="modalJSONTitle">Detalle de cambios</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 bg-light">

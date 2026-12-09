@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Auditoría de Gestiones - SGR{% endblock %}
+{% block title %}Auditoría de gestiones - SGR{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Auditoría de Gestiones</h3>
+<h3 class="text-white fw-bold m-0 text-center">Auditoría de gestiones</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -13,12 +13,12 @@
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
         <div>
-            <h4 class="fw-bold m-0 texto-guinda">Gestiones de la Actividad: <span class="text-warning">{{ actividad.codigo_unico }}</span></h4>
+            <h4 class="fw-bold m-0 texto-guinda">Gestiones de la actividad: <span class="text-warning">{{ actividad.codigo_unico }}</span></h4>
             <small class="text-muted">Problema reportado: {{ actividad.solicitud_problema|truncatechars:60 }}</small>
         </div>
         <!-- Botón de retorno exclusivo para el Coordinador -->
         <a href="{{ url_volver }}" class="btn btn-outline-secondary fw-bold shadow-sm redondeado-8">
-            <i class="bi bi-arrow-left"></i> Volver al Directorio Global
+            <i class="bi bi-arrow-left"></i> Volver al directorio global
         </a>
     </div>
 
@@ -46,7 +46,7 @@
                 <tr>
                     <th>Fecha</th>
                     <th>Funcionario / Profesional</th>
-                    <th>Tipo de Gestión</th>
+                    <th>Tipo de gestión</th>
                     <th>Descripción</th>
                     <th class="text-center">Estado</th>
                 </tr>

@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Mis Gestiones - SGR{% endblock %}
+{% block title %}Mis gestiones - SGR{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Mis Gestiones</h3>
+<h3 class="text-white fw-bold m-0 text-center">Mis gestiones</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -44,7 +44,7 @@
                 <tr>
                     <th>Fecha</th>
                     <th>Actividad</th>
-                    <th>Tipo de Gestión</th>
+                    <th>Tipo de gestión</th>
                     <th>Descripción</th>
                     <th class="text-center">Estado</th>
                     <th class="text-center">Acciones</th>
@@ -74,8 +74,8 @@
                                     <i class="bi bi-three-dots-vertical"></i> Acciones
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end menu-flotante shadow border-0 py-2">
-                                    <li><a href="{% url 'actividadApp:editar_gestion' ges.id_gestion %}" class="dropdown-item fw-semibold text-dark py-2" title="Editar Gestión"><i class="bi bi-pencil-square me-2 texto-guinda"></i>Editar</a></li>
-                                    <li><a href="{% url 'actividadApp:lista_gestiones' ges.actividad.id_actividad %}" class="dropdown-item fw-semibold text-dark py-2" title="Ver Actividad"><i class="bi bi-briefcase me-2 texto-guinda"></i>Ver actividad</a></li>
+                                    <li><a href="{% url 'actividadApp:editar_gestion' ges.id_gestion %}" class="dropdown-item fw-semibold text-dark py-2" title="Editar gestión"><i class="bi bi-pencil-square me-2 texto-guinda"></i>Editar</a></li>
+                                    <li><a href="{% url 'actividadApp:lista_gestiones' ges.actividad.id_actividad %}" class="dropdown-item fw-semibold text-dark py-2" title="Ver actividad"><i class="bi bi-briefcase me-2 texto-guinda"></i>Ver actividad</a></li>
                                 </ul>
                             </div>
 
@@ -114,7 +114,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow">
       <div class="modal-header text-white" id="modalHeaderBg">
-        <h5 class="modal-title fw-bold" id="modalTituloTexto">Confirmar Acción</h5>
+        <h5 class="modal-title fw-bold" id="modalTituloTexto">Confirmar acción</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body text-center py-4">
@@ -140,12 +140,12 @@ document.addEventListener('DOMContentLoaded', function () {
             const esDesactivar = accion === 'desactivar';
 
             document.getElementById('modalNombreItem').textContent = switchBtn.getAttribute('data-bs-codigo');
-            document.getElementById('modalTituloTexto').textContent = esDesactivar ? 'Desactivar Gestión' : 'Reactivar Gestión';
+            document.getElementById('modalTituloTexto').textContent = esDesactivar ? 'Desactivar gestión' : 'Reactivar gestión';
             document.getElementById('modalSubtexto').textContent = esDesactivar ? '¿Deseas inhabilitar esta gestión?' : '¿Deseas restaurar esta gestión?';
             
             const btnConfirmar = document.getElementById('btnConfirmarModal');
             btnConfirmar.href = switchBtn.getAttribute('data-bs-url');
-            btnConfirmar.textContent = esDesactivar ? 'Sí, Desactivar' : 'Sí, Reactivar';
+            btnConfirmar.textContent = esDesactivar ? 'Sí, desactivar' : 'Sí, reactivar';
             
             const colorHeader = esDesactivar ? 'bg-danger' : 'bg-success';
             const colorBtn = esDesactivar ? 'btn-danger' : 'btn-success';

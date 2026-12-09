@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Panel de Catálogos{% endblock %}
+{% block title %}Panel de catálogos{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión General de Catálogos</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión general de catálogos</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -32,19 +32,19 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link {% if tab_activa == 'area' %}active{% endif %}" 
-                    data-bs-toggle="tab" data-bs-target="#tab-area" type="button">Áreas de Apoyo</button>
+                    data-bs-toggle="tab" data-bs-target="#tab-area" type="button">Áreas de apoyo</button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link {% if tab_activa == 'gestion' %}active{% endif %}" 
-                    data-bs-toggle="tab" data-bs-target="#tab-gestion" type="button">Tipos de Gestión</button>
+                    data-bs-toggle="tab" data-bs-target="#tab-gestion" type="button">Tipos de gestión</button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link {% if tab_activa == 'subtipo' %}active{% endif %}"
-                    data-bs-toggle="tab" data-bs-target="#tab-subtipo" type="button">Subtipos de Gestión</button>
+                    data-bs-toggle="tab" data-bs-target="#tab-subtipo" type="button">Subtipos de gestión</button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link {% if tab_activa == 'celebracion' %}active{% endif %}" 
-                    data-bs-toggle="tab" data-bs-target="#tab-celebracion" type="button">Tipos de Celebración</button>
+                    data-bs-toggle="tab" data-bs-target="#tab-celebracion" type="button">Tipos de celebración</button>
         </li>
     </ul>
 
@@ -53,9 +53,9 @@
         <!-- PESTAÑA 1: SERVICIOS -->
         <div class="tab-pane fade {% if tab_activa == 'servicio' %}show active{% endif %}" id="tab-servicio">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
-                <h5 class="fw-bold m-0 texto-guinda">Catálogo de Servicios</h5>
+                <h5 class="fw-bold m-0 texto-guinda">Catálogo de servicios</h5>
                 <button class="btn text-white fw-bold align-self-stretch align-self-md-auto fondo-rojo" onclick="abrirModalCatalogo('crear', 'servicio', '', '')">
-                    <i class="bi bi-plus-circle"></i> Nuevo Servicio
+                    <i class="bi bi-plus-circle"></i> Nuevo servicio
                 </button>
             </div>
 
@@ -98,9 +98,9 @@
         <!-- PESTAÑA 2: ÍTEMS -->
         <div class="tab-pane fade {% if tab_activa == 'item' %}show active{% endif %}" id="tab-item">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
-                <h5 class="fw-bold m-0 texto-guinda">Catálogo de Ítems</h5>
+                <h5 class="fw-bold m-0 texto-guinda">Catálogo de ítems</h5>
                 <button class="btn text-white fw-bold align-self-stretch align-self-md-auto fondo-rojo" onclick="abrirModalCatalogo('crear', 'item', '', '')">
-                    <i class="bi bi-plus-circle"></i> Nuevo Ítem
+                    <i class="bi bi-plus-circle"></i> Nuevo ítem
                 </button>
             </div>
 
@@ -143,9 +143,9 @@
         <!-- PESTAÑA 3: ÁREAS DE APOYO -->
         <div class="tab-pane fade {% if tab_activa == 'area' %}show active{% endif %}" id="tab-area">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
-                <h5 class="fw-bold m-0 texto-guinda">Catálogo de Áreas de Apoyo</h5>
+                <h5 class="fw-bold m-0 texto-guinda">Catálogo de áreas de apoyo</h5>
                 <button class="btn text-white fw-bold align-self-stretch align-self-md-auto fondo-rojo" onclick="abrirModalCatalogoArea('crear', '', '', '')">
-                    <i class="bi bi-plus-circle"></i> Nueva Área
+                    <i class="bi bi-plus-circle"></i> Nueva área
                 </button>
             </div>
 
@@ -160,7 +160,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Nombre</th>
-                            <th>Correo de Contacto</th>
+                            <th>Correo de contacto</th>
                             <th>Estado</th>
                             <th class="text-center">Acciones</th>
                         </tr>
@@ -206,9 +206,9 @@
         <!-- PESTAÑA 4: GESTIONES -->
         <div class="tab-pane fade {% if tab_activa == 'gestion' %}show active{% endif %}" id="tab-gestion">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
-                <h5 class="fw-bold m-0 texto-guinda">Catálogo de Tipos de Gestión</h5>
+                <h5 class="fw-bold m-0 texto-guinda">Catálogo de tipos de gestión</h5>
                 <button class="btn text-white fw-bold align-self-stretch align-self-md-auto fondo-rojo" onclick="abrirModalCatalogo('crear', 'gestion', '', '')">
-                    <i class="bi bi-plus-circle"></i> Nuevo Tipo de Gestión
+                    <i class="bi bi-plus-circle"></i> Nuevo tipo de gestión
                 </button>
             </div>
 
@@ -251,9 +251,9 @@
         <!-- PESTAÑA 5: SUBTIPOS DE GESTIÓN -->
         <div class="tab-pane fade {% if tab_activa == 'subtipo' %}show active{% endif %}" id="tab-subtipo">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
-                <h5 class="fw-bold m-0 texto-guinda">Catálogo de Subtipos de Gestión</h5>
+                <h5 class="fw-bold m-0 texto-guinda">Catálogo de subtipos de gestión</h5>
                 <button class="btn text-white fw-bold align-self-stretch align-self-md-auto fondo-rojo" onclick="abrirModalSubtipo('crear', '', '', '')">
-                    <i class="bi bi-plus-circle"></i> Nuevo Subtipo
+                    <i class="bi bi-plus-circle"></i> Nuevo subtipo
                 </button>
             </div>
 
@@ -297,9 +297,9 @@
         <!-- PESTAÑA 6: TIPOS DE CELEBRACIÓN (HU-40 / CA1) -->
         <div class="tab-pane fade {% if tab_activa == 'celebracion' %}show active{% endif %}" id="tab-celebracion">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3 gap-3">
-                <h5 class="fw-bold m-0 texto-guinda">Catálogo de Tipos de Celebración</h5>
+                <h5 class="fw-bold m-0 texto-guinda">Catálogo de tipos de celebración</h5>
                 <button class="btn text-white fw-bold align-self-stretch align-self-md-auto fondo-rojo" onclick="abrirModalCatalogo('crear', 'celebracion', '', '')">
-                    <i class="bi bi-plus-circle"></i> Nuevo Tipo de Celebración
+                    <i class="bi bi-plus-circle"></i> Nuevo tipo de celebración
                 </button>
             </div>
 
@@ -351,7 +351,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow border-0">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold" id="tituloModalCatalogo">Gestión de Registro</h5>
+                <h5 class="modal-title fw-bold" id="tituloModalCatalogo">Gestión de registro</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="{% url 'administracionApp:gestionar_catalogo' %}">
@@ -383,7 +383,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow border-0">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold" id="tituloModalCatalogoArea">Gestión de Área de Apoyo</h5>
+                <h5 class="modal-title fw-bold" id="tituloModalCatalogoArea">Gestión de área de apoyo</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="{% url 'administracionApp:gestionar_catalogo' %}">
@@ -394,11 +394,11 @@
 
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="fw-bold mb-2">Nombre del Área *</label>
+                        <label class="fw-bold mb-2">Nombre del área *</label>
                         <input type="text" name="nombre" id="inputNombreArea" class="form-control" required minlength="3" maxlength="100">
                     </div>
                     <div class="mb-3">
-                        <label class="fw-bold mb-2">Correo de Contacto</label>
+                        <label class="fw-bold mb-2">Correo de contacto</label>
                         <input type="email" name="correo" id="inputCorreoArea" class="form-control" placeholder="ejemplo@municipio.cl" maxlength="100">
                         <div class="form-text">Opcional. Se utilizará para notificaciones al área.</div>
                     </div>
@@ -416,7 +416,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow border-0">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold" id="tituloModalSubtipo">Subtipo de Gestión</h5>
+                <h5 class="modal-title fw-bold" id="tituloModalSubtipo">Subtipo de gestión</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="{% url 'administracionApp:gestionar_catalogo' %}">
@@ -485,7 +485,7 @@ function abrirModalCatalogo(accion, tipo, id_obj, nombre_actual, cuenta_compromi
     document.getElementById('inputIdObj').value = id_obj;
     document.getElementById('inputNombre').value = nombre_actual;
     
-    document.getElementById('tituloModalCatalogo').innerText = (accion === 'crear') ? 'Nuevo Registro' : 'Editar Registro';
+    document.getElementById('tituloModalCatalogo').innerText = (accion === 'crear') ? 'Nuevo registro' : 'Editar registro';
     new bootstrap.Modal(document.getElementById('modalCatalogo')).show();
 }
 
@@ -496,7 +496,7 @@ function abrirModalCatalogoArea(accion, id_obj, nombre_actual, correo_actual) {
     document.getElementById('inputNombreArea').value = nombre_actual;
     document.getElementById('inputCorreoArea').value = correo_actual;
     
-    document.getElementById('tituloModalCatalogoArea').innerText = (accion === 'crear') ? 'Nueva Área de Apoyo' : 'Editar Área de Apoyo';
+    document.getElementById('tituloModalCatalogoArea').innerText = (accion === 'crear') ? 'Nueva área de apoyo' : 'Editar área de apoyo';
     new bootstrap.Modal(document.getElementById('modalCatalogoArea')).show();
 }
 
@@ -505,7 +505,7 @@ function abrirModalSubtipo(accion, id_obj, nombre_actual, id_tipo) {
     document.getElementById('inputIdObjSubtipo').value = id_obj;
     document.getElementById('inputNombreSubtipo').value = nombre_actual;
     document.getElementById('inputTipoSubtipo').value = id_tipo;
-    document.getElementById('tituloModalSubtipo').innerText = (accion === 'crear') ? 'Nuevo Subtipo de Gestión' : 'Editar Subtipo de Gestión';
+    document.getElementById('tituloModalSubtipo').innerText = (accion === 'crear') ? 'Nuevo subtipo de gestión' : 'Editar subtipo de gestión';
     new bootstrap.Modal(document.getElementById('modalSubtipo')).show();
 }
 
@@ -523,15 +523,15 @@ function abrirModalEstado(event, tipo, id_obj, nombre, estadoStr) {
     if (activo) {
         header.style.backgroundColor = '#C41230';
         btn.style.backgroundColor = '#C41230';
-        document.getElementById('tituloEstado').innerText = 'Desactivar Registro';
+        document.getElementById('tituloEstado').innerText = 'Desactivar registro';
         document.getElementById('mensajeEstado').innerText = '¿Estás segura de inhabilitar';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
         btn.style.backgroundColor = '#198754';
-        document.getElementById('tituloEstado').innerText = 'Reactivar Registro';
+        document.getElementById('tituloEstado').innerText = 'Reactivar registro';
         document.getElementById('mensajeEstado').innerText = '¿Deseas restaurar';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
     new bootstrap.Modal(document.getElementById('modalEstadoCatalogos')).show();
 }

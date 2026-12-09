@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Mi Perfil - SGR{% endblock %}
+{% block title %}Mi perfil - SGR{% endblock %}
 
 
 {% block cabecera %}
 <div class="w-100 text-center">
-    <h3 class="text-white fw-bold m-0">Mi Perfil y Seguridad</h3>
+    <h3 class="text-white fw-bold m-0">Mi perfil y seguridad</h3>
 </div>
 {% endblock %}
 
@@ -24,7 +24,7 @@
                     <!-- FOTO DE PERFIL Y FORMULARIO -->
                     <div class="mb-3">
                         {% if foto_url %}
-                            <img src="{{ foto_url }}" alt="Mi Foto" class="rounded-circle shadow-sm" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #1a202c;">
+                            <img src="{{ foto_url }}" alt="Mi foto" class="rounded-circle shadow-sm" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #1a202c;">
                         {% else %}
                             <i class="bi bi-person-circle" style="font-size: 5rem; color: #1a202c;"></i>
                         {% endif %}
@@ -60,7 +60,7 @@
                     <div class="text-start" style="font-size: 0.95rem;">
                         <p class="mb-2"><strong class="texto-oscuro">RUT:</strong> <span class="text-muted float-end">{{ profesional.rut|default:'N/A' }}</span></p>
                         <p class="mb-2"><strong class="texto-oscuro">Correo:</strong> <span class="text-muted float-end">{{ profesional.correo|default:request.user.email }}</span></p>
-                        <p class="mb-2"><strong class="texto-oscuro">Rol en Sistema:</strong> 
+                        <p class="mb-2"><strong class="texto-oscuro">Rol en sistema:</strong> 
                             <span class="text-muted float-end">
                                 {% for grupo in request.user.groups.all %}
                                     {{ grupo.name }}{% if not forloop.last %}, {% endif %}
@@ -76,7 +76,7 @@
         <div class="col-md-7">
             <div class="card shadow border-0 h-100" style="border-radius: 12px;">
                 <div class="card-header fondo-guinda border-0 py-3" style="border-radius: 12px 12px 0 0;">
-                    <h5 class="fw-bold m-0 text-white"><i class="bi bi-shield-lock me-2"></i>Seguridad y Acceso</h5>
+                    <h5 class="fw-bold m-0 text-white"><i class="bi bi-shield-lock me-2"></i>Seguridad y acceso</h5>
                 </div>
                 <div class="card-body p-4">
                     
@@ -93,25 +93,25 @@
                         {% csrf_token %}
 
                         <div class="mb-4 position-relative">
-                            <label class="form-label fw-bold text-dark small" for="clave_actual">Contraseña Actual</label>
+                            <label class="form-label fw-bold text-dark small" for="clave_actual">Contraseña actual</label>
                             <input type="password" class="form-control redondeado-8" id="clave_actual" name="clave_actual" autocomplete="current-password" required>
                             <div class="invalid-feedback fw-bold">Ingresa tu contraseña actual.</div>
                         </div>
 
                         <div class="mb-4 position-relative">
-                            <label class="form-label fw-bold text-dark small">Nueva Contraseña</label>
+                            <label class="form-label fw-bold text-dark small">Nueva contraseña</label>
                             <input type="password" class="form-control redondeado-8" id="nueva_clave" name="nueva_clave" required>
                             <div class="invalid-feedback fw-bold" id="error_clave"></div>
                         </div>
 
                         <div class="mb-5 position-relative">
-                            <label class="form-label fw-bold text-dark small">Repetir Nueva Contraseña</label>
+                            <label class="form-label fw-bold text-dark small">Repetir nueva contraseña</label>
                             <input type="password" class="form-control redondeado-8" id="confirmar_clave" name="confirmar_clave" required>
                             <div class="invalid-feedback fw-bold">Las contraseñas no coinciden.</div>
                         </div>
 
                         <button type="button" id="btnGuardarClave" class="btn text-white w-100 fw-bold py-2 shadow-sm" style="background-color: #8B1D19; border-radius: 8px;">
-                            Actualizar Contraseña
+                            Actualizar contraseña
                         </button>
                     </form>
                 </div>

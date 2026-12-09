@@ -3,7 +3,7 @@
 {% block title %}Frecuencia de registros - SGR{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Frecuencia de Registros</h3>
+<h3 class="text-white fw-bold m-0 text-center">Frecuencia de registros</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -43,7 +43,7 @@
         <i class="bi bi-info-circle"></i>
         Se cuentan las actividades y gestiones activas{% if medido_hasta %} hasta el {{ medido_hasta|date:"d/m/Y" }}{% endif %}.
         Los días sin registros y el promedio diario consideran solo días hábiles y descuentan las ausencias registradas.
-        Se destaca a quien supera {{ umbral }} día{{ umbral|pluralize }} hábil{{ umbral|pluralize:"es" }} sin registros{% if not hay_regla %} (valor por defecto; el Administrador puede configurarlo en Reglas de alerta){% endif %}.
+        Se destaca a quien supera {{ umbral }} día{{ umbral|pluralize }} hábil{{ umbral|pluralize:"es" }} sin registros{% if not hay_regla %} (valor por defecto; el Administrador puede configurarlo en reglas de alerta){% endif %}.
     </div>
 
     <div class="row g-4 mb-4">

@@ -18,7 +18,7 @@
         </div>
         {% if puede_registrar %}
         <a href="{% url 'actividadApp:crear_retroalimentacion' %}" class="btn text-white fw-bold fondo-rojo text-nowrap">
-            <i class="bi bi-plus-circle"></i> Felicitación / Reclamo
+            <i class="bi bi-plus-circle"></i> Felicitación / reclamo
         </a>
         {% endif %}
     </div>
@@ -120,7 +120,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold" id="modalTituloRespaldo">Respaldo Formal</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloRespaldo">Respaldo formal</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -141,7 +141,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -161,7 +161,7 @@
 
 <script>
 function verRespaldo(urlImagen, tituloTipo) {
-    document.getElementById('modalTituloRespaldo').innerText = 'Respaldo Formal - ' + tituloTipo;
+    document.getElementById('modalTituloRespaldo').innerText = 'Respaldo formal - ' + tituloTipo;
     document.getElementById('imgRespaldo').src = urlImagen;
     document.getElementById('enlaceRespaldoNuevaPestana').href = urlImagen;
     new bootstrap.Modal(document.getElementById('modalRespaldo')).show();
@@ -181,16 +181,16 @@ function confirmarCambio(event, id, textoDetalle, estadoActualStr) {
 
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Retroalimentación';
+        titulo.innerText = 'Desactivar retroalimentación';
         mensaje.innerText = '¿Estás segura de inhabilitar la retroalimentación';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Retroalimentación';
+        titulo.innerText = 'Reactivar retroalimentación';
         mensaje.innerText = '¿Deseas restaurar la retroalimentación';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = textoDetalle;

@@ -50,7 +50,7 @@ class RolForm(forms.ModelForm):
     field_order = ['nombre', 'perfil_base', 'descripcion']
     nombre = forms.CharField(
         label='Nombre del rol', max_length=150,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Técnico de terreno'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: técnico de terreno'}),
     )
 
     class Meta:

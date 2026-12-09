@@ -82,16 +82,16 @@ class ActividadProfesionalForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixi
         }
 
         labels = {
-            'fecha_finalizacion': 'Fecha de Realización de la Gestión',
-            'fecha_comprometida': 'Fecha Comprometida (Si pasa al Tubo)',
-            'solicitante_vecino': 'Vecino Solicitante',
-            'solicitante_profesional': 'Profesional Solicitante (Interno)',
-            'id_meta': 'Meta Asociada',
-            'id_organizacion': 'Organización Comunitaria',
-            'solicitud_problema': 'Problema o Solicitud Inicial',
-            'accion': 'Acción Realizada',
+            'fecha_finalizacion': 'Fecha de realización de la gestión',
+            'fecha_comprometida': 'Fecha comprometida (si pasa al Tubo)',
+            'solicitante_vecino': 'Vecino solicitante',
+            'solicitante_profesional': 'Profesional solicitante (interno)',
+            'id_meta': 'Meta asociada',
+            'id_organizacion': 'Organización comunitaria',
+            'solicitud_problema': 'Problema o solicitud inicial',
+            'accion': 'Acción realizada',
             'en_tubo': '¿Genera compromiso en el Tubo?',
-            'estado_progreso': 'Estado de Progreso',
+            'estado_progreso': 'Estado de progreso',
         }
 
     def __init__(self, *args, **kwargs):
@@ -406,12 +406,12 @@ class AusenciaForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.Mod
         fields = ['profesional_ausente', 'periodo_ausencia', 'tipo_ausencia', 'fecha_inicio', 'fecha_termino', 'dias_computables']
 
         labels = {
-            'tipo_ausencia': 'Tipo de Ausencia / Permiso',
-            'fecha_inicio': 'Fecha de Inicio',
-            'fecha_termino': 'Fecha de Término',
+            'tipo_ausencia': 'Tipo de ausencia / permiso',
+            'fecha_inicio': 'Fecha de inicio',
+            'fecha_termino': 'Fecha de término',
             'dias_computables': 'Días hábiles de ausencia',
-            'profesional_ausente': 'Profesional / Funcionario Ausente',
-            'periodo_ausencia': 'Periodo Asociado',
+            'profesional_ausente': 'Profesional / funcionario ausente',
+            'periodo_ausencia': 'Periodo asociado',
         }
 
         widgets = {
@@ -494,15 +494,15 @@ class RetroalimentacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, 
         exclude = ['estado', 'receptor']
 
         labels = {
-            'tipo': 'Tipo de Registro',
-            'porcentaje_impacto': 'Porcentaje de Impacto en Indicador (%)',
-            'canal_recepcion': 'Canal de Recepción',
-            'fecha': 'Fecha de Recepción',
-            'retroalimentado': 'Profesional del Equipo',
-            'vecino': 'Vecino Solicitante (Opcional)',
+            'tipo': 'Tipo de registro',
+            'porcentaje_impacto': 'Porcentaje de impacto en indicador (%)',
+            'canal_recepcion': 'Canal de recepción',
+            'fecha': 'Fecha de recepción',
+            'retroalimentado': 'Profesional del equipo',
+            'vecino': 'Vecino solicitante (opcional)',
             'delegacion': 'Delegación',
-            'meta': 'Meta Asociada',
-            'archivo_respaldo': 'Respaldo Formal (Imagen)',
+            'meta': 'Meta asociada',
+            'archivo_respaldo': 'Respaldo formal (imagen)',
         }
 
         widgets = {
@@ -517,7 +517,7 @@ class RetroalimentacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, 
             }),
             'canal_recepcion': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Ej: Oficina de Partes / Carta / Presencial en delegación',
+                'placeholder': 'Ej: Oficina de Partes / carta / presencial en delegación',
                 'maxlength': '100',
                 'required': True,
             }),
@@ -608,8 +608,8 @@ class EvidenciaForm(ControlConcurrenciaMixin, forms.ModelForm):
         exclude = ['estado', 'metadatos', 'estado_revision', 'id_actividad']
 
         labels = {
-            'archivo_foto': 'Fotografía de Evidencia',
-            'id_actividad': 'Actividad Asociada',
+            'archivo_foto': 'Fotografía de evidencia',
+            'id_actividad': 'Actividad asociada',
         }
 
         widgets = {
@@ -652,11 +652,11 @@ class ValidacionForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixin, forms.M
         exclude = ['estado', 'resultado']
 
         labels = {
-            'decision': 'Decisión de Validación',
-            'observacion': 'Observaciones (Opcional)',
+            'decision': 'Decisión de validación',
+            'observacion': 'Observaciones (opcional)',
             'version': 'Versión',
-            'id_evidencia': 'Evidencia Asociada',
-            'id_validador': 'Profesional Validador',
+            'id_evidencia': 'Evidencia asociada',
+            'id_validador': 'Profesional validador',
         }
 
         widgets = {
@@ -702,10 +702,10 @@ class GestionActividadForm(ControlConcurrenciaMixin, forms.ModelForm):
         }
 
         labels = {
-            'tipo_gestion': 'Tipo de Gestión (*)',
-            'subtipo_gestion': 'Subtipo de Gestión',
-            'fecha_ejecucion': 'Fecha de Ejecución (Opcional)',
-            'descripcion': 'Descripción Detallada (*)'
+            'tipo_gestion': 'Tipo de gestión (*)',
+            'subtipo_gestion': 'Subtipo de gestión',
+            'fecha_ejecucion': 'Fecha de ejecución (opcional)',
+            'descripcion': 'Descripción detallada (*)'
         }
 
     def __init__(self, *args, **kwargs):

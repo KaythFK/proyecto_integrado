@@ -64,7 +64,7 @@ class CasoCP08(CasoProtocolo):
         cAdm.post(url, {'accion': 'estado', 'tipo': 'subtipo', 'id_obj': s2.pk})
         s2.refresh_from_db(); self.verificar('Admin desactiva subtipo', not s2.estado)
         r = cAdm.get(reverse('administracionApp:panel_catalogos') + '?tab=subtipo'); h = r.content.decode()
-        self.verificar('Panel muestra pestaña de subtipos', r.status_code == 200 and 'Subtipos de Gestión' in h and 'Inspección técnica' in h)
+        self.verificar('Panel muestra pestaña de subtipos', r.status_code == 200 and 'Subtipos de gestión' in h and 'Inspección técnica' in h)
         r = cCoo.get(reverse('administracionApp:panel_catalogos')); self.verificar('Coordinador ve el panel', r.status_code == 200)
         r = cA.post(url, {'accion': 'crear', 'tipo': 'subtipo', 'nombre': 'Intruso', 'tipo_gestion': visita.pk})
         self.verificar('Profesional no puede crear subtipos', not CatalogoSubtipoGestion.objects.filter(nombre='Intruso').exists())

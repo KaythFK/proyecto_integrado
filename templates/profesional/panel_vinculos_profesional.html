@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Panel Profesional - Cargas y Convivencia{% endblock %}
+{% block title %}Panel profesional - Cargas y convivencia{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Panel Profesional — Cargas Familiares</h3>
+<h3 class="text-white fw-bold m-0 text-center">Panel profesional — cargas familiares</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,10 +12,10 @@
     {% include 'parciales/mensajes.html' %}
 
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-2">
-        <h4 class="fw-bold m-0 texto-guinda">Resumen de Cargas y Convivencia</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Resumen de cargas y convivencia</h4>
         <a href="{% url 'comunidadApp:crear_vinculo' %}?next={{ request.path|urlencode }}"
            class="btn text-white fw-bold shadow-sm fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Registrar / Vincular Carga
+            <i class="bi bi-plus-circle"></i> Registrar / vincular carga
         </a>
     </div>
 
@@ -23,19 +23,19 @@
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
             <div class="card shadow-sm border-0 p-3 redondeado-12 caja-gris">
-                <small class="text-muted fw-bold">Cargas Activas</small>
+                <small class="text-muted fw-bold">Cargas activas</small>
                 <h3 class="fw-bold m-0 texto-guinda">{{ total_cargas_activas }}</h3>
             </div>
         </div>
         <div class="col-12 col-md-4">
             <div class="card shadow-sm border-0 p-3 redondeado-12 caja-gris">
-                <small class="text-muted fw-bold">Padres Separados</small>
+                <small class="text-muted fw-bold">Padres separados</small>
                 <h3 class="fw-bold m-0 text-dark">{{ total_padres_separados }}</h3>
             </div>
         </div>
         <div class="col-12 col-md-4">
             <div class="card shadow-sm border-0 p-3 redondeado-12 caja-gris">
-                <small class="text-muted fw-bold">Vínculos Activos</small>
+                <small class="text-muted fw-bold">Vínculos activos</small>
                 <h3 class="fw-bold m-0 texto-guinda">{{ total_vinculos_activos }}</h3>
             </div>
         </div>
@@ -68,10 +68,10 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-dark">
                         <tr>
-                            <th>Carga Familiar</th>
-                            <th>Vecino Asociado</th>
+                            <th>Carga familiar</th>
+                            <th>Vecino asociado</th>
                             <th class="text-center">Convivencia</th>
-                            <th>Otro Progenitor</th>
+                            <th>Otro progenitor</th>
                             <th class="text-center">Ficha</th>
                         </tr>
                     </thead>
@@ -106,7 +106,7 @@
                             <td class="text-center">
                                 <a href="{% url 'actividadApp:detalle_vecino' fila.vecino.pk %}"
                                    class="btn btn-sm text-white fw-bold fondo-guinda redondeado-6">
-                                    Ver Vecino
+                                    Ver vecino
                                 </a>
                             </td>
                         </tr>

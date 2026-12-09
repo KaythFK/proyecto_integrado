@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Detalle de Organización - Sistema Municipal{% endblock %}
+{% block title %}Detalle de organización - Sistema municipal{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Ficha de Organización Comunitaria</h3>
+<h3 class="text-white fw-bold m-0">Ficha de organización comunitaria</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -27,14 +27,14 @@
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a href="{% url 'comunidadApp:lista_organizaciones' %}" class="btn btn-secondary fw-bold shadow-sm">
-                <i class="bi bi-arrow-left"></i> Volver a Organizaciones
+                <i class="bi bi-arrow-left"></i> Volver a organizaciones
             </a>
             <a href="{% url 'comunidadApp:editar_organizacion' organizacion.id_organizacion %}" class="btn text-white fw-bold shadow-sm fondo-guinda">
-                <i class="bi bi-pencil-square"></i> Editar Organización
+                <i class="bi bi-pencil-square"></i> Editar organización
             </a>
             {% if organizacion.estado %}
             <a href="{% url 'comunidadApp:crear_afiliacion' %}?organizacion={{ organizacion.id_organizacion }}&next={{ request.path|urlencode }}" class="btn text-white fw-bold shadow-sm fondo-rojo">
-                <i class="bi bi-plus-circle"></i> Vincular Vecino
+                <i class="bi bi-plus-circle"></i> Vincular vecino
             </a>
             {% endif %}
         </div>
@@ -51,21 +51,21 @@
     <div class="card shadow-sm border-0 mb-5 p-4 redondeado-15 caja-gris">
         <div class="row g-3">
             <div class="col-md-6">
-                <p class="mb-2"><strong>Delegación Municipal:</strong> {{ organizacion.id_delegacion.nombre|default:"Sin delegación asignada" }}</p>
-                <p class="mb-2"><strong>Territorio / Sector:</strong> {{ organizacion.territorio|default:"SIN DATOS" }}</p>
-                <p class="mb-2"><strong>Domicilio Legal:</strong> {{ organizacion.direccion|default:"SIN DATOS" }}</p>
-                <p class="mb-0"><strong>Socios Activos Declarados:</strong> {{ organizacion.socios_activos }}</p>
+                <p class="mb-2"><strong>Delegación municipal:</strong> {{ organizacion.id_delegacion.nombre|default:"Sin delegación asignada" }}</p>
+                <p class="mb-2"><strong>Territorio / sector:</strong> {{ organizacion.territorio|default:"SIN DATOS" }}</p>
+                <p class="mb-2"><strong>Domicilio legal:</strong> {{ organizacion.direccion|default:"SIN DATOS" }}</p>
+                <p class="mb-0"><strong>Socios activos declarados:</strong> {{ organizacion.socios_activos }}</p>
             </div>
             <div class="col-md-6">
-                <p class="mb-2"><strong>N° Registro Personalidad Jurídica:</strong> {{ organizacion.n_reg_pj|default:"SIN DATOS" }}</p>
-                <p class="mb-2"><strong>N° Registro Directorio:</strong> {{ organizacion.n_reg_dir|default:"SIN DATOS" }}</p>
-                <p class="mb-2"><strong>Fecha de Formación:</strong> {{ organizacion.fecha_formacion|date:"d/m/Y"|default:"SIN DATOS" }}</p>
-                <p class="mb-0"><strong>Fecha Inscripción Registro:</strong> {{ organizacion.fecha_inscripcion_reg_date|date:"d/m/Y"|default:"SIN DATOS" }}</p>
+                <p class="mb-2"><strong>N° registro personalidad jurídica:</strong> {{ organizacion.n_reg_pj|default:"SIN DATOS" }}</p>
+                <p class="mb-2"><strong>N° registro directorio:</strong> {{ organizacion.n_reg_dir|default:"SIN DATOS" }}</p>
+                <p class="mb-2"><strong>Fecha de formación:</strong> {{ organizacion.fecha_formacion|date:"d/m/Y"|default:"SIN DATOS" }}</p>
+                <p class="mb-0"><strong>Fecha inscripción registro:</strong> {{ organizacion.fecha_inscripcion_reg_date|date:"d/m/Y"|default:"SIN DATOS" }}</p>
             </div>
             {% if organizacion.organizacion_matriz %}
             <div class="col-12 pt-2 border-top">
                 <p class="mb-0">
-                    <strong>Junta de Vecinos Matriz:</strong>
+                    <strong>Junta de vecinos matriz:</strong>
                     <a href="{% url 'comunidadApp:detalle_organizacion' organizacion.organizacion_matriz.id_organizacion %}" class="texto-guinda fw-bold text-decoration-none">
                         {{ organizacion.organizacion_matriz.nombre }}
                     </a>
@@ -78,7 +78,7 @@
     <!-- Nómina de Integrantes y Directiva (CA3 / KAN-364) -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
         <h4 class="fw-bold m-0 texto-guinda">
-            Nómina de Integrantes y Directiva
+            Nómina de integrantes y directiva
             <span class="badge bg-dark ms-2">{{ total_integrantes_activos }}</span>
         </h4>
 
@@ -99,11 +99,11 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-dark">
                         <tr>
-                            <th>Cargo / Rol</th>
-                            <th>Vecino / Integrante</th>
-                            <th>Teléfono de Contacto</th>
-                            <th>Correo / Dirección</th>
-                            <th class="text-center">Fecha Ingreso</th>
+                            <th>Cargo / rol</th>
+                            <th>Vecino / integrante</th>
+                            <th>Teléfono de contacto</th>
+                            <th>Correo / dirección</th>
+                            <th class="text-center">Fecha ingreso</th>
                             <th class="text-center">Acciones</th>
                         </tr>
                     </thead>
@@ -168,7 +168,7 @@
     </div>
 
     {% if afiliaciones_inactivas %}
-    <h5 class="fw-bold mb-3 text-muted">Historial de Afiliaciones Inactivas</h5>
+    <h5 class="fw-bold mb-3 text-muted">Historial de afiliaciones inactivas</h5>
     <div class="card shadow-sm border-0 redondeado-15 overflow-hidden">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -178,7 +178,7 @@
                             <th>Cargo</th>
                             <th>Vecino</th>
                             <th>Teléfono</th>
-                            <th class="text-center">Fecha Ingreso</th>
+                            <th class="text-center">Fecha ingreso</th>
                             <th class="text-center">Acción</th>
                         </tr>
                     </thead>
@@ -211,7 +211,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderAfiOrg">
-                <h5 class="modal-title fw-bold" id="modalTituloAfiOrg">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloAfiOrg">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -242,16 +242,16 @@ function confirmarCambioAfiliacionOrg(id, nombreVecino, estaActivo) {
 
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desvincular Vecino';
+        titulo.innerText = 'Desvincular vecino';
         mensaje.innerText = '¿Estás segura de inhabilitar la afiliación de';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desvincular';
+        btn.innerText = 'Sí, desvincular';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Afiliación';
+        titulo.innerText = 'Reactivar afiliación';
         mensaje.innerText = '¿Deseas reactivar la afiliación de';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = nombreVecino + '?';

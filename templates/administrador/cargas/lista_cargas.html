@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Cargas Familiares - Sistema Municipal{% endblock %}
+{% block title %}Cargas familiares - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0">Gestión de Cargas Familiares</h3>
+<h3 class="text-white fw-bold m-0">Gestión de cargas familiares</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -13,9 +13,9 @@
 <div class="container mt-5">
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Listado General de Cargas</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Listado general de cargas</h4>
         <a href="{% url 'comunidadApp:crear_carga' %}" class="btn text-white fw-bold fondo-rojo">
-            <i class="bi bi-plus-circle"></i> Nueva Carga
+            <i class="bi bi-plus-circle"></i> Nueva carga
         </a>
     </div>
 
@@ -41,8 +41,8 @@
             <thead class="table-dark">
                 <tr>
                     <th>RUT</th>
-                    <th>Nombres y Apellidos</th>
-                    <th class="text-center">Fecha de Nacimiento</th>
+                    <th>Nombres y apellidos</th>
+                    <th class="text-center">Fecha de nacimiento</th>
                     <th class="text-center">Acciones</th>
                 </tr>
             </thead>
@@ -88,7 +88,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -121,16 +121,16 @@ function confirmarCambio(event, id, textoDetalle, estadoActualStr) {
     
     if (estaActivo) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Carga Familiar';
+        titulo.innerText = 'Desactivar carga familiar';
         mensaje.innerText = '¿Estás segura de inhabilitar a la carga';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Carga Familiar';
+        titulo.innerText = 'Reactivar carga familiar';
         mensaje.innerText = '¿Deseas restaurar a la carga';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
     
     nombreStr.innerText = textoDetalle;

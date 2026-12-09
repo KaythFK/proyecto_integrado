@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Directorio de Delegaciones - Sistema Municipal{% endblock %}
+{% block title %}Directorio de delegaciones - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Delegaciones</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de delegaciones</h3>
 {% endblock %}
 
 {% block contenido %}
 <div class="container mt-5 mb-5">
     
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4 gap-3">
-        <h4 class="fw-bold m-0 texto-guinda">Directorio de Delegaciones</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Directorio de delegaciones</h4>
         <a href="{% url 'administracionApp:crear_delegacion' %}" class="btn text-white fw-bold align-self-stretch align-self-md-auto text-center fondo-rojo redondeado-6">
-            <i class="bi bi-plus-circle"></i> Nueva Delegación
+            <i class="bi bi-plus-circle"></i> Nueva delegación
         </a>
     </div>
 
@@ -114,7 +114,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderEstado">
-                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloEstado">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -148,16 +148,16 @@ function confirmarCambioDelegacion(event, id, nombre, estadoActualStr) {
     
     if (estaActiva) {
         header.style.backgroundColor = '#C41230'; 
-        titulo.innerText = 'Desactivar Delegación';
+        titulo.innerText = 'Desactivar delegación';
         mensaje.innerText = '¿Estás segura/o de inhabilitar la delegación';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754'; 
-        titulo.innerText = 'Reactivar Delegación';
+        titulo.innerText = 'Reactivar delegación';
         mensaje.innerText = '¿Deseas restaurar la delegación';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Restaurar';
+        btn.innerText = 'Sí, restaurar';
     }
     
     nombreStr.innerText = nombre;

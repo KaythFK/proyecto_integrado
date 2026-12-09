@@ -4,7 +4,7 @@
 {% block title %}{{ titulo }}{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Administración</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de administración</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -58,7 +58,7 @@
                 <div id="avisoCargaExistente" class="alert alert-info d-none mb-4"></div>
 
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    Datos de la Carga Familiar
+                    Datos de la carga familiar
                 </h5>
 
                 <div class="row p-3 rounded mb-4 caja-gris">
@@ -106,13 +106,13 @@
                 </div>
 
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    Asignación de Relación
+                    Asignación de relación
                 </h5>
 
                 <div class="row p-3 rounded mb-4 caja-gris">
                     {% if vecino_obj %}
                         <div class="col-12 col-md-6 mb-3">
-                            <label class="form-label fw-bold text-dark">Vecino / Progenitor</label>
+                            <label class="form-label fw-bold text-dark">Vecino / progenitor</label>
                             <input type="text"
                                    class="form-control bg-light"
                                    value="{{ vecino_obj.nombres }} {{ vecino_obj.apellido_paterno }} ({{ vecino_obj.rut }})"
@@ -159,7 +159,7 @@
                     </a>
                     <button type="submit"
                             class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto shadow-sm fondo-rojo">
-                        Guardar Vínculo
+                        Guardar vínculo
                     </button>
                 </div>
             </form>

@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ titulo }} - Sistema Municipal{% endblock %}
+{% block title %}{{ titulo }} - Sistema municipal{% endblock %}
 
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Gestión de Metas</h3>
+<h3 class="text-white fw-bold m-0 text-center">Gestión de metas</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -44,18 +44,18 @@
                 
                 <!-- 1. DEFINICIÓN DEL OBJETIVO -->
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    1. Definición del Objetivo
+                    1. Definición del objetivo
                 </h5>
                 <div class="row mb-4 p-3 rounded caja-gris">
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Valor Objetivo *</label>
+                        <label class="form-label fw-bold text-dark">Valor objetivo *</label>
                         {{ form.valor_objetivo }}
                         {% for error in form.valor_objetivo.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Unidad de Medida *</label>
+                        <label class="form-label fw-bold text-dark">Unidad de medida *</label>
                         {{ form.unidad }}
                         {% for error in form.unidad.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -73,7 +73,7 @@
                     </div>
                     {% if form.fecha_inicio %}
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Fecha de Inicio *</label>
+                        <label class="form-label fw-bold text-dark">Fecha de inicio *</label>
                         {{ form.fecha_inicio }}
                         {% for error in form.fecha_inicio.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -82,7 +82,7 @@
                     {% endif %}
                     {% if form.fecha_termino %}
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Fecha de Término</label>
+                        <label class="form-label fw-bold text-dark">Fecha de término</label>
                         {{ form.fecha_termino }}
                         {% for error in form.fecha_termino.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -93,18 +93,18 @@
 
                 <!-- 2. CLASIFICACIÓN Y ASIGNACIÓN (CARGO - ÍTEM) -->
                 <h5 class="fw-bold mb-3 titulo-seccion">
-                    2. Clasificación y Asignación
+                    2. Clasificación y asignación
                 </h5>
                 <div class="row p-3 rounded mb-4 borde-gris">
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Período de Evaluación *</label>
+                        <label class="form-label fw-bold text-dark">Período de evaluación *</label>
                         {{ form.id_periodo }}
                         {% for error in form.id_periodo.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
                         {% endfor %}
                     </div>
                     <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label fw-bold text-dark">Cargo e Ítem Asignado *</label>
+                        <label class="form-label fw-bold text-dark">Cargo e ítem asignado *</label>
                         {{ form.id_cargo_item }}
                         {% for error in form.id_cargo_item.errors %}
                             <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -118,7 +118,7 @@
                         Cancelar
                     </a>
                     <button type="submit" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto fondo-rojo">
-                        Guardar Meta
+                        Guardar meta
                     </button>
                 </div>
             </form>

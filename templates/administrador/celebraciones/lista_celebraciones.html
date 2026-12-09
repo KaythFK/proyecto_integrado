@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Celebraciones Globales Comunales{% endblock %}
+{% block title %}Celebraciones globales comunales{% endblock %}
 
 {% block cabecera %}
-<h3 class="text-white fw-bold m-0 text-center">Celebraciones Globales Comunales</h3>
+<h3 class="text-white fw-bold m-0 text-center">Celebraciones globales comunales</h3>
 {% endblock %}
 
 {% block contenido %}
@@ -12,14 +12,14 @@
     {% include 'parciales/mensajes.html' %}
 
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4 gap-2">
-        <h4 class="fw-bold m-0 texto-guinda">Plantillas Globales Disponibles</h4>
+        <h4 class="fw-bold m-0 texto-guinda">Plantillas globales disponibles</h4>
         {% if es_gestor %}
         <div class="d-flex gap-2">
             <a href="{% url 'administracionApp:panel_catalogos' %}?tab=celebracion" class="btn btn-outline-dark fw-bold shadow-sm">
-                Gestionar Catálogo
+                Gestionar catálogo
             </a>
             <a href="{% url 'comunidadApp:crear_celebracion' %}" class="btn text-white fw-bold shadow-sm fondo-rojo">
-                <i class="bi bi-plus-circle"></i> Nueva Celebración Global
+                <i class="bi bi-plus-circle"></i> Nueva celebración global
             </a>
         </div>
         {% endif %}
@@ -53,8 +53,8 @@
                         <tr>
                             <th>Celebración</th>
                             <th class="text-center">Tipo</th>
-                            <th>Responsable Global</th>
-                            <th class="text-center">Fecha Tentativa</th>
+                            <th>Responsable global</th>
+                            <th class="text-center">Fecha tentativa</th>
                             <th class="text-center">Estado</th>
                             {% if es_gestor %}
                             <th class="text-center">Acciones</th>
@@ -128,7 +128,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header text-white" id="modalHeaderCel">
-                <h5 class="modal-title fw-bold" id="modalTituloCel">Confirmar Acción</h5>
+                <h5 class="modal-title fw-bold" id="modalTituloCel">Confirmar acción</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 text-center">
@@ -161,16 +161,16 @@ function confirmarCambioCelebracion(event, id, nombreCel, estadoActualStr) {
 
     if (estaActiva) {
         header.style.backgroundColor = '#C41230';
-        titulo.innerText = 'Desactivar Celebración Global';
+        titulo.innerText = 'Desactivar celebración global';
         mensaje.innerText = '¿Estás segura de inhabilitar';
         btn.style.backgroundColor = '#C41230';
-        btn.innerText = 'Sí, Desactivar';
+        btn.innerText = 'Sí, desactivar';
     } else {
         header.style.backgroundColor = '#198754';
-        titulo.innerText = 'Reactivar Celebración Global';
+        titulo.innerText = 'Reactivar celebración global';
         mensaje.innerText = '¿Deseas restaurar';
         btn.style.backgroundColor = '#198754';
-        btn.innerText = 'Sí, Reactivar';
+        btn.innerText = 'Sí, reactivar';
     }
 
     nombreStr.innerText = nombreCel + '?';
