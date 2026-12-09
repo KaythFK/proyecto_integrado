@@ -26,21 +26,34 @@
             {% if periodo_actual %}
             <small class="text-muted d-block">
                 {{ periodo_actual.nombre }}: {{ periodo_actual.fecha_inicio|date:"d/m/Y" }} al {{ periodo_actual.fecha_termino|date:"d/m/Y" }}
-                {% if periodo_actual.esta_abierto %}<span class="badge bg-success ms-1">Abierto</span>{% elif periodo_actual.cerrado_por_fecha %}<span class="badge bg-secondary ms-1">Vencido</span>{% else %}<span class="badge bg-secondary ms-1">Cerrado</span>{% endif %}
+                <span class="ms-1">{% include 'parciales/estado_periodo.html' with p=periodo_actual %}</span>
             </small>
             {% endif %}
         </div>
         <div class="d-flex gap-2 flex-wrap justify-content-lg-end align-items-center">
             {% if periodos %}
-            <form method="GET" class="d-flex gap-2 align-items-center">
-                <label for="periodo" class="fw-bold small text-nowrap">Período</label>
-                <select name="periodo" id="periodo" class="form-select borde-guinda" onchange="this.form.submit()">
-                    {% if not periodo_actual %}<option value="" selected>Sin período vigente</option>{% endif %}
-                    {% for p in periodos %}
-                    <option value="{{ p.pk }}" {% if periodo_actual and p.pk == periodo_actual.pk %}selected{% endif %}>{{ p.nombre }}</option>
-                    {% endfor %}
-                </select>
-            </form>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="fw-bold small text-nowrap" id="etiquetaPeriodo">Período</span>
+                <div class="dropdown">
+                    <button class="btn btn-light border borde-guinda d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="etiquetaPeriodo periodoElegido" style="min-width: 170px;">
+                        <span id="periodoElegido" class="fw-semibold">{% if periodo_actual %}{{ periodo_actual.nombre }}{% else %}Sin período vigente{% endif %}</span>
+                        {% if periodo_actual %}{% include 'parciales/estado_periodo.html' with p=periodo_actual %}{% endif %}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 300px; max-height: 360px; overflow-y: auto;">
+                        {% for p in periodos %}
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-3 py-2{% if periodo_actual and p.pk == periodo_actual.pk %} active{% endif %}" href="?periodo={{ p.pk }}"{% if periodo_actual and p.pk == periodo_actual.pk %} aria-current="true" style="background-color: #8B1D19;"{% endif %}>
+                                <span class="flex-grow-1">
+                                    <span class="fw-semibold d-block">{{ p.nombre }}</span>
+                                    <small class="opacity-75">{{ p.fecha_inicio|date:"d/m/Y" }} al {{ p.fecha_termino|date:"d/m/Y" }}</small>
+                                </span>
+                                {% include 'parciales/estado_periodo.html' %}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
             {% endif %}
             <a href="{% url 'actividadApp:mis_gestiones' %}" class="btn btn-outline-dark fw-bold px-4 py-2 shadow-sm redondeado-8">
                 Mis gestiones
