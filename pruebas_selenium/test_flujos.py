@@ -49,6 +49,7 @@ class FlujosSGR(PruebaSelenium):
             self.ir('/administracion/dashboard_admin/')
             self.esperar_url('/usuarios/login')
             self.esperar_texto('No tienes permisos')
+            self.capturar_ahora()
             self.ir('/actividades/dashboard_profesional/')
             self.esperar_url('/usuarios/login')
 
