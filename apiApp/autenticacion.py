@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from actividadApp.views import periodo_vigente
 from usuariosApp.models import ClaveTemporal
 
 from .permissions import delegacion_de, rol_principal
@@ -96,13 +97,19 @@ class RenovarTokenView(TokenRefreshView):
 @extend_schema(
     tags=['Autenticación'],
     summary='Perfil del usuario del token',
-    description='Indica a qué usuario, rol y delegación corresponde el access token enviado.',
+    description='Indica a qué usuario, rol y delegación corresponde el access token enviado, y el período vigente (null si no hay uno abierto).',
     responses={
         200: inline_serializer('Perfil', {
             'usuario': serializers.CharField(),
             'nombre': serializers.CharField(),
             'rol': serializers.CharField(),
             'delegacion': serializers.CharField(allow_null=True),
+            'periodo': inline_serializer('PeriodoVigente', {
+                'id_periodo': serializers.IntegerField(),
+                'nombre': serializers.CharField(),
+                'fecha_inicio': serializers.DateField(),
+                'fecha_termino': serializers.DateField(),
+            }, allow_null=True),
         }),
         401: OpenApiResponse(ERROR, description='Sin token o con un token vencido.'),
     },
@@ -119,4 +126,16 @@ def mi_perfil(request):
         'nombre': str(profesional) if profesional else (usuario.get_full_name() or usuario.get_username()),
         'rol': rol_principal(usuario),
         'delegacion': str(delegacion) if delegacion else None,
+        'periodo': datos_periodo(periodo_vigente()),
     })
+
+
+def datos_periodo(periodo):
+    if periodo is None:
+        return None
+    return {
+        'id_periodo': periodo.id_periodo,
+        'nombre': periodo.nombre,
+        'fecha_inicio': periodo.fecha_inicio,
+        'fecha_termino': periodo.fecha_termino,
+    }
