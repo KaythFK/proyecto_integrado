@@ -27,7 +27,7 @@
                 </div>
             {% endif %}
 
-            <form method="POST" enctype="multipart/form-data" novalidate>
+            <form method="POST" enctype="multipart/form-data" novalidate id="formRetroalimentacion">
                 {% csrf_token %}
                 <h5 class="fw-bold mb-3 titulo-seccion">
                     Detalles de la retroalimentación
@@ -40,12 +40,21 @@
                                 {{ field.label }} {% if field.field.required %}*{% endif %}
                             </label>
                             {{ field }}
-                            {% if field.name == 'archivo_respaldo' and form.instance.pk and form.instance.archivo_respaldo %}
-                                <div class="mt-2">
-                                    <a href="{{ form.instance.archivo_respaldo.url }}" target="_blank" rel="noopener noreferrer" class="small fw-bold texto-guinda">
-                                        <i class="bi bi-image"></i> Ver respaldo actual
-                                    </a>
+                            {% if field.name == 'archivo_respaldo' %}
+                                <div class="form-text text-muted">Formatos permitidos: JPG, PNG o WEBP. Tamaño máximo: 10 MB.</div>
+                                <div id="erroresRespaldo" class="alert alert-danger py-2 mt-2 mb-0 small d-none"></div>
+                                <div id="vistaRespaldo" class="d-flex align-items-center gap-3 border rounded p-2 bg-white mt-2{% if not form.instance.archivo_respaldo %} d-none{% endif %}">
+                                    <button type="button" id="miniaturaRespaldo" class="btn p-0 border-0 flex-shrink-0 rounded overflow-hidden bg-light d-flex align-items-center justify-content-center" style="width:64px;height:64px;" title="Ver en grande">
+                                        <img id="imagenRespaldo" src="{% if form.instance.archivo_respaldo %}{{ form.instance.archivo_respaldo.url }}{% endif %}" alt="Respaldo formal" style="width:100%;height:100%;object-fit:cover;">
+                                        <i id="iconoRespaldo" class="bi bi-image text-muted fs-3 d-none"></i>
+                                    </button>
+                                    <div class="flex-grow-1 text-truncate">
+                                        <div id="nombreRespaldo" class="fw-bold text-truncate">{% if form.instance.archivo_respaldo %}Respaldo actual{% endif %}</div>
+                                        <small id="detalleRespaldo" class="text-muted">{% if form.instance.archivo_respaldo %}Se mantiene si no eliges otra imagen{% endif %}</small>
+                                    </div>
+                                    <button type="button" id="quitarRespaldo" class="btn btn-sm btn-outline-secondary border-0 d-none" title="Quitar imagen"><i class="bi bi-x-lg"></i></button>
                                 </div>
+                                <div id="ayudaRespaldo" class="form-text{% if not form.instance.archivo_respaldo %} d-none{% endif %}">Haz clic en la imagen para verla en grande.</div>
                             {% endif %}
                             {% for error in field.errors %}
                                 <div class="text-danger small fw-bold mt-1">{{ error }}</div>
@@ -58,7 +67,7 @@
                     <a href="{% url 'actividadApp:lista_retroalimentaciones' %}" class="btn btn-secondary px-4 py-2 fw-bold w-100 w-sm-auto shadow-sm">
                         Cancelar
                     </a>
-                    <button type="submit" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto shadow-sm fondo-rojo">
+                    <button type="button" id="btnGuardar" class="btn text-white px-5 py-2 fw-bold w-100 w-sm-auto shadow-sm fondo-rojo">
                         Guardar registro
                     </button>
                 </div>
@@ -66,4 +75,168 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="modalImagen" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content bg-dark border-0">
+            <div class="modal-header border-0 py-2">
+                <h6 class="modal-title text-white text-truncate" id="tituloImagen"></h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-2 text-center">
+                <img id="imagenGrande" alt="" class="img-fluid rounded" style="max-height: 80vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalConfirmar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white fondo-guinda">
+                <h5 class="modal-title fw-bold"><i class="bi bi-clipboard-check me-2"></i>¿Guardar este registro?</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <dl id="resumenConfirmar" class="row small mb-3"></dl>
+                <div class="d-flex align-items-center gap-3 border rounded p-2">
+                    <img id="imagenConfirmar" alt="Respaldo formal" class="rounded flex-shrink-0" style="width:72px;height:72px;object-fit:cover;">
+                    <div class="small text-truncate">
+                        <div class="fw-bold">Respaldo formal</div>
+                        <div id="archivoConfirmar" class="text-muted text-truncate"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pb-4 d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Volver a revisar</button>
+                <button type="button" id="btnConfirmar" class="btn btn-danger fw-bold px-4"><i class="bi bi-check-lg"></i> Sí, guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    ['modalImagen', 'modalConfirmar'].forEach(id => document.body.appendChild(document.getElementById(id)));
+    const MAXIMO = 10 * 1024 * 1024;
+    const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
+    const form = document.getElementById('formRetroalimentacion');
+    const input = document.getElementById('{{ form.archivo_respaldo.id_for_label }}');
+    const vista = document.getElementById('vistaRespaldo');
+    const imagen = document.getElementById('imagenRespaldo');
+    const nombre = document.getElementById('nombreRespaldo');
+    const detalle = document.getElementById('detalleRespaldo');
+    const quitar = document.getElementById('quitarRespaldo');
+    const ayuda = document.getElementById('ayudaRespaldo');
+    const errores = document.getElementById('erroresRespaldo');
+    const actual = imagen.getAttribute('src');
+    let url = null;
+
+    const sinImagen = () => {
+        imagen.classList.add('d-none');
+        document.getElementById('iconoRespaldo').classList.remove('d-none');
+    };
+    imagen.addEventListener('error', sinImagen);
+    if (actual && imagen.complete && imagen.naturalWidth === 0) sinImagen();
+    imagen.addEventListener('load', () => {
+        imagen.classList.remove('d-none');
+        document.getElementById('iconoRespaldo').classList.add('d-none');
+    });
+
+    const peso = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+    function error(mensaje) {
+        errores.textContent = mensaje || '';
+        errores.classList.toggle('d-none', !mensaje);
+    }
+
+    function mostrar() {
+        if (url) URL.revokeObjectURL(url);
+        url = null;
+        const archivo = input.files[0];
+        if (archivo) {
+            url = URL.createObjectURL(archivo);
+            imagen.src = url;
+            nombre.textContent = archivo.name;
+            detalle.textContent = 'Imagen · ' + peso(archivo.size);
+        } else if (actual) {
+            imagen.src = actual;
+            nombre.textContent = 'Respaldo actual';
+            detalle.textContent = 'Se mantiene si no eliges otra imagen';
+        }
+        const hay = Boolean(archivo || actual);
+        vista.classList.toggle('d-none', !hay);
+        ayuda.classList.toggle('d-none', !hay);
+        quitar.classList.toggle('d-none', !archivo);
+    }
+
+    input.addEventListener('change', () => {
+        const archivo = input.files[0];
+        error('');
+        if (archivo && !TIPOS.includes(archivo.type)) {
+            error(`${archivo.name}: formato no permitido. Usa JPG, PNG o WEBP.`);
+            input.value = '';
+        } else if (archivo && archivo.size > MAXIMO) {
+            error(`${archivo.name}: pesa ${peso(archivo.size)}, el máximo es 10 MB.`);
+            input.value = '';
+        }
+        mostrar();
+    });
+
+    quitar.addEventListener('click', () => {
+        input.value = '';
+        mostrar();
+    });
+
+    document.getElementById('miniaturaRespaldo').addEventListener('click', () => {
+        document.getElementById('imagenGrande').src = imagen.src;
+        document.getElementById('tituloImagen').textContent = nombre.textContent;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalImagen')).show();
+    });
+
+    const texto = id => {
+        const campo = document.getElementById(id);
+        if (!campo || !campo.value) return '';
+        return campo.tagName === 'SELECT' ? campo.selectedOptions[0].text : campo.value;
+    };
+
+    document.getElementById('btnGuardar').addEventListener('click', () => {
+        if (!input.files[0] && !actual) {
+            error('Debes adjuntar una imagen de respaldo formal.');
+            input.focus();
+            return;
+        }
+        const resumen = document.getElementById('resumenConfirmar');
+        resumen.innerHTML = '';
+        [
+            ['Tipo', '{{ form.tipo.id_for_label }}'],
+            ['Profesional', '{{ form.retroalimentado.id_for_label }}'],
+            ['Fecha', '{{ form.fecha.id_for_label }}'],
+            ['Canal', '{{ form.canal_recepcion.id_for_label }}'],
+            ['Impacto', '{{ form.porcentaje_impacto.id_for_label }}'],
+        ].forEach(([etiqueta, id]) => {
+            let valor = texto(id);
+            if (!valor) return;
+            if (etiqueta === 'Impacto') valor += ' %';
+            if (etiqueta === 'Fecha' && /^\d{4}-\d{2}-\d{2}$/.test(valor)) valor = valor.split('-').reverse().join('-');
+            const dt = document.createElement('dt');
+            dt.className = 'col-4 text-muted fw-normal';
+            dt.textContent = etiqueta;
+            const dd = document.createElement('dd');
+            dd.className = 'col-8 fw-bold mb-1';
+            dd.textContent = valor;
+            resumen.append(dt, dd);
+        });
+        document.getElementById('imagenConfirmar').src = imagen.src;
+        document.getElementById('archivoConfirmar').textContent = input.files[0] ? `${input.files[0].name} (${peso(input.files[0].size)})` : 'Se mantiene el respaldo actual';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConfirmar')).show();
+    });
+
+    document.getElementById('btnConfirmar').addEventListener('click', e => {
+        e.currentTarget.disabled = true;
+        e.currentTarget.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Guardando…';
+        form.submit();
+    });
+});
+</script>
 {% endblock %}
