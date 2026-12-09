@@ -9,6 +9,7 @@ from administracionApp.models import Delegacion, Profesional, Cargo, CatalagoSer
 from actividadApp.models import Actividad, CatalogoTipoGestion, CatalogoSubtipoGestion
 from administracionApp.forms import ProfesionalForm, UsuarioSeguridadForm, DelegacionForm, CargoForm, VecinoForm, PeriodoForm
 from actividadApp.forms import ActividadForm
+from actividadApp.views import motivo_sin_registro
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from config.utils import paginar, con_marca_aprobada, rechazar_si_aprobada, verificar_periodo_activo
@@ -200,10 +201,12 @@ def crear_actividad(request):
             messages.error(request, 'Por favor corrige los errores marcados en el formulario.')
     else:
         form = ActividadForm()
-        
+
     return render(request, 'administrador/actividades/form_actividades.html', {
         'form': form,
-        'titulo': 'Registrar Nueva Actividad'
+        'titulo': 'Registrar Nueva Actividad',
+        'bloqueo': motivo_sin_registro(form),
+        'url_volver': reverse('administracionApp:admin-actividades'),
     })
 
 

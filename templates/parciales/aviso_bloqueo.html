@@ -1,0 +1,49 @@
+{% comment %}
+    Ventana que avisa, apenas carga la página, que el registro está bloqueado (período vencido o cerrado, sin metas, etc.).
+    Recibe "bloqueo" (texto del motivo) y "url_volver". Deja el aviso fijo arriba y deshabilita el formulario de la página.
+{% endcomment %}
+{% if bloqueo %}
+<div class="container mt-4">
+    <div class="alert alert-warning d-flex align-items-center gap-2 shadow-sm mb-0" role="alert">
+        <i class="bi bi-lock-fill fs-5"></i>
+        <div class="flex-grow-1">{{ bloqueo }}</div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalBloqueo" tabindex="-1" aria-labelledby="tituloBloqueo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header text-white fondo-guinda">
+                <h5 class="modal-title fw-bold" id="tituloBloqueo"><i class="bi bi-lock-fill me-2"></i>Registro no disponible</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <i class="bi bi-calendar-x texto-guinda" style="font-size: 3rem;"></i>
+                <p class="fs-6 mt-3 mb-0">{{ bloqueo }}</p>
+            </div>
+            <div class="modal-footer border-0 pb-4 d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-secondary fw-bold px-4" data-bs-dismiss="modal">Entendido</button>
+                <a href="{{ url_volver }}" id="volverBloqueo" class="btn text-white fw-bold px-4 fondo-rojo"><i class="bi bi-arrow-left"></i> Volver</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('modalBloqueo');
+    document.body.appendChild(modal);
+    document.querySelectorAll('main form[method="POST"], main form[method="post"]').forEach(form => {
+        form.querySelectorAll('input:not([type=hidden]), select, textarea, button').forEach(campo => { campo.disabled = true; });
+        form.addEventListener('submit', e => e.preventDefault());
+    });
+    document.getElementById('volverBloqueo').addEventListener('click', e => {
+        if (document.referrer && new URL(document.referrer).origin === location.origin) {
+            e.preventDefault();
+            history.back();
+        }
+    });
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+});
+</script>
+{% endif %}

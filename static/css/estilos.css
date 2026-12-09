@@ -379,3 +379,5 @@ input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display:
 .borde-semaforo-amarillo { border-bottom: 5px solid #ffc107 !important; border-radius: 15px; }
 .borde-semaforo-rojo     { border-bottom: 5px solid #C41230 !important; border-radius: 15px; }
 .borde-semaforo-neutro   { border-bottom: 5px solid #6c757d !important; border-radius: 15px; }
+
+.tarjeta-resumen { background-color: #f8f9fa; border: 1px solid #dee2e6 !important; border-left-width: 5px !important; border-radius: 10px; }

@@ -66,26 +66,33 @@
     {% endif %}
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
-            {% if semaforo == 'VERDE' %}
-            <div class="card shadow-sm border-0 text-center py-3 h-100" style="border-left: 5px solid #198754 !important; border-radius: 10px;">
-            {% elif semaforo == 'AMARILLO' %}
-            <div class="card shadow-sm border-0 text-center py-3 h-100" style="border-left: 5px solid #d97706 !important; border-radius: 10px;">
-            {% elif semaforo == 'ROJO' %}
-            <div class="card shadow-sm border-0 text-center py-3 h-100" style="border-left: 5px solid #dc3545 !important; border-radius: 10px;">
-            {% else %}
-            <div class="card shadow-sm border-0 text-center py-3 h-100" style="border-left: 5px solid #adb5bd !important; border-radius: 10px;">
-            {% endif %}
-                <h6 class="text-muted fw-bold text-uppercase mb-2 texto-080">Estado Global</h6>
-                <h3 class="fw-bold m-0 {% if semaforo == 'VERDE' %}text-success{% elif semaforo == 'AMARILLO' %}text-warning{% elif semaforo == 'ROJO' %}text-danger{% else %}text-muted{% endif %}">
-                    {% if sin_metas %}SIN METAS{% else %}{{ semaforo|default:"SIN DATOS" }}{% endif %}
-                </h3>
-                <small class="text-muted">{% if mi_avance %}Avance diario vs. esperado{% elif sin_metas %}Sin metas asignadas en el período{% else %}Sin período vigente{% endif %}</small>
+        <div class="col-md-7">
+            <div class="d-flex flex-column gap-3 h-100">
+                <div class="card shadow-sm tarjeta-resumen flex-fill px-3 py-2 d-flex flex-row align-items-center gap-3" style="border-left-color: {% if semaforo == 'VERDE' %}#198754{% elif semaforo == 'AMARILLO' %}#d97706{% elif semaforo == 'ROJO' %}#dc3545{% else %}#adb5bd{% endif %} !important;">
+                    <i class="bi bi-stoplights-fill fs-4 {% if semaforo == 'VERDE' %}text-success{% elif semaforo == 'AMARILLO' %}text-warning{% elif semaforo == 'ROJO' %}text-danger{% else %}text-muted{% endif %}"></i>
+                    <div class="flex-grow-1">
+                        <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Estado Global</h6>
+                        <small class="text-muted">{% if mi_avance %}Avance diario vs. esperado{% elif sin_metas %}Sin metas asignadas en el período{% else %}Sin período vigente{% endif %}</small>
+                    </div>
+                    <span class="fw-bold fs-4 {% if semaforo == 'VERDE' %}text-success{% elif semaforo == 'AMARILLO' %}text-warning{% elif semaforo == 'ROJO' %}text-danger{% else %}text-muted{% endif %}">{% if sin_metas %}SIN METAS{% else %}{{ semaforo|default:"SIN DATOS" }}{% endif %}</span>
+                </div>
+                <div class="d-flex gap-3 flex-fill">
+                    <div class="card shadow-sm tarjeta-resumen flex-fill px-3 py-2 d-flex flex-row align-items-center gap-3" style="border-left-color: #212529 !important;">
+                        <i class="bi bi-clipboard-check fs-4 text-dark"></i>
+                        <h6 class="text-muted fw-bold text-uppercase m-0 texto-080 flex-grow-1">Actividades</h6>
+                        <span class="fw-bold text-dark fs-3">{{ total_asignadas|default:"0" }}</span>
+                    </div>
+                    <div class="card shadow-sm tarjeta-resumen flex-fill px-3 py-2 d-flex flex-row align-items-center gap-3" style="border-left-color: #198754 !important;">
+                        <i class="bi bi-images fs-4 text-success"></i>
+                        <h6 class="text-muted fw-bold text-uppercase m-0 texto-080 flex-grow-1">Evidencias</h6>
+                        <span class="fw-bold text-success fs-3">{{ evidencias_registradas|default:"0" }}</span>
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="col-md-5">
-            <div class="card shadow-sm border-0 py-3 px-4 h-100 d-flex flex-column justify-content-center redondeado-10">
+            <div class="card shadow-sm tarjeta-resumen py-3 px-4 h-100 d-flex flex-column justify-content-center" style="border-left-color: #8B1D19 !important;">
                 <div class="text-center mb-1">
                     <h6 class="text-muted fw-bold text-uppercase m-0 texto-080">Cumplimiento del Periodo</h6>
                 </div>
@@ -98,20 +105,6 @@
                         <span class="text-muted" style="font-size: 0.65rem; text-transform: uppercase;">cumplimiento</span>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="col-md-2">
-            <div class="card shadow-sm border-0 text-center py-3 h-100 redondeado-10">
-                <h6 class="text-muted fw-bold text-uppercase mb-2 texto-080">Actividades</h6>
-                <h3 class="fw-bold text-dark m-0">{{ total_asignadas|default:"0" }}</h3>
-            </div>
-        </div>
-
-        <div class="col-md-2">
-            <div class="card shadow-sm border-0 text-center py-3 h-100 redondeado-10">
-                <h6 class="text-muted fw-bold text-uppercase mb-2 texto-080">Evidencias</h6>
-                <h3 class="fw-bold text-success m-0">{{ evidencias_registradas|default:"0" }}</h3>
             </div>
         </div>
     </div>

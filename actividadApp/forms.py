@@ -106,10 +106,14 @@ class ActividadProfesionalForm(ControlConcurrenciaMixin, EtiquetaFuncionarioMixi
 
         if self.profesional_real:
             if 'id_meta' in self.fields and getattr(self.profesional_real, 'id_cargo_id', None):
+                hoy = date.today()
                 filtro_meta = Q(
                     estado=True,
                     id_cargo_item__estado=True,
-                    id_cargo_item__id_cargo=self.profesional_real.id_cargo_id
+                    id_cargo_item__id_cargo=self.profesional_real.id_cargo_id,
+                    id_periodo__estado=True,
+                    id_periodo__fecha_inicio__lte=hoy,
+                    id_periodo__fecha_termino__gte=hoy,
                 )
                 if self.instance and self.instance.pk and self.instance.id_meta_id:
                     filtro_meta |= Q(pk=self.instance.id_meta_id)

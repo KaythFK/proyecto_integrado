@@ -317,9 +317,16 @@ def filtrar_evidencias_por_rol(user):
 
 def validar_actividad_permite_evidencias(actividad):
     """
-    Valida que la actividad no tenga ya una evidencia aprobada.
-    Bloquea la subida de nuevos respaldos si ya fue auditada positivamente.
+    Valida que la actividad no tenga ya una evidencia aprobada y que su período siga abierto.
+    Bloquea la subida de nuevos respaldos si ya fue auditada positivamente o si el período está vencido o cerrado.
     """
+    periodo = actividad.id_meta.id_periodo if actividad.id_meta_id else None
+    if periodo and not periodo.esta_abierto:
+        situacion = 'vencido' if periodo.cerrado_por_fecha else 'cerrado'
+        raise ValidationError(
+            f"El período {periodo.nombre} está {situacion}: no se pueden subir evidencias a sus actividades."
+        )
+
     ya_aprobada = Evidencia.objects.filter(id_actividad=actividad, estado_revision='APROBADO').exists()
     
     if ya_aprobada:

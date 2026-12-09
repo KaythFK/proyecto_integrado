@@ -66,6 +66,18 @@ def periodo_vigente():
     return next((p for p in candidatos if p.esta_vigente), None)
 
 
+def motivo_sin_registro(form, propio=False):
+    """Mensaje que explica por qué no se puede registrar una actividad, o None si hay metas disponibles."""
+    periodo = periodo_vigente()
+    if periodo is None:
+        return 'No hay un período vigente: no se pueden registrar actividades hasta que se abra uno nuevo.'
+    if not form.fields['id_meta'].queryset.exists():
+        if propio:
+            return f'No tienes metas asignadas en el período {periodo.nombre}, por lo que no puedes registrar actividades.'
+        return f'No hay metas activas en el período {periodo.nombre}, por lo que no se pueden registrar actividades.'
+    return None
+
+
 def avance_diario(profesional, periodo):
     """Avance real vs. esperado al día; None si el profesional no tiene metas asignadas en el período."""
     filas = resumen_indicadores(None, periodo, profesional=profesional)[0]
@@ -73,11 +85,16 @@ def avance_diario(profesional, periodo):
 
 
 def periodo_elegido(request):
-    """Períodos para el selector y el elegido: el del parámetro ?periodo= o, si no viene, el vigente."""
+    """Períodos para el selector y el elegido: el del parámetro ?periodo=, el último elegido en la sesión o el vigente."""
     periodos = Periodo.objects.order_by('-fecha_inicio')
-    periodo = None
-    if (request.GET.get('periodo') or '').isdigit():
-        periodo = periodos.filter(pk=request.GET['periodo']).first()
+    elegido = request.GET.get('periodo') or ''
+    if not elegido.isdigit():
+        elegido = str(request.session.get('periodo_panel', ''))
+    periodo = periodos.filter(pk=elegido).first() if elegido.isdigit() else None
+    if periodo:
+        request.session['periodo_panel'] = periodo.pk
+    else:
+        request.session.pop('periodo_panel', None)
     return periodos, periodo or periodo_vigente()
 
 
@@ -247,7 +264,9 @@ def registrar_actividad(request, actividad_id=None):
 
     context = {
         'form': form,
-        'titulo': 'Nueva Intervención Profesional'
+        'titulo': 'Nueva Intervención Profesional',
+        'bloqueo': motivo_sin_registro(form, propio=True),
+        'url_volver': reverse('actividadApp:dashboard_profesional'),
     }
     return render(request, 'profesional/registrar_actividad.html', context)
 @login_required
@@ -290,17 +309,15 @@ def registrar_evidencia(request, actividad_id):
     actividad = get_object_or_404(Actividad, id_actividad=actividad_id)
     validar_acceso_actividad(request.user, actividad)
 
-    # NUEVO: Escudo modular desde utils.py
+    bloqueo = None
     try:
         validar_actividad_permite_evidencias(actividad)
     except ValidationError as e:
-        mensaje_error = str(e.message if hasattr(e, 'message') else e.messages[0])
-        messages.warning(request, mensaje_error)
-        return redirect(request.META.get('HTTP_REFERER', 'actividadApp:dashboard_profesional'))
+        bloqueo = str(e.message if hasattr(e, 'message') else e.messages[0])
 
     errores_archivos = []
 
-    if request.method == 'POST':
+    if request.method == 'POST' and not bloqueo:
         archivos = request.FILES.getlist('archivo_foto')
         if not archivos:
             errores_archivos.append('Debes seleccionar al menos una fotografía o archivo de respaldo.')
@@ -356,6 +373,8 @@ def registrar_evidencia(request, actividad_id):
         'form': form,
         'actividad': actividad,
         'errores_archivos': errores_archivos,
+        'bloqueo': bloqueo,
+        'url_volver': reverse('actividadApp:dashboard_profesional'),
     }
     return render(request, 'profesional/registrar_evidencia.html', context)
 
@@ -487,6 +506,8 @@ def registrar_actividad_delegado(request):
         'form': form,
         'titulo': 'Registrar Nueva Actividad',  # (o el título de editar)
         'filtro_metas_data': form.datos_filtro_metas(),
+        'bloqueo': motivo_sin_registro(form),
+        'url_volver': reverse('actividadApp:actividades_delegacion'),
     }
     return render(request, 'delegado/form_actividad.html', context)
 
