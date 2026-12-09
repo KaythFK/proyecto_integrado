@@ -162,7 +162,44 @@ Después de desplegar las correcciones en el servidor (PR #109):
 | Infraestructura | 29 de 29 |
 | Carga sin sesión | 0 fallas con 200 usuarios |
 | Carga con sesión por rol | 0 fallas con 50 usuarios |
+| Funcionales de interfaz (Selenium, `pruebas_selenium/`) | 14 de 14 ([reporte](pruebas_selenium/resultados/reporte.md)) |
 
-## 6. Pendientes
+## 6. Relación con ISO/IEC 27001:2022 e ISO/IEC 27002:2022
 
-- Pruebas funcionales de interfaz con Selenium.
+Los controles se citan con la numeración del Anexo A de ISO/IEC 27001:2022, que se detalla en ISO/IEC 27002:2022.
+
+### 6.1 Correcciones derivadas de las pruebas
+
+| N° | Hallazgo | Prueba que lo detectó | Corrección aplicada | Control ISO/IEC 27002:2022 | Estado |
+|---|---|---|---|---|---|
+| 1 | Django 5.2.1 con 67 vulnerabilidades conocidas publicadas | Auditoría de dependencias (`pip-audit`) | Actualización a Django 5.2.20; regresión con las 27 pruebas funcionales | 8.8 Gestión de vulnerabilidades técnicas · 8.32 Gestión de cambios | Corregido y desplegado |
+| 2 | Un período inválido en el panel (`?periodo=abc`) conservaba el período de la sesión, mientras uno inexistente volvía al vigente | Prueba funcional CP-30 | `periodo_elegido` trata igual toda entrada inválida | 8.28 Codificación segura (validación de entradas) | Corregido y desplegado |
+| 3 | MariaDB escuchaba en todas las interfaces de red | Revisión de infraestructura | `bind-address=127.0.0.1` | 8.20 Seguridad de redes · 8.9 Gestión de la configuración | Corregido |
+| 4 | Apache (phpMyAdmin) escuchaba en todas las interfaces en el puerto 8080 | Revisión de infraestructura | `Listen 127.0.0.1:8080`; acceso solo a través de nginx con HTTPS | 8.20 Seguridad de redes · 8.21 Seguridad de los servicios de red | Corregido |
+| 5 | phpMyAdmin sin configuración propia: permitía `root` y usuarios sin contraseña, sin clave de cifrado de cookies; carpeta `setup` publicada | Revisión de infraestructura y prueba de seguridad A05 | `config.inc.php` con clave aleatoria, `AllowRoot=false`, `AllowNoPassword=false`, carpeta temporal propia; `setup` eliminada | 8.2 Derechos de acceso privilegiado · 8.5 Autenticación segura · 8.9 Gestión de la configuración | Corregido |
+| 6 | php-fpm no arrancaba con el sistema: tras un reinicio, phpMyAdmin quedaba fuera de servicio | Prueba de infraestructura | Servicio habilitado al arranque | 5.30 Preparación de las TIC para la continuidad del negocio | Corregido |
+| 7 | Renovación automática del certificado HTTPS deshabilitada: el certificado vencería y el sitio perdería el cifrado | Prueba de infraestructura | `certbot-renew.timer` habilitado (dos ejecuciones diarias) | 8.24 Uso de criptografía | Corregido |
+| 8 | El inicio de sesión tarda entre 16 y 27 s cuando 50 usuarios entran a la vez | Prueba de carga y estrés | Documentado: aumentar vCPU y workers de gunicorn antes de un ingreso masivo | 8.6 Gestión de la capacidad | Recomendación |
+
+### 6.2 Controles verificados sin defectos
+
+| Control ISO/IEC 27002:2022 | Implementación en el SGR | Prueba que lo verifica |
+|---|---|---|
+| 5.15 Control de acceso · 8.3 Restricción del acceso a la información | Cada pantalla exige un rol; si otro rol intenta entrar, se cierra su sesión. Cada Delegado ve solo su delegación | SEL-03, CP-05, CP-20, 11 controles A01 de seguridad externa |
+| 5.17 Información de autenticación | Contraseña temporal enviada por correo y cambio obligatorio en el primer ingreso; validadores de contraseña de Django | CP-02, CP-03, CP-04, CP-29 |
+| 8.5 Autenticación segura | Contraseñas con PBKDF2; mensaje genérico ante credenciales inválidas; tokens JWT con renovación; límite de 5 intentos por minuto en la API | SEL-01, SEL-02, A07, prueba de carga (HTTP 429) |
+| 8.24 Uso de criptografía | HTTPS con TLS 1.3, rechazo de TLS 1.0/1.1, HSTS de un año y cookies `Secure` | Controles A02 de seguridad externa |
+| 8.28 Codificación segura | Validación del tipo real, contenido y tamaño (10 MB) de los archivos; ORM de Django contra inyección SQL; escape de plantillas contra XSS; protección CSRF | SEL-08, CP-10, CP-11, controles A03 |
+| 8.3 Restricción del acceso a la información | Los archivos subidos solo se entregan con sesión y permiso sobre la actividad | CP-11, control A01 de archivos |
+| 5.33 Protección de registros | Actividades y evidencias aprobadas no se pueden modificar; no se registran actividades ni evidencias en períodos vencidos o cerrados | SEL-06, CP-12, CP-10 |
+| 8.15 Registro de eventos | Auditoría de creaciones, modificaciones, cambios de estado y de avance, con usuario, fecha y datos anteriores | CP-19, CP-24 |
+| 8.9 Gestión de la configuración | DEBUG desactivado; `SECRET_KEY` y credenciales en `.env`, fuera del repositorio; `.env` y `.git` no se publican; `check --deploy` sin advertencias | Controles A05, prueba de infraestructura |
+| 8.13 Respaldo de la información | Respaldos de la base de datos en el servidor y procedimiento de recuperación en el README | Prueba de infraestructura |
+| 8.31 Separación de los entornos de desarrollo, prueba y producción | Las pruebas funcionales y Selenium usan una base de datos temporal que se crea y destruye en cada ejecución | `protocolo/`, `pruebas_selenium/` |
+| 8.29 Pruebas de seguridad en desarrollo y aceptación | Plan de pruebas con regresión tras cada corrección | Este informe |
+
+## 7. Pendientes
+
+- Programar respaldos automáticos de la base de datos (hoy se generan manualmente).
+- Restringir phpMyAdmin por dirección IP antes de la entrega al cliente.
+- Evaluar el aumento de capacidad del servidor ante ingresos masivos (hallazgo 8).
