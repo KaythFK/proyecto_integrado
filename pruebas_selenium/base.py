@@ -12,7 +12,7 @@ from pathlib import Path
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import override_settings
 from selenium import webdriver
-from selenium.common.exceptions import ElementClickInterceptedException
+from selenium.common.exceptions import ElementClickInterceptedException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
@@ -21,7 +21,9 @@ from .datos import CLAVE, preparar
 
 NAVEGADOR = os.environ.get('SELENIUM_NAVEGADOR', 'chrome').lower()
 NOMBRES = {'chrome': 'Chrome', 'edge': 'Edge'}
-CARPETA = Path(__file__).resolve().parent / 'resultados' / ('' if NAVEGADOR == 'chrome' else NAVEGADOR)
+MOVIL = os.environ.get('SELENIUM_MOVIL') == '1'
+CARPETA = (Path(__file__).resolve().parent / 'resultados' / ('' if NAVEGADOR == 'chrome' else NAVEGADOR)
+           / ('movil' if MOVIL else ''))
 RESULTADOS = []
 
 
@@ -46,7 +48,13 @@ class PruebaSelenium(StaticLiveServerTestCase):
         opciones = webdriver.EdgeOptions() if NAVEGADOR == 'edge' else webdriver.ChromeOptions()
         if os.environ.get('SELENIUM_VISIBLE') != '1':
             opciones.add_argument('--headless=new')
-        opciones.add_argument('--window-size=1366,900')
+        if MOVIL:
+            opciones.add_experimental_option('mobileEmulation', {
+                'deviceMetrics': {'width': 390, 'height': 844, 'pixelRatio': 3, 'touch': True},
+                'userAgent': 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 '
+                             '(KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36'})
+        else:
+            opciones.add_argument('--window-size=1366,900')
         opciones.add_argument('--lang=es-CL')
         cls.navegador = webdriver.Edge(options=opciones) if NAVEGADOR == 'edge' else webdriver.Chrome(options=opciones)
         cls.navegador.implicitly_wait(0)
@@ -77,8 +85,12 @@ class PruebaSelenium(StaticLiveServerTestCase):
     def esperar_url(self, fragmento, segundos=10):
         WebDriverWait(self.navegador, segundos).until(EC.url_contains(fragmento))
 
+    def esperar_salida_de(self, fragmento, segundos=10):
+        WebDriverWait(self.navegador, segundos).until(lambda n: fragmento not in n.current_url)
+
     def esperar_texto(self, texto, segundos=10):
-        WebDriverWait(self.navegador, segundos).until(lambda n: texto in n.find_element(By.TAG_NAME, 'body').text)
+        WebDriverWait(self.navegador, segundos, ignored_exceptions=[StaleElementReferenceException]).until(
+            lambda n: texto in n.find_element(By.TAG_NAME, 'body').text)
 
     def elemento(self, css):
         return self.navegador.find_element(By.CSS_SELECTOR, css)
@@ -102,12 +114,18 @@ class PruebaSelenium(StaticLiveServerTestCase):
             lista.select_by_visible_text(texto)
 
     def clic(self, css):
-        boton = self.esperar(css)
-        self.navegador.execute_script("arguments[0].scrollIntoView({block: 'center'});", boton)
-        try:
-            boton.click()
-        except ElementClickInterceptedException:
-            self.navegador.execute_script('arguments[0].click();', boton)
+        for intento in range(3):
+            boton = self.esperar(css)
+            try:
+                self.navegador.execute_script("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", boton)
+                try:
+                    boton.click()
+                except ElementClickInterceptedException:
+                    self.navegador.execute_script('arguments[0].click();', boton)
+                return
+            except StaleElementReferenceException:
+                if intento == 2:
+                    raise
 
     def enviar_formulario(self):
         self.clic('form[method="POST"] button[type="submit"]')
@@ -127,6 +145,9 @@ class PruebaSelenium(StaticLiveServerTestCase):
 
     def capturar(self, nombre):
         ruta = CARPETA / 'capturas' / f'{nombre}.png'
+        if MOVIL:
+            self.navegador.execute_script(
+                "if (!document.querySelector('.modal.show')) document.querySelector('main')?.scrollIntoView({behavior: 'instant'});")
         self.navegador.save_screenshot(str(ruta))
         return ruta.name
 
@@ -161,7 +182,7 @@ def escribir_reporte():
     lineas = [
         '# Resultados de las pruebas Selenium',
         '',
-        f"Ejecución: {datetime.now():%d-%m-%Y %H:%M} · Navegador: {NOMBRES[NAVEGADOR]} · Casos: {len(filas)} · "
+        f"Ejecución: {datetime.now():%d-%m-%Y %H:%M} · Navegador: {NOMBRES[NAVEGADOR]}{' (vista móvil 390x844)' if MOVIL else ''} · Casos: {len(filas)} · "
         f"Aprobados: {aprobados} · Fallidos: {len(filas) - aprobados}",
         '',
         '| ID | Caso | Resultado esperado | Resultado | Detalle | Tiempo | Captura |',

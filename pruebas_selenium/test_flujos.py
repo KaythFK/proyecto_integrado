@@ -13,7 +13,7 @@ from PIL import Image
 from actividadApp.models import Actividad, Evidencia, Retroalimentacion
 from monitoreoApp.models import Indicador, Meta
 
-from .base import PruebaSelenium
+from .base import MOVIL, PruebaSelenium
 from .datos import evidencia_pendiente
 
 
@@ -141,7 +141,7 @@ class FlujosSGR(PruebaSelenium):
             self.escribir_en('#id_version', '1')
             self.escribir_en('#id_observacion', 'Respaldo correcto')
             self.enviar_formulario()
-            self.esperar_url('/actividades/')
+            self.esperar_salida_de('/validaciones/crear/')
             evidencia.refresh_from_db()
             self.assertEqual(evidencia.estado_revision, 'APROBADO')
 
@@ -200,13 +200,15 @@ class FlujosSGR(PruebaSelenium):
             self.esperar('#modalConfirmar')
             self.assertIn('Felicitación', self.elemento('#resumenConfirmar').text)
             self.clic('#btnConfirmar')
-            self.esperar_url('/actividades/retroalimentaciones/')
+            self.esperar_salida_de('/retroalimentaciones/crear/')
             self.assertTrue(Retroalimentacion.objects.filter(retroalimentado=self.d['profesional'], tipo='FELICITACION').exists())
 
     def test_sel14_cerrar_sesion(self):
         with self.caso('SEL-14', 'Cierre de sesión',
                        'Vuelve al login y las pantallas protegidas exigen iniciar sesión'):
             self.entrar_como('profesional')
+            if MOVIL:
+                self.clic('button[data-bs-target="#menuPrincipal"]')
             self.clic('a[data-bs-target="#modalCerrarSesion"]')
             self.clic('#modalCerrarSesion a[href*="logout"]')
             self.esperar_url('/usuarios/login')

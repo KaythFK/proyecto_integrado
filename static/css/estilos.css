@@ -13,6 +13,14 @@
     }
 }
 
+.sidebar-cabecera { display: flex; align-items: center; justify-content: space-between; }
+.sidebar-logo { max-width: 90px; }
+
+@media (min-width: 768px) {
+    .sidebar-cabecera { justify-content: center; margin: 1rem 0 1.5rem; }
+    .sidebar-logo { max-width: 150px; margin-bottom: 10px; }
+}
+
 .header-sgr { background-color: #C41230; height: 100px; } 
 .footer-sgr { background-color: #000000; color: white; font-size: 0.85rem; }
 
