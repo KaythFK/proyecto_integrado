@@ -73,7 +73,7 @@ Se ejecuta en el servidor y solo lee.
 bash pruebas_infraestructura/revisar_servidor.sh
 ```
 
-Resultado: 27 de 29 verificaciones correctas en la primera ejecución.
+Resultado: 27 de 29 verificaciones correctas en la primera ejecución; **29 de 29** después de las correcciones.
 
 | Área | Verificaciones |
 |---|---|
@@ -88,7 +88,7 @@ Fallas encontradas:
 | Falla | Estado |
 |---|---|
 | php-fpm no estaba habilitado al arranque: tras un reinicio, phpMyAdmin quedaba caído. | Corregido (`systemctl enable php-fpm`). |
-| La renovación automática del certificado HTTPS (`certbot-renew.timer`) estaba deshabilitada: el certificado vencería sin renovarse. | Pendiente: `sudo systemctl enable --now certbot-renew.timer`. |
+| La renovación automática del certificado HTTPS (`certbot-renew.timer`) estaba deshabilitada: el certificado vencería sin renovarse. | Corregido (`systemctl enable --now certbot-renew.timer`); se ejecuta dos veces al día. |
 
 ## 4. Pruebas de carga y estrés (`pruebas_carga/locustfile.py`)
 
@@ -150,8 +150,19 @@ Recomendaciones:
 - Si se espera un ingreso masivo simultáneo, subir la instancia a más vCPU y aumentar los workers de gunicorn (2 × vCPU + 1). Con 1 GB de RAM no conviene aumentar los workers sin aumentar también la memoria.
 - La pantalla "mis actividades" del Profesional y "actividades globales" del Coordinador son las más lentas en régimen estable: son candidatas a optimizar consultas o paginación.
 
-## 5. Pendientes
+## 5. Ejecución final
 
-- Habilitar la renovación automática del certificado HTTPS (sección 3).
+Después de desplegar las correcciones en el servidor (PR #109):
+
+| Prueba | Resultado |
+|---|---|
+| Funcionales (`protocolo/`) | 27 de 27 |
+| Seguridad externa (OWASP) | 36 de 36 |
+| Componentes vulnerables (`pip-audit`) | Sin vulnerabilidades conocidas (Django 5.2.20 en el servidor) |
+| Infraestructura | 29 de 29 |
+| Carga sin sesión | 0 fallas con 200 usuarios |
+| Carga con sesión por rol | 0 fallas con 50 usuarios |
+
+## 6. Pendientes
+
 - Pruebas funcionales de interfaz con Selenium.
-- Actualizar Django en el servidor: `pip install -r requirements.txt` después de hacer el merge.
