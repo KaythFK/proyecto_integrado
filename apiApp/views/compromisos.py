@@ -41,7 +41,8 @@ EJEMPLO = {
     'id_compromiso': 11, 'id_actividad': 20, 'codigo_actividad': 'ACT-2026-ED392C', 'solicitud': 'Reparar luminaria de la plaza',
     'territorio': 'Por asignar', 'organizacion': 1834, 'organizacion_nombre': 'Junta de Vecinos Los Aromos', 'id_funcionario': 11,
     'funcionario': 'Wenyu Yao', 'fecha_comprometida': '2026-12-10', 'fecha_termino': None, 'estado_progreso': 'EN_PROCESO',
-    'estado_progreso_texto': 'En Proceso', 'vencido': False, 'aprobada': False, 'estado': True,
+    'estado_progreso_texto': 'En Proceso', 'vencido': False, 'aprobada': False,
+    'bloqueo_evidencias': '', 'estado': True,
 }
 EJEMPLO_EVIDENCIA = {
     'id_evidencia': 31, 'id_actividad': 20, 'archivo': 'ACT-2026-ED392C_20261208_101500_a1b2c3d4.jpg',
@@ -62,7 +63,7 @@ def compromisos_visibles(usuario):
     aprobadas = Evidencia.objects.filter(id_actividad=OuterRef('id_actividad'), estado=True, estado_revision='APROBADO')
     compromisos = (
         Compromiso.objects.filter(estado=True)
-        .select_related('id_actividad', 'organizacion', 'id_funcionario')
+        .select_related('id_actividad__id_meta__id_periodo', 'organizacion', 'id_funcionario')
         .annotate(actividad_aprobada=Exists(aprobadas))
         .order_by('fecha_comprometida', 'id_compromiso')
     )
@@ -188,10 +189,10 @@ def compromiso_progreso(request, pk):
     description=(
         'Adjunta un archivo a la actividad, enviado como multipart/form-data en el campo archivo. Acepta imágenes JPG, PNG '
         'o WEBP y documentos PDF de hasta 10 MB, y revisa su contenido real. No se permite si la actividad ya tiene una '
-        'evidencia aprobada. La evidencia queda pendiente de revisión del Delegado.'
+        'evidencia aprobada o si su período está vencido o cerrado. La evidencia queda pendiente de revisión del Delegado.'
     ),
     request={'multipart/form-data': EvidenciaEntradaSerializer},
-    responses={201: EvidenciaSerializer, 400: OpenApiResponse(ERROR, description='Archivo inválido o actividad ya aprobada.'),
+    responses={201: EvidenciaSerializer, 400: OpenApiResponse(ERROR, description='Archivo inválido, actividad ya aprobada o período no abierto.'),
                401: NO_AUTENTICADO, 403: SIN_PERMISO,
                404: OpenApiResponse(ERROR, description='La actividad no existe o está fuera de su alcance.')},
     examples=[OpenApiExample('Evidencia registrada', value=EJEMPLO_EVIDENCIA, response_only=True, status_codes=['201'])],
