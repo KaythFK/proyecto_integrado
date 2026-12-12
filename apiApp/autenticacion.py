@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenBlacklistView, TokenObtainPairView, TokenRefreshView
 
 from actividadApp.views import periodo_vigente
 from administracionApp.models import Periodo
@@ -92,6 +92,21 @@ class ObtenerTokenView(TokenObtainPairView):
     },
 ))
 class RenovarTokenView(TokenRefreshView):
+    pass
+
+
+@extend_schema_view(post=extend_schema(
+    tags=['Autenticación'],
+    summary='Cerrar la sesión',
+    description='Anula el refresh token enviado, para que no se pueda volver a usar. El access token vigente vence solo, en un máximo de 15 minutos.',
+    examples=[OpenApiExample('Refresh token', value={'refresh': 'eyJhbGciOi...'}, request_only=True)],
+    responses={
+        200: OpenApiResponse(description='Sesión cerrada.'),
+        400: OpenApiResponse(ERROR, description='Falta el refresh token.'),
+        401: OpenApiResponse(ERROR, description='Refresh token vencido, inválido o ya anulado.'),
+    },
+))
+class CerrarSesionView(TokenBlacklistView):
     pass
 
 
