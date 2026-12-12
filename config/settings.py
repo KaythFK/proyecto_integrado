@@ -204,10 +204,15 @@ REST_FRAMEWORK = {
     },
 }
 
+# Minutos sin uso tras los que se cierra la sesión, en la web y en la aplicación móvil.
+SESION_MINUTOS = int(os.getenv('SESION_MINUTOS', '40'))
+JWT_ACCESS_MINUTOS = int(os.getenv('JWT_ACCESS_MINUTOS', '15'))
+
 # El access token dura poco; el refresh token se rota en cada uso y el anterior queda en lista negra.
+# El refresh suma la duración del access porque solo se renueva cuando este vence.
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.getenv('JWT_ACCESS_MINUTOS', '15'))),
-    'REFRESH_TOKEN_LIFETIME': timedelta(hours=int(os.getenv('JWT_REFRESH_HORAS', '8'))),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=JWT_ACCESS_MINUTOS),
+    'REFRESH_TOKEN_LIFETIME': timedelta(minutes=SESION_MINUTOS + JWT_ACCESS_MINUTOS),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': True,
@@ -238,6 +243,9 @@ SPECTACULAR_SETTINGS = {
 # Protecciones de producción: solo con DEBUG=False. USAR_HTTPS=False permite probar en el servidor
 # antes de tener certificado; con HTTPS activo las cookies viajan solo cifradas.
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = SESION_MINUTOS * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_REFERRER_POLICY = 'same-origin'
