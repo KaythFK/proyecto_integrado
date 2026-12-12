@@ -20,7 +20,7 @@
             <div class="col-12 col-sm-6 col-lg-3">
                 <label class="form-label small fw-bold mb-1" for="filtroPeriodo">Período</label>
                 <select name="periodo" id="filtroPeriodo" class="form-select borde-guinda">
-                    {% for p in periodos %}<option value="{{ p.pk }}" {% if periodo and periodo.pk == p.pk %}selected{% endif %}>{{ p.nombre }}</option>{% endfor %}
+                    {% for p in periodos %}<option value="{{ p.pk }}" {% if periodo and periodo.pk == p.pk %}selected{% endif %}>{{ p.nombre }} · {% if p.esta_vigente %}Abierto{% elif p.esta_abierto %}Próximo{% elif p.cerrado_por_fecha %}Vencido{% else %}Cerrado{% endif %}</option>{% endfor %}
                 </select>
             </div>
             {% if not es_delegado %}

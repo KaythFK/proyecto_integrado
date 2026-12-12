@@ -1,0 +1,24 @@
+{% if periodos %}
+<div class="d-flex gap-2 align-items-center">
+    <span class="fw-bold small text-nowrap" id="etiquetaPeriodo">Período</span>
+    <div class="dropdown">
+        <button class="btn btn-light border borde-guinda d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="etiquetaPeriodo periodoElegido" style="min-width: 170px;">
+            <span id="periodoElegido" class="fw-semibold">{% if periodo %}{{ periodo.nombre }}{% else %}Sin período vigente{% endif %}</span>
+            {% if periodo %}{% include 'parciales/estado_periodo.html' with p=periodo %}{% endif %}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 300px; max-height: 360px; overflow-y: auto;">
+            {% for p in periodos %}
+            <li>
+                <a class="dropdown-item d-flex align-items-center gap-3 py-2{% if periodo and p.pk == periodo.pk %} active{% endif %}" href="?periodo={{ p.pk }}"{% if periodo and p.pk == periodo.pk %} aria-current="true" style="background-color: #8B1D19;"{% endif %}>
+                    <span class="flex-grow-1">
+                        <span class="fw-semibold d-block">{{ p.nombre }}</span>
+                        <small class="opacity-75">{{ p.fecha_inicio|date:"d/m/Y" }} al {{ p.fecha_termino|date:"d/m/Y" }}</small>
+                    </span>
+                    {% include 'parciales/estado_periodo.html' %}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}

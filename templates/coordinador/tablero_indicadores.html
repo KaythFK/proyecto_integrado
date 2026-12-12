@@ -75,7 +75,7 @@
                         <option value="">Todos los períodos</option>
                         {% for p in periodos %}
                             <option value="{{ p.pk }}" {% if periodo_seleccionado == p.pk|stringformat:"s" %}selected{% endif %}>
-                                {{ p.nombre }}
+                                {{ p.nombre }} · {% if p.esta_vigente %}Abierto{% elif p.esta_abierto %}Próximo{% elif p.cerrado_por_fecha %}Vencido{% else %}Cerrado{% endif %}
                             </option>
                         {% endfor %}
                     </select>
