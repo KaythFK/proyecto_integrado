@@ -293,10 +293,18 @@ def directorio_profesional(request):
             Q(apellido_paterno__icontains=query) |
             Q(correo__icontains=query)
         ).distinct()
-        
+
+    delegaciones = Delegacion.objects.order_by('nombre')
+    elegida = request.GET.get('delegacion') or ''
+    delegacion = delegaciones.filter(pk=elegida).first() if elegida.isdigit() else None
+    if delegacion:
+        profesionales = profesionales.filter(id_delegacion=delegacion)
+
     return render(request, 'administrador/profesional/lista_profesionales.html', {
         'profesionales': profesionales,
-        'query': query
+        'query': query,
+        'delegaciones': delegaciones,
+        'delegacion': delegacion,
     })
 
 @role_required('Administrador')

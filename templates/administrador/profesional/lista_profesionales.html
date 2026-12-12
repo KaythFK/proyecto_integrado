@@ -28,8 +28,14 @@
     {% endif %}
 
     <div class="row mb-4">
-        <div class="col-12 col-md-8 col-lg-6">
-            <form method="GET" action="{% url 'administracionApp:directorio_profesional' %}">
+        <div class="col-12 col-lg-9">
+            <form method="GET" action="{% url 'administracionApp:directorio_profesional' %}" class="d-flex flex-column flex-md-row gap-2">
+                <select name="delegacion" class="form-select borde-guinda shadow-sm max-ancho-250" aria-label="Delegación" onchange="this.form.submit()">
+                    <option value="">Todas las delegaciones</option>
+                    {% for d in delegaciones %}
+                    <option value="{{ d.pk }}" {% if delegacion and delegacion.pk == d.pk %}selected{% endif %}>{{ d.nombre }}</option>
+                    {% endfor %}
+                </select>
                 <div class="input-group shadow-sm">
                     <input type="text" name="q" class="form-control borde-guinda" 
                         placeholder="Buscar por RUT, nombre o correo..." 
@@ -37,7 +43,7 @@
                     <button class="btn text-white fw-bold fondo-guinda borde-guinda" type="submit">
                         Buscar
                     </button>
-                    {% if query %}
+                    {% if query or delegacion %}
                         <a href="{% url 'administracionApp:directorio_profesional' %}" class="btn btn-outline-secondary">Limpiar</a>
                     {% endif %}
                 </div>
@@ -53,6 +59,7 @@
                     <th scope="col">Nombre completo</th>
                     <th scope="col">Correo (usuario)</th>
                     <th scope="col">Cargo</th>
+                    <th scope="col">Delegación</th>
                     <th scope="col">Estado</th>
                     <th scope="col" class="text-center">Acciones</th>
                 </tr>
@@ -64,6 +71,7 @@
                     <td>{{ profesional.nombres }} {{ profesional.apellido_paterno }}</td>
                     <td>{{ profesional.correo }}</td>
                     <td>{{ profesional.id_cargo.nombre|default:"No asignado" }}</td>
+                    <td>{{ profesional.id_delegacion.nombre }}</td>
                     <td>
                         {% if profesional.estado %}
                             <span class="badge bg-success">Activo</span>
@@ -103,7 +111,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center text-muted py-4">No hay profesionales registrados.</td>
+                    <td colspan="7" class="text-center text-muted py-4">{% if query or delegacion %}No hay profesionales que coincidan con la búsqueda.{% else %}No hay profesionales registrados.{% endif %}</td>
                 </tr>
                 {% endfor %}
             </tbody>
