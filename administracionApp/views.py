@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.db.models import Max, Prefetch, Q
 from django.core.paginator import Paginator
 from .filters import AuditoriaFilter
-from usuariosApp.models import ClaveTemporal, asignar_rol
+from usuariosApp.models import PERFILES_BASE, ClaveTemporal, asignar_rol, rol_principal
 from usuariosApp.correo import enviar_credenciales
 from administracionApp.models import Delegacion, Profesional, Cargo, CatalagoServicio, CatalagoItem, CatalagoAreaApoyo, Vecino, FotoPerfil, Periodo, Auditoria, CargoItem
 # --- IMPORTAMOS CatalogoTipoGestion ---
@@ -284,7 +284,7 @@ def desactivar_actividad(request, id_actividad):
 @login_required
 def directorio_profesional(request):
     query = request.GET.get('q')
-    profesionales = Profesional.objects.all().select_related('usuario', 'id_cargo', 'id_delegacion')
+    profesionales = Profesional.objects.all().select_related('usuario', 'id_cargo', 'id_delegacion').prefetch_related('usuario__groups')
     
     if query:
         profesionales = profesionales.filter(
@@ -300,11 +300,21 @@ def directorio_profesional(request):
     if delegacion:
         profesionales = profesionales.filter(id_delegacion=delegacion)
 
+    perfil = request.GET.get('perfil')
+    if perfil in PERFILES_BASE:
+        profesionales = profesionales.filter(usuario__groups__name=perfil)
+    else:
+        perfil = None
+    for profesional in profesionales:
+        profesional.rol = rol_principal(profesional.usuario) if profesional.usuario else None
+
     return render(request, 'administrador/profesional/lista_profesionales.html', {
         'profesionales': profesionales,
         'query': query,
         'delegaciones': delegaciones,
         'delegacion': delegacion,
+        'perfiles': PERFILES_BASE,
+        'perfil': perfil,
     })
 
 @role_required('Administrador')
