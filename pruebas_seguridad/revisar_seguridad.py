@@ -1,4 +1,4 @@
-"""Pruebas de seguridad externas del SGR, alineadas con OWASP Top 10 (2021).
+"""Pruebas de seguridad externas del SGR, alineadas con OWASP Top 10:2025.
 
 Se ejecutan desde fuera del servidor, sin credenciales reales, y solo leen.
 Uso: python pruebas_seguridad/revisar_seguridad.py https://34-238-129-191.sslip.io
@@ -41,17 +41,17 @@ r = get('/api/perfil/', headers={'Authorization': 'Bearer token.falso.123'})
 verificar('A01', 'API con token falso responde 401', r.status_code == 401, f'HTTP {r.status_code}')
 
 r = requests.get(f'http://{HOST}/usuarios/login/', allow_redirects=False, timeout=20)
-verificar('A02', 'HTTP redirige a HTTPS', r.status_code in (301, 302, 308) and r.headers.get('Location', '').startswith('https://'), f'HTTP {r.status_code}')
+verificar('A04', 'HTTP redirige a HTTPS', r.status_code in (301, 302, 308) and r.headers.get('Location', '').startswith('https://'), f'HTTP {r.status_code}')
 r = get('/usuarios/login/')
 hsts = r.headers.get('Strict-Transport-Security', '')
-verificar('A02', 'Cabecera HSTS presente', 'max-age=' in hsts, hsts)
+verificar('A04', 'Cabecera HSTS presente', 'max-age=' in hsts, hsts)
 cookie = r.headers.get('Set-Cookie', '')
-verificar('A02', 'Cookie CSRF marcada Secure', 'csrftoken' in cookie and 'Secure' in cookie)
+verificar('A04', 'Cookie CSRF marcada Secure', 'csrftoken' in cookie and 'Secure' in cookie)
 contexto = ssl.create_default_context()
 with socket.create_connection((HOST, 443), timeout=20) as s, contexto.wrap_socket(s, server_hostname=HOST) as t:
     version = t.version()
     certificado = t.getpeercert()
-verificar('A02', 'TLS 1.2 o superior con certificado válido', version in ('TLSv1.2', 'TLSv1.3'), f"{version}, vence {certificado.get('notAfter')}")
+verificar('A04', 'TLS 1.2 o superior con certificado válido', version in ('TLSv1.2', 'TLSv1.3'), f"{version}, vence {certificado.get('notAfter')}")
 try:
     viejo = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     viejo.check_hostname = False
@@ -61,29 +61,29 @@ try:
         acepta_viejo = True
 except (ssl.SSLError, OSError):
     acepta_viejo = False
-verificar('A02', 'Rechaza TLS 1.0/1.1', not acepta_viejo)
+verificar('A04', 'Rechaza TLS 1.0/1.1', not acepta_viejo)
 
 for carga in ["' OR '1'='1", 'admin"--', '<script>alert(1)</script>']:
     r = requests.post(BASE + '/api/token/', json={'username': carga, 'password': carga}, timeout=20)
-    verificar('A03', f'API de login resiste la entrada {carga!r}', r.status_code in (400, 401), f'HTTP {r.status_code}')
+    verificar('A05', f'API de login resiste la entrada {carga!r}', r.status_code in (400, 401), f'HTTP {r.status_code}')
 r = get('/usuarios/login/', params={'next': '<script>alert(1)</script>'})
-verificar('A03', 'El login no refleja scripts del parámetro next', '<script>alert(1)</script>' not in r.text)
+verificar('A05', 'El login no refleja scripts del parámetro next', '<script>alert(1)</script>' not in r.text)
 
-verificar('A05', 'X-Frame-Options DENY', r.headers.get('X-Frame-Options') == 'DENY', r.headers.get('X-Frame-Options', ''))
-verificar('A05', 'X-Content-Type-Options nosniff', r.headers.get('X-Content-Type-Options') == 'nosniff')
-verificar('A05', 'Referrer-Policy definida', bool(r.headers.get('Referrer-Policy')), r.headers.get('Referrer-Policy', ''))
+verificar('A02', 'X-Frame-Options DENY', r.headers.get('X-Frame-Options') == 'DENY', r.headers.get('X-Frame-Options', ''))
+verificar('A02', 'X-Content-Type-Options nosniff', r.headers.get('X-Content-Type-Options') == 'nosniff')
+verificar('A02', 'Referrer-Policy definida', bool(r.headers.get('Referrer-Policy')), r.headers.get('Referrer-Policy', ''))
 r = get('/ruta-que-no-existe-xyz/')
-verificar('A05', 'Modo DEBUG desactivado (404 sin detalles)', r.status_code == 404 and 'Traceback' not in r.text and 'URLconf' not in r.text, f'HTTP {r.status_code}')
+verificar('A02', 'Modo DEBUG desactivado (404 sin detalles)', r.status_code == 404 and 'Traceback' not in r.text and 'URLconf' not in r.text, f'HTTP {r.status_code}')
 for ruta in ['/.env', '/.git/config', '/requirements.txt', '/manage.py', '/phpMyAdmin/setup/', '/static/../config/settings.py']:
     r = get(ruta)
-    verificar('A05', f'No expone {ruta}', r.status_code in (301, 302, 403, 404), f'HTTP {r.status_code}')
+    verificar('A02', f'No expone {ruta}', r.status_code in (301, 302, 403, 404), f'HTTP {r.status_code}')
 for puerto in (3306, 8080):
     try:
         socket.create_connection((HOST, puerto), timeout=5).close()
         abierto = True
     except OSError:
         abierto = False
-    verificar('A05', f'Puerto {puerto} cerrado desde internet', not abierto)
+    verificar('A02', f'Puerto {puerto} cerrado desde internet', not abierto)
 
 r = requests.post(BASE + '/api/token/', json={'username': 'no.existe@correo.cl', 'password': 'Incorrecta123'}, timeout=20)
 verificar('A07', 'Login con usuario inexistente se rechaza', r.status_code == 401, f'HTTP {r.status_code}')
