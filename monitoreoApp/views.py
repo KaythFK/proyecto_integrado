@@ -23,7 +23,8 @@ from django.core.exceptions import PermissionDenied
 from .filters import MetaFilter
 from config.utils import procesar_resumen_dashboard
 from django.core.exceptions import ValidationError as CoreValidationError
-from administracionApp.models import Cargo, CargoItem, CatalagoItem, Periodo, Delegacion, Profesional, Auditoria
+from administracionApp.models import Cargo, CargoItem, CatalagoItem, Periodo, Delegacion, Profesional, Auditoria, CatalagoAreaApoyo
+
 
 
 
@@ -195,11 +196,22 @@ def cumplimiento_de(indicador):
 
 
 def registros_de_origen(meta, funcionario):
-    """Actividades activas con evidencia aprobada que forman el avance de un funcionario en una meta."""
-    return (actividades_que_ponderan(Actividad.objects
-            .filter(id_meta=meta, id_profesional=funcionario, estado=True,
-                    evidencia__estado=True, evidencia__estado_revision='APROBADO'))
-            .distinct().order_by('-fecha_registro'))
+    """Actividades activas que forman el avance de un funcionario en una meta."""
+    filtro = Q(evidencia__estado=True, evidencia__estado_revision='APROBADO')
+    try:
+        cuenta_compromisos = bool(meta.id_cargo_item.id_item.cuenta_compromisos)
+    except (ObjectDoesNotExist, AttributeError):
+        cuenta_compromisos = False
+    if cuenta_compromisos:
+        filtro |= Q(compromiso__estado=True, compromiso__estado_progreso='REALIZADO')
+
+    return (
+        actividades_que_ponderan(
+            Actividad.objects.filter(id_meta=meta, id_profesional=funcionario, estado=True).filter(filtro)
+        )
+        .distinct()
+        .order_by('-fecha_registro')
+    )
 
 
 def umbrales_en_porcentaje(periodo):
@@ -263,13 +275,13 @@ def tubo_delegacion(request):
     """ UML: monitorearCompromisos(filtros) """
     query = request.GET.get('q')
     delegacion_actual = request.user.profesional.id_delegacion
-    
+
     # Filtro estricto: Solo compromisos de funcionarios que pertenecen a la delegación del usuario
     compromisos = Compromiso.objects.filter(
         id_funcionario__id_delegacion=delegacion_actual
     ).annotate(fecha_incumplimiento=Subquery(
         HistorialIncumplimiento.objects.filter(compromiso=OuterRef('pk'), estado=True).values('fecha_vencimiento')[:1]
-    )).order_by('fecha_comprometida', 'id_compromiso')
+    )).order_by('-fecha_registro', '-id_compromiso')
 
     if query:
         compromisos = buscar_compromisos(compromisos, query)
@@ -294,6 +306,7 @@ def tubo_delegacion(request):
         'limite_aviso': hoy + timedelta(days=dias_aviso_vencimiento(hoy)),
         'es_delegado': request.user.groups.filter(name='Delegado').exists(),
         'mi_profesional_id': request.user.profesional.pk,
+        'areas_apoyo': CatalagoAreaApoyo.objects.filter(estado=True).order_by('nombre'),
     }
     return render(request, 'delegado/lista_tubo_delegado.html', context)
 

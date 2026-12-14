@@ -41,6 +41,7 @@ MENU_POR_ROL = {
             ('Tubo de compromisos', 'kanban', 'monitoreoApp:tubo_delegacion'),
             ('Tubo de cartas', 'envelope-paper', 'tuboApp:lista_cartas'),
             ('Revisar evidencias', 'camera', 'actividadApp:lista_evidencias'),
+            ('Catalogos', 'book', 'administracionApp:panel_catalogos'),
             ('Metas', 'bullseye', 'monitoreoApp:listar_metas'),
             ('Ausencias del equipo', 'calendar-x', 'actividadApp:lista_ausencias'),
             ('Felicitaciones y reclamos', 'chat-heart', 'actividadApp:lista_retroalimentaciones'),

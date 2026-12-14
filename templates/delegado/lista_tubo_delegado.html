@@ -74,31 +74,41 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-dark">
                 <tr>
-                    <th scope="col">Actividad</th>
+                    <th scope="col">Actividad / solicitud</th>
                     <th scope="col">Responsable (tu equipo)</th>
-                    <th scope="col">Territorio</th>
+                    <th scope="col">Territorio / apoyo</th>
                     <th scope="col">Fechas</th>
                     <th scope="col">Estado</th>
                     <th scope="col" class="text-center">Cambiar progreso</th>
-                    <th scope="col" class="text-center">Observaciones</th>
+                    <th scope="col" class="text-center">Gestión y acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for compromiso in compromisos %}
-                {% ifchanged compromiso.fecha_comprometida|date:"F Y" %}
-                <tr class="table-light"><td colspan="7" class="fw-bold texto-guinda py-2"><i class="bi bi-calendar3 me-2"></i>{{ compromiso.fecha_comprometida|date:"F Y"|capfirst }}</td></tr>
+                {% ifchanged compromiso.fecha_registro|date:"F Y" %}
+                <tr class="table-light"><td colspan="7" class="fw-bold texto-guinda py-2"><i class="bi bi-calendar3 me-2"></i>{{ compromiso.fecha_registro|date:"F Y"|capfirst }}</td></tr>
                 {% endifchanged %}
                 <tr class="{% if compromiso.esta_vencido %}table-danger{% elif compromiso.estado_progreso != 'REALIZADO' and compromiso.fecha_comprometida >= hoy and compromiso.fecha_comprometida <= limite_aviso %}table-warning{% endif %}">
-                    <td class="fw-bold text-nowrap">{{ compromiso.id_actividad.codigo_unico }}</td>
-                    
+                    <td>
+                        <span class="fw-bold text-nowrap">{{ compromiso.id_actividad.codigo_unico }}</span>
+                        <small class="d-block text-muted mt-1">{{ compromiso.id_actividad.solicitud_problema|truncatechars:60 }}</small>
+                    </td>
+
                     <td>
                         <strong>{{ compromiso.id_funcionario.nombres }} {{ compromiso.id_funcionario.apellido_paterno }}</strong>
                         {% if compromiso.id_funcionario_id in ausentes_hoy %}
                             <br><span class="badge bg-warning text-dark">Ausente hoy</span>
                         {% endif %}
                     </td>
-                    
-                    <td>{{ compromiso.territorio }}</td>
+
+                    <td>
+                        <span>{{ compromiso.territorio }}</span><br>
+                        {% if compromiso.apoyo %}
+                            <span class="badge bg-info text-dark mt-1"><i class="bi bi-people me-1"></i>{{ compromiso.apoyo.nombre }}</span>
+                        {% else %}
+                            <small class="text-muted d-block mt-1">Sin área de apoyo</small>
+                        {% endif %}
+                    </td>
 
                     <td class="texto-085 text-nowrap">
                         <strong>Registro:</strong> {{ compromiso.fecha_registro|date:"d/m/Y" }}<br>
@@ -115,9 +125,9 @@
                             <br><span class="badge bg-dark" title="Incumplimiento registrado"><i class="bi bi-clock-history"></i> Incumplido: venció el {{ compromiso.fecha_incumplimiento|date:"d/m/Y" }}</span>
                         {% endif %}
                     </td>
-                    
+
                     <td>
-                         {% if compromiso.estado_progreso == 'INGRESADO' %}
+                        {% if compromiso.estado_progreso == 'INGRESADO' %}
                             <span class="badge bg-secondary">Ingresado</span>
                         {% elif compromiso.estado_progreso == 'PENDIENTE' %}
                             <span class="badge bg-warning text-dark">Pendiente</span>
@@ -127,10 +137,10 @@
                             <span class="badge bg-success">Realizado</span>
                         {% endif %}
                     </td>
-                    
+
                     <td class="text-center">
-                         {% if es_delegado or compromiso.id_funcionario_id == mi_profesional_id and compromiso.estado_progreso != 'REALIZADO' %}
-                         <form method="POST" action="{% url 'tuboApp:actualizar_progreso_tubo' compromiso.id_compromiso %}">
+                        {% if es_delegado or compromiso.id_funcionario_id == mi_profesional_id and compromiso.estado_progreso != 'REALIZADO' %}
+                        <form method="POST" action="{% url 'tuboApp:actualizar_progreso_tubo' compromiso.id_compromiso %}">
                             {% csrf_token %}
                             <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
                                 <select name="nuevo_estado" class="form-select form-select-sm select-estado-sgr" {% if not compromiso.estado %}disabled{% endif %}>
@@ -149,23 +159,114 @@
                         {% endif %}
                     </td>
 
-                    <td class="text-center">
-                        <div class="d-flex justify-content-center gap-2 flex-nowrap">
-                            {% if compromiso.id_actividad %}
-                            <a href="{% url 'tuboApp:detalle_actividad' compromiso.id_actividad_id %}?volver=tubo" class="btn btn-sm btn-outline-dark px-3 shadow-sm redondeado-6">
-                                <i class="bi bi-chat-left-text"></i> Observaciones
-                            </a>
-                            {% else %}
-                            <button type="button" class="btn btn-sm btn-outline-dark px-3 shadow-sm redondeado-6" disabled title="La actividad de este compromiso no existe">
-                                <i class="bi bi-chat-left-text"></i> Observaciones
+                    <td class="text-center text-nowrap">
+                        <div class="dropdown d-inline-block">
+                            <button class="btn btn-sm text-white px-3 shadow-sm fondo-guinda dropdown-toggle redondeado-6" type="button" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+                                <i class="bi bi-three-dots-vertical"></i> Acciones
                             </button>
-                            {% endif %}
-                            {% if es_delegado and compromiso.estado and compromiso.estado_progreso != 'REALIZADO' %}
-                            <button type="button" class="btn btn-sm btn-outline-dark shadow-sm redondeado-6"
-                                    onclick="abrirReasignar('{{ compromiso.id_compromiso }}', '{{ compromiso.id_actividad.codigo_unico|escapejs }}', '{{ compromiso.id_funcionario_id }}', '{{ compromiso.id_funcionario.nombres|escapejs }} {{ compromiso.id_funcionario.apellido_paterno|escapejs }}')">
-                                <i class="bi bi-person-gear"></i> Reasignar
-                            </button>
-                            {% endif %}
+                            <ul class="dropdown-menu dropdown-menu-end menu-flotante shadow border-0 py-2">
+                                <li>
+                                    <button type="button"
+                                            class="dropdown-item fw-semibold text-dark py-2 btn-detalle-compromiso"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDetalleCompromiso"
+                                            data-codigo="{{ compromiso.id_actividad.codigo_unico }}">
+                                        <i class="bi bi-eye me-2 texto-guinda"></i>Ver detalle
+                                    </button>
+                                    <template class="datos-detalle-compromiso">
+                                        <div class="row g-3 text-start">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Solicitante</small>
+                                                {% if compromiso.id_actividad.solicitante_vecino %}
+                                                    <span>{{ compromiso.id_actividad.solicitante_vecino.nombres }} {{ compromiso.id_actividad.solicitante_vecino.apellido_paterno }}</span>
+                                                {% elif compromiso.id_actividad.solicitante_profesional %}
+                                                    <span>{{ compromiso.id_actividad.solicitante_profesional.nombres }} {{ compromiso.id_actividad.solicitante_profesional.apellido_paterno }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">Sin solicitante registrado</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Responsable</small>
+                                                <span>{{ compromiso.id_funcionario.nombres }} {{ compromiso.id_funcionario.apellido_paterno }}</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Área de apoyo</small>
+                                                {% if compromiso.apoyo %}
+                                                    <span>{{ compromiso.apoyo.nombre }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">Sin área de apoyo asignada</span>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Territorio</small>
+                                                <span>{{ compromiso.territorio }}</span>
+                                            </div>
+                                            <div class="col-12">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Solicitud / problema</small>
+                                                <p class="mb-0 bg-light p-2 rounded border text-wrap">{{ compromiso.id_actividad.solicitud_problema|default:"Sin descripción" }}</p>
+                                            </div>
+                                            <div class="col-12">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Acción registrada</small>
+                                                <p class="mb-0 bg-light p-2 rounded border text-wrap">{{ compromiso.id_actividad.accion|default:"Sin acción registrada" }}</p>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Registro</small>
+                                                <span>{{ compromiso.fecha_registro|date:"d/m/Y" }}</span>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Comprometida</small>
+                                                <span>{{ compromiso.fecha_comprometida|date:"d/m/Y" }}</span>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <small class="text-muted d-block fw-bold text-uppercase">Estado</small>
+                                                <span class="fw-bold">{{ compromiso.get_estado_progreso_display }}</span>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </li>
+
+                                {% if compromiso.estado and compromiso.estado_progreso != 'REALIZADO' %}
+                                    {% if es_delegado or compromiso.id_funcionario.usuario_id == request.user.id %}
+                                    <li>
+                                        <button type="button"
+                                                class="dropdown-item fw-semibold text-dark py-2"
+                                                onclick="abrirAsignarApoyo('{{ compromiso.id_compromiso }}', '{{ compromiso.id_actividad.codigo_unico|escapejs }}', '{% if compromiso.apoyo %}{{ compromiso.apoyo.pk }}{% endif %}')">
+                                            <i class="bi bi-people me-2 texto-guinda"></i>Asignar apoyo
+                                        </button>
+                                    </li>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if compromiso.id_actividad %}
+                                <li>
+                                    <a class="dropdown-item fw-semibold text-dark py-2" href="{% url 'actividadApp:lista_evidencias' %}?q={{ compromiso.id_actividad.codigo_unico }}">
+                                        <i class="bi bi-camera me-2 texto-guinda"></i>Evidencias
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item fw-semibold text-dark py-2" href="{% url 'tuboApp:detalle_actividad' compromiso.id_actividad_id %}?volver=tubo">
+                                        <i class="bi bi-chat-left-text me-2 texto-guinda"></i>Observaciones
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <button type="button" class="dropdown-item text-muted py-2" disabled title="La actividad de este compromiso no existe">
+                                        <i class="bi bi-chat-left-text me-2"></i>Observaciones
+                                    </button>
+                                </li>
+                                {% endif %}
+
+                                {% if es_delegado and compromiso.estado and compromiso.estado_progreso != 'REALIZADO' %}
+                                <li>
+                                    <button type="button" class="dropdown-item fw-semibold text-dark py-2"
+                                            onclick="abrirReasignar('{{ compromiso.id_compromiso }}', '{{ compromiso.id_actividad.codigo_unico|escapejs }}', '{{ compromiso.id_funcionario_id }}', '{{ compromiso.id_funcionario.nombres|escapejs }} {{ compromiso.id_funcionario.apellido_paterno|escapejs }}')">
+                                        <i class="bi bi-person-gear me-2 texto-guinda"></i>Reasignar
+                                    </button>
+                                </li>
+                                {% endif %}
+                            </ul>
                         </div>
                     </td>
                 </tr>
@@ -176,6 +277,53 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Modal de Detalle Rápido -->
+<div class="modal fade" id="modalDetalleCompromiso" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white fondo-guinda">
+                <h5 class="modal-title fw-bold">Detalle de compromiso: <span id="detalleCodigo" class="text-warning"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4" id="cuerpoDetalleCompromiso"></div>
+            <div class="modal-footer border-0 bg-light justify-content-end">
+                <button type="button" class="btn btn-secondary fw-bold px-4 shadow-sm" data-bs-dismiss="modal">Cerrar visor</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Asignar Área de Apoyo -->
+<div class="modal fade" id="modalAsignarApoyo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0">
+            <div class="modal-header text-white fondo-guinda">
+                <h5 class="modal-title fw-bold">Asignar apoyo: <span id="apoyoCodigo" class="text-warning"></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <form method="POST" id="formAsignarApoyo" action="">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="mb-2">
+                        <label class="fw-bold mb-2" for="selectAreaApoyo">Área de apoyo</label>
+                        <select name="area_apoyo" id="selectAreaApoyo" class="form-select">
+                            <option value="">Sin área de apoyo</option>
+                            {% for area in areas_apoyo %}
+                                <option value="{{ area.pk }}">{{ area.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Selecciona un área activa o deja "Sin área de apoyo" para quitarla.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pb-4 d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn text-white px-4 fw-bold fondo-rojo">Guardar apoyo</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -218,7 +366,30 @@
 {% endif %}
 
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modalDetalle = document.getElementById('modalDetalleCompromiso');
+    const cuerpoDetalle = document.getElementById('cuerpoDetalleCompromiso');
+    if (modalDetalle && cuerpoDetalle) {
+        modalDetalle.addEventListener('show.bs.modal', function (event) {
+            const boton = event.relatedTarget;
+            if (!boton) return;
+            document.getElementById('detalleCodigo').textContent = boton.getAttribute('data-codigo') || '';
+            const tpl = boton.parentElement ? boton.parentElement.querySelector('.datos-detalle-compromiso') : null;
+            cuerpoDetalle.innerHTML = tpl ? tpl.innerHTML : '<p class="text-muted mb-0">Sin información disponible.</p>';
+        });
+    }
+});
+
+function abrirAsignarApoyo(idCompromiso, codigo, idAreaActual) {
+    document.getElementById('formAsignarApoyo').action = "{% url 'tuboApp:asignar_apoyo_compromiso' 0 %}".replace('/0/', '/' + idCompromiso + '/');
+    document.getElementById('apoyoCodigo').innerText = codigo;
+    document.getElementById('selectAreaApoyo').value = idAreaActual || '';
+    new bootstrap.Modal(document.getElementById('modalAsignarApoyo')).show();
+}
+</script>
+
 {% if es_delegado %}
+<script>
 function abrirReasignar(idCompromiso, codigo, idActual, nombreActual) {
     document.getElementById('formReasignar').action = "{% url 'tuboApp:reasignar_compromiso' 0 %}".replace('/0/', '/' + idCompromiso + '/');
     document.getElementById('reasignarCodigo').innerText = codigo;
@@ -229,7 +400,7 @@ function abrirReasignar(idCompromiso, codigo, idActual, nombreActual) {
     document.getElementById('motivoReasignacion').value = '';
     new bootstrap.Modal(document.getElementById('modalReasignar')).show();
 }
-{% endif %}
 </script>
+{% endif %}
 {% include 'parciales/busqueda_dinamica.html' %}
 {% endblock %}

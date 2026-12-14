@@ -707,7 +707,7 @@ def cambiar_estado_cargo(request, id_cargo):
 
 # --- MODIFICADO: AÑADIDO CATALOGOTIPOGESTION ---
 
-@role_required('Administrador', 'Coordinador')
+@role_required('Administrador', 'Coordinador', 'Delegado')
 @login_required
 def panel_catalogos(request):
     tab_activa = request.GET.get('tab', 'servicio')

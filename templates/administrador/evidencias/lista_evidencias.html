@@ -60,6 +60,9 @@
                         <tr>
                             <td>
                                 <span class="badge bg-dark fs-6">{{ item.evidencia.id_actividad.codigo_unico }}</span>
+                                {% if item.evidencia.id_actividad.en_tubo %}
+                                    <span class="badge fondo-guinda text-white ms-1"><i class="bi bi-kanban me-1"></i>En Tubo</span>
+                                {% endif %}
                                 <div class="small text-muted mt-1">{{ item.evidencias|length }} archivo(s)</div>
                             </td>
                             

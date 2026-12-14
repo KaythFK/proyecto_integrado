@@ -16,7 +16,7 @@
             <h4 class="fw-bold m-0 texto-guinda">Actividades diarias</h4>
             <p class="text-muted m-0 mt-1">Gestión y registro de mis intervenciones territoriales.</p>
         </div>
-        <a href="{% url 'actividadApp:registrar_actividad' %}" class="btn text-white fw-bold align-self-stretch align-self-md-auto text-center shadow-sm fondo-rojo redondeado-6">
+        <a href="{% url 'actividadApp:registrar_actividad' %}" class="btn text-white fw-bold align-self-stretch align-items-md-auto text-center shadow-sm fondo-rojo redondeado-6">
             <i class="bi bi-plus-circle"></i> Nueva actividad
         </a>
     </div>
@@ -50,7 +50,12 @@
                     <tbody>
                         {% for actividad in actividades %}
                         <tr class="{% if actividad.esta_vencida %}fila-vencida{% endif %}">
-                            <td class="fw-bold text-nowrap">{{ actividad.codigo_unico }}</td>
+                            <td class="text-nowrap">
+                                <span class="fw-bold">{{ actividad.codigo_unico }}</span>
+                                {% if actividad.en_tubo %}
+                                    <br><span class="badge bg-info text-dark mt-1"><i class="bi bi-kanban me-1"></i>En Tubo</span>
+                                {% endif %}
+                            </td>
                             
                             <td class="texto-085 text-nowrap">
                                 <strong>Registro:</strong> {{ actividad.fecha_registro|date:"d/m/Y H:i" }}
@@ -137,6 +142,7 @@
                                             <li>
                                                 <button type="button" class="dropdown-item fw-semibold text-dark py-2"
                                                         data-codigo="{{ actividad.codigo_unico }}"
+                                                        data-en-tubo="{% if actividad.en_tubo %}true{% else %}false{% endif %}"
                                                         data-fecha="{{ actividad.fecha_registro|date:'d/m/Y H:i' }}"
                                                         data-estado="{{ actividad.get_estado_progreso_display }}"
                                                         data-problema="{{ actividad.solicitud_problema }}"
@@ -214,7 +220,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold">Detalle de actividad: <span id="detCodigo" class="text-warning"></span></h5>
+                <h5 class="modal-title fw-bold">Detalle de actividad: <span id="detCodigo" class="text-warning"></span> <span id="detEnTubo" class="badge bg-info text-dark ms-2 d-none">En Tubo</span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-start p-4">
@@ -273,6 +279,10 @@
 <script>
 function mostrarDetalle(boton) {
     document.getElementById('detCodigo').textContent = boton.dataset.codigo;
+    const badgeTubo = document.getElementById('detEnTubo');
+    if (badgeTubo) {
+        badgeTubo.classList.toggle('d-none', boton.dataset.enTubo !== 'true');
+    }
     document.getElementById('detFecha').textContent = boton.dataset.fecha;
     document.getElementById('detProblema').textContent = boton.dataset.problema;
     document.getElementById('detAccion').textContent = boton.dataset.accion;
