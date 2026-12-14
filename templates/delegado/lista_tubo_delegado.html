@@ -238,6 +238,13 @@
                                 {% endif %}
 
                                 {% if compromiso.id_actividad %}
+                                {% if compromiso.id_actividad.id_profesional_id == mi_profesional_id and not compromiso.aprobada %}
+                                <li>
+                                    <a class="dropdown-item fw-semibold text-dark py-2" href="{% url 'actividadApp:registrar_evidencia' compromiso.id_actividad_id %}">
+                                        <i class="bi bi-upload me-2 texto-guinda"></i>Registrar evidencia
+                                    </a>
+                                </li>
+                                {% endif %}
                                 <li>
                                     <a class="dropdown-item fw-semibold text-dark py-2" href="{% url 'actividadApp:lista_evidencias' %}?q={{ compromiso.id_actividad.codigo_unico }}">
                                         <i class="bi bi-camera me-2 texto-guinda"></i>Evidencias
