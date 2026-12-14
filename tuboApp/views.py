@@ -24,7 +24,7 @@ from django.forms.models import model_to_dict
 from config.utils import puede_modificar_compromiso, rechazar_si_aprobada, con_marca_aprobada, paginar
 from .filters import CompromisoFilter, buscar_compromisos
 from django.core.exceptions import PermissionDenied
-
+from administracionApp.models import Delegacion, Profesional, Auditoria, CatalagoAreaApoyo
 
 def solo_profesional(user):
     return not user.groups.filter(name__in=['Administrador', 'Coordinador', 'Delegado']).exists()
@@ -76,6 +76,74 @@ def registrar_auditoria(request, evento, entidad, objeto_instancia, datos_anteri
         print(f"Error interno registrando auditoría: {e}")
 # ---------------------------------------
 
+@login_required
+@role_required('Administrador', 'Coordinador', 'Delegado', 'Profesional')
+def asignar_apoyo_compromiso(request, id_compromiso):
+    """Asigna o actualiza el área de apoyo de un compromiso y registra el cambio en auditoría."""
+    destino = url_tubo_segun_rol(request.user)
+    if request.method != 'POST':
+        return redirect(destino)
+
+    compromiso = get_object_or_404(
+        Compromiso.objects.select_related('id_actividad', 'id_funcionario', 'apoyo'),
+        id_compromiso=id_compromiso,
+    )
+
+    if not puede_modificar_compromiso(request.user, compromiso):
+        raise PermissionDenied('No tienes permiso para modificar el apoyo de este compromiso.')
+
+    es_jefatura_o_admin = request.user.groups.filter(
+        name__in=['Administrador', 'Coordinador', 'Delegado']
+    ).exists()
+    if not es_jefatura_o_admin and compromiso.id_funcionario.usuario_id != request.user.id:
+        raise PermissionDenied('Solo puedes asignar apoyo en compromisos que tengas asignados.')
+
+    bloqueo = rechazar_si_aprobada(request, compromiso.id_actividad, destino)
+    if bloqueo:
+        return bloqueo
+
+    if not compromiso.estado or compromiso.estado_progreso == 'REALIZADO':
+        messages.error(request, 'Solo se puede asignar apoyo a compromisos activos que no estén realizados.')
+        return redirect(destino)
+
+    id_area = (request.POST.get('area_apoyo') or '').strip()
+    nueva_area = None
+    if id_area:
+        nueva_area = CatalagoAreaApoyo.objects.filter(pk=id_area, estado=True).first()
+        if not nueva_area:
+            messages.error(request, 'El área de apoyo seleccionada no existe o está inactiva.')
+            return redirect(destino)
+
+    area_anterior = compromiso.apoyo
+
+    with transaction.atomic():
+        datos_antiguos = model_to_dict(compromiso)
+        compromiso.apoyo = nueva_area
+        compromiso.save(update_fields=['apoyo'])
+
+        registrar_auditoria(
+            request,
+            "ASIGNAR_APOYO",
+            "Compromiso",
+            compromiso,
+            datos_antiguos,
+            extra={
+                'apoyo_anterior': area_anterior.nombre if area_anterior else 'Sin apoyo',
+                'apoyo_nuevo': nueva_area.nombre if nueva_area else 'Sin apoyo',
+            },
+        )
+
+    if nueva_area:
+        messages.success(
+            request,
+            f'Se asignó el área de apoyo "{nueva_area.nombre}" al compromiso {compromiso.id_actividad.codigo_unico}.',
+        )
+    else:
+        messages.success(
+            request,
+            f'Se quitó el área de apoyo del compromiso {compromiso.id_actividad.codigo_unico}.',
+        )
+    return redirect(destino)
 
 @login_required
 @role_required('Administrador', 'Coordinador', 'Delegado')
@@ -135,9 +203,11 @@ def reasignar_compromiso(request, id_compromiso):
 @role_required('Administrador')
 def agenda(request):
     query = request.GET.get('q')
-    compromisos = Compromiso.objects.select_related('id_actividad', 'id_funcionario', 'apoyo').all().order_by('fecha_comprometida', 'id_compromiso')
+    compromisos = Compromiso.objects.select_related(
+        'id_actividad', 'id_funcionario', 'apoyo'
+    ).all().order_by('-fecha_registro', '-id_compromiso')
     observaciones = ObservacionCompromiso.objects.all().order_by('-fecha')
-    
+
     if query:
         compromisos = buscar_compromisos(compromisos, query)
 

@@ -48,7 +48,12 @@
             <tbody>
                 {% for actividad in actividades %}
                 <tr>
-                    <td class="fw-bold text-nowrap">{{ actividad.codigo_unico }}</td>
+                    <td class="text-nowrap">
+                        <span class="fw-bold">{{ actividad.codigo_unico }}</span>
+                        {% if actividad.en_tubo %}
+                            <br><span class="badge bg-info text-dark mt-1"><i class="bi bi-kanban me-1"></i>En Tubo</span>
+                        {% endif %}
+                    </td>
                     <td class="text-nowrap">{{ actividad.fecha_registro|date:"d/m/Y H:i" }}</td>
                     <td>
                         <div>{{ actividad.solicitud_problema|truncatechars:45 }}</div>
@@ -100,6 +105,7 @@
                                     <li>
                                         <button type="button" class="dropdown-item fw-semibold text-dark py-2 btn-detalle"
                                                 data-codigo="{{ actividad.codigo_unico }}"
+                                                data-en-tubo="{% if actividad.en_tubo %}true{% else %}false{% endif %}"
                                                 data-fecha="{{ actividad.fecha_registro|date:'d/m/Y H:i' }}"
                                                 data-estado="{{ actividad.get_estado_progreso_display }}"
                                                 data-problema="{{ actividad.solicitud_problema }}"
@@ -177,7 +183,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white fondo-guinda">
-                <h5 class="modal-title fw-bold">Auditoría de actividad: <span id="detCodigo" class="text-warning"></span></h5>
+                <h5 class="modal-title fw-bold">Auditoría de actividad: <span id="detCodigo" class="text-warning"></span> <span id="detEnTubo" class="badge bg-info text-dark ms-2 d-none">En Tubo</span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body text-start p-4">
@@ -260,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalDetalle = new bootstrap.Modal(document.getElementById('modalDetalleActividad'));
     const elementos = {
         codigo: document.getElementById('detCodigo'),
+        enTubo: document.getElementById('detEnTubo'),
         fecha: document.getElementById('detFecha'),
         estado: document.getElementById('detEstado'),
         problema: document.getElementById('detProblema'),
@@ -277,6 +284,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.btn-detalle').forEach(btn => {
         btn.addEventListener('click', function() {
             elementos.codigo.textContent = this.dataset.codigo;
+            if (elementos.enTubo) {
+                elementos.enTubo.classList.toggle('d-none', this.dataset.enTubo !== 'true');
+            }
             elementos.fecha.textContent = this.dataset.fecha;
             elementos.estado.textContent = this.dataset.estado;
             elementos.problema.textContent = this.dataset.problema;

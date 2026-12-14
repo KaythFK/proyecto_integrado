@@ -125,6 +125,77 @@ def dias_habiles(desde, hasta, ausencias=()):
         dia += timedelta(days=1)
     return dias
 
+def sincronizar_indicadores_actividad(actividad):
+    """Recalcula los indicadores del funcionario en la meta de la actividad (por ejemplo, al cerrar su compromiso)."""
+    from monitoreoApp.models import Indicador
+    if not actividad.id_meta_id or not actividad.id_profesional_id:
+        return
+    for indicador in Indicador.objects.filter(
+        meta_id_meta_id=actividad.id_meta_id,
+        id_funcionario_id=actividad.id_profesional_id,
+        estado=True,
+    ):
+        sincronizar_indicador(indicador, guardar=True)
+
+def sincronizar_indicador(indicador, guardar=True):
+    """
+    Calcula el avance desde evidencias aprobadas, topa el cumplimiento base en
+    120%, aplica el ajuste por retroalimentaciones activas y por días de ausencia,
+    y actualiza cumplimiento, ajuste y semáforo.
+    """
+    from actividadApp.models import Evidencia
+
+    meta = indicador.meta_id_meta
+    funcionario = indicador.id_funcionario
+
+    if not meta or not funcionario:
+        return indicador
+
+    from config.utils import actividades_que_ponderan, avance_por_compromisos
+    # Cada actividad suma una vez, aunque su ingreso tenga varios archivos aprobados.
+    avance_real = actividades_que_ponderan(Evidencia.objects.filter(
+        estado=True,
+        estado_revision='APROBADO',
+        id_actividad__estado=True,
+        id_actividad__id_meta=meta,
+        id_actividad__id_profesional=funcionario,
+    ), prefijo='id_actividad__').values('id_actividad').distinct().count() + avance_por_compromisos(meta, funcionario)
+
+    calculo = calcular_indicadores_meta(avance_real, meta)
+    ajuste = ajuste_del_indicador(meta, funcionario, calculo['cumplimiento'])
+
+    cumplimiento_base = min(Decimal(str(calculo['cumplimiento'])), Decimal('120.00'))
+    cumplimiento_ajustado = max(
+        Decimal('0.00'),
+        min(cumplimiento_base + ajuste['total'], Decimal('120.00'))
+    )
+
+    periodo = meta.id_periodo
+    regular = Decimal(str(periodo.umbral_regular))
+    excelencia = Decimal(str(periodo.umbral_exelencia))
+    if excelencia <= Decimal('1'):
+        regular *= Decimal('100')
+        excelencia *= Decimal('100')
+
+    if cumplimiento_ajustado >= excelencia:
+        semaforo_final = 'VERDE'
+    elif cumplimiento_ajustado >= regular:
+        semaforo_final = 'AMARILLO'
+    else:
+        semaforo_final = 'ROJO'
+
+    indicador.avance = Decimal(str(avance_real)).quantize(Decimal('0.01'))
+    indicador.ajuste = ajuste['total']
+    indicador.detalle_ajuste = ajuste
+    indicador.cumplimiento = cumplimiento_ajustado.quantize(Decimal('0.01'))
+    indicador.semaforo = semaforo_final
+    if indicador.ponderacion is None:
+        indicador.ponderacion = Decimal(str(meta.ponderador or 0)).quantize(Decimal('0.01'))
+
+    if guardar:
+        indicador.save(update_fields=['avance', 'cumplimiento', 'semaforo', 'ponderacion', 'ajuste'])
+
+    return indicador
 
 def funcionarios_a_monitorear(delegacion=None):
     from administracionApp.models import Profesional
@@ -410,14 +481,6 @@ def _es_vigente_en_fecha(obj, fecha_ref):
     return True
 
 
-def sincronizar_indicadores_actividad(actividad):
-    """Recalcula los indicadores del funcionario en la meta de la actividad (por ejemplo, al cerrar su compromiso)."""
-    from monitoreoApp.models import Indicador
-    if not actividad.id_meta_id or not actividad.id_profesional_id:
-        return
-    for indicador in Indicador.objects.filter(meta_id_meta_id=actividad.id_meta_id, id_funcionario_id=actividad.id_profesional_id, estado=True):
-        sincronizar_indicador(indicador, guardar=True)
-
 
 def asegurar_indicadores_profesional(profesional, periodo_id=None, fecha_referencia=None):
     """
@@ -675,62 +738,3 @@ def ajuste_del_indicador(meta, funcionario, cumplimiento_base):
     }
 
 
-def sincronizar_indicador(indicador, guardar=True):
-    """
-    Calcula el avance desde evidencias aprobadas, topa el cumplimiento base en
-    120%, aplica el ajuste por retroalimentaciones activas y por días de ausencia,
-    y actualiza cumplimiento, ajuste y semáforo.
-    """
-    from actividadApp.models import Evidencia
-
-    meta = indicador.meta_id_meta
-    funcionario = indicador.id_funcionario
-
-    if not meta or not funcionario:
-        return indicador
-
-    from config.utils import actividades_que_ponderan, avance_por_compromisos
-    # Cada actividad suma una vez, aunque su ingreso tenga varios archivos aprobados.
-    avance_real = actividades_que_ponderan(Evidencia.objects.filter(
-        estado=True,
-        estado_revision='APROBADO',
-        id_actividad__estado=True,
-        id_actividad__id_meta=meta,
-        id_actividad__id_profesional=funcionario,
-    ), prefijo='id_actividad__').values('id_actividad').distinct().count() + avance_por_compromisos(meta, funcionario)
-
-    calculo = calcular_indicadores_meta(avance_real, meta)
-    ajuste = ajuste_del_indicador(meta, funcionario, calculo['cumplimiento'])
-
-    cumplimiento_base = min(Decimal(str(calculo['cumplimiento'])), Decimal('120.00'))
-    cumplimiento_ajustado = max(
-        Decimal('0.00'),
-        min(cumplimiento_base + ajuste['total'], Decimal('120.00'))
-    )
-
-    periodo = meta.id_periodo
-    regular = Decimal(str(periodo.umbral_regular))
-    excelencia = Decimal(str(periodo.umbral_exelencia))
-    if excelencia <= Decimal('1'):
-        regular *= Decimal('100')
-        excelencia *= Decimal('100')
-
-    if cumplimiento_ajustado >= excelencia:
-        semaforo_final = 'VERDE'
-    elif cumplimiento_ajustado >= regular:
-        semaforo_final = 'AMARILLO'
-    else:
-        semaforo_final = 'ROJO'
-
-    indicador.avance = Decimal(str(avance_real)).quantize(Decimal('0.01'))
-    indicador.ajuste = ajuste['total']
-    indicador.detalle_ajuste = ajuste
-    indicador.cumplimiento = cumplimiento_ajustado.quantize(Decimal('0.01'))
-    indicador.semaforo = semaforo_final
-    if indicador.ponderacion is None:
-        indicador.ponderacion = Decimal(str(meta.ponderador or 0)).quantize(Decimal('0.01'))
-
-    if guardar:
-        indicador.save(update_fields=['avance', 'cumplimiento', 'semaforo', 'ponderacion', 'ajuste'])
-
-    return indicador

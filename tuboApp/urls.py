@@ -15,4 +15,5 @@ urlpatterns = [
     path('cartas/crear/', views.crear_carta, name='crear_carta'),
     path('cartas/<int:id_carta>/editar/', views.editar_carta, name='editar_carta'),
     path('cartas/<int:id_carta>/estado/', views.cambiar_estado_carta, name='cambiar_estado_carta'),
+    path('asignar-apoyo/<int:id_compromiso>/', views.asignar_apoyo_compromiso, name='asignar_apoyo_compromiso'),
 ]

@@ -1135,16 +1135,31 @@ def lista_validaciones(request):
 
 def finalizar_por_aprobacion(request, actividad):
     """
-    Al aprobar su evidencia la actividad pasa a FINALIZADA con la fecha de hoy: una vez aprobada ya no se puede
-    cambiar su progreso a mano. Si la aprobación se revierte, el progreso no vuelve atrás solo.
+    Al aprobar su evidencia, la actividad pasa a FINALIZADA con la fecha de hoy: una vez aprobada
+    ya no se puede cambiar su progreso a mano. Además, si tiene compromisos activos en el Tubo,
+    pasan automáticamente a REALIZADO con fecha de término de hoy.
     """
-    if actividad.estado_progreso == 'FINALIZADA':
-        return
-    datos_antiguos = model_to_dict(actividad)
-    actividad.estado_progreso = 'FINALIZADA'
-    actividad.fecha_finalizacion = date.today()
-    actividad.save(update_fields=['estado_progreso', 'fecha_finalizacion'])
-    registrar_auditoria(request, "CAMBIO_PROGRESO", "Actividad", actividad, datos_antiguos)
+    hoy = date.today()
+
+    if actividad.estado_progreso != 'FINALIZADA':
+        datos_antiguos = model_to_dict(actividad)
+        actividad.estado_progreso = 'FINALIZADA'
+        actividad.fecha_finalizacion = hoy
+        actividad.save(update_fields=['estado_progreso', 'fecha_finalizacion'])
+        registrar_auditoria(request, "CAMBIO_PROGRESO", "Actividad", actividad, datos_antiguos)
+
+    compromisos_pendientes = Compromiso.objects.filter(
+        id_actividad=actividad,
+        estado=True,
+    ).exclude(estado_progreso='REALIZADO')
+
+    for compromiso in compromisos_pendientes:
+        registrar_incumplimiento(compromiso)
+        datos_antiguos_comp = model_to_dict(compromiso)
+        compromiso.estado_progreso = 'REALIZADO'
+        compromiso.fecha_termino = hoy
+        compromiso.save(update_fields=['estado_progreso', 'fecha_termino'])
+        registrar_auditoria(request, "CAMBIO_PROGRESO", "Compromiso", compromiso, datos_antiguos_comp)
 
 
 @login_required
