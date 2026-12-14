@@ -157,11 +157,11 @@ def paginar(request, objetos, por_pagina=25):
     return pagina, parametros.urlencode()
 
 
-def con_marca_aprobada(actividades):
-    """Agrega a cada actividad el atributo aprobada para ocultar sus acciones de edición."""
+def con_marca_aprobada(registros, actividad='pk'):
+    """Agrega a cada registro el atributo aprobada según la evidencia de su actividad, para ocultar las acciones de edición."""
     from django.db.models import Exists, OuterRef
-    aprobadas = Evidencia.objects.filter(id_actividad=OuterRef('pk'), estado=True, estado_revision='APROBADO')
-    return actividades.annotate(aprobada=Exists(aprobadas))
+    aprobadas = Evidencia.objects.filter(id_actividad=OuterRef(actividad), estado=True, estado_revision='APROBADO')
+    return registros.annotate(aprobada=Exists(aprobadas))
 
 
 def rechazar_si_aprobada(request, actividad, url_respaldo):

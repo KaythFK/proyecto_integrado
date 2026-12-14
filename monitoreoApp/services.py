@@ -427,44 +427,6 @@ def registrar_incumplimientos(hoy=None):
 
 
 
-def sincronizar_indicador(indicador, guardar=True):
-    """
-    Calcula el avance desde actividades activas con evidencia aprobada
-    para ese funcionario y meta, y actualiza cumplimiento y semáforo.
-    """
-    from actividadApp.models import Evidencia
-
-    meta = indicador.meta_id_meta
-    funcionario = indicador.id_funcionario
-
-    if not meta or not funcionario:
-        return indicador
-
-    from config.utils import actividades_que_ponderan
-    avance_real = actividades_que_ponderan(Evidencia.objects.filter(
-        estado=True,
-        estado_revision='APROBADO',
-        id_actividad__estado=True,
-        id_actividad__id_meta=meta,
-        id_actividad__id_profesional=funcionario,
-    ), prefijo='id_actividad__').count()
-
-    calculo = calcular_indicadores_meta(avance_real, meta)
-
-    indicador.avance = Decimal(str(avance_real)).quantize(Decimal('0.01'))
-    indicador.cumplimiento = Decimal(str(calculo['cumplimiento'])).quantize(Decimal('0.01'))
-    indicador.semaforo = calculo['semaforo']
-    if indicador.ponderacion is None:
-        indicador.ponderacion = Decimal(str(meta.ponderador or 0)).quantize(Decimal('0.01'))
-    if indicador.ajuste is None:
-        indicador.ajuste = Decimal('0.00')
-
-    if guardar:
-        indicador.save(update_fields=['avance', 'cumplimiento', 'semaforo', 'ponderacion', 'ajuste'])
-
-    return indicador
-
-
 def _es_vigente_en_fecha(obj, fecha_ref):
     """
     [KAN-414 / KAN-415] Verifica si un Cargo o una Meta rige en la fecha_ref indicada

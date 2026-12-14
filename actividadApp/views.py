@@ -135,6 +135,7 @@ def dashboard_profesional(request):
     if periodo_actual:
         actividades_asignadas = actividades_asignadas.filter(id_meta__id_periodo=periodo_actual)
         compromisos_tubo = compromisos_tubo.filter(id_actividad__id_meta__id_periodo=periodo_actual)
+    compromisos_tubo = con_marca_aprobada(compromisos_tubo, 'id_actividad')
 
     total_asignadas = actividades_asignadas.count()
     evidencias_registradas = Evidencia.objects.filter(id_actividad__in=actividades_asignadas).count()

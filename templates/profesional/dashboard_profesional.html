@@ -276,12 +276,13 @@
                             <th>Territorio</th>
                             <th>Compromiso / solicitante</th>
                             <th>Estado</th>
+                            <th class="text-center px-4">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for compromiso in compromisos_tubo %}
-                        {% ifchanged compromiso.fecha_registro|date:"F Y" %}
-                        <tr class="table-light"><td colspan="4" class="fw-bold texto-guinda py-2"><i class="bi bi-calendar3 me-2"></i>{{ compromiso.fecha_registro|date:"F Y"|capfirst }}</td></tr>
+                        {% ifchanged compromiso.fecha_comprometida|date:"F Y" %}
+                        <tr class="table-light"><td colspan="5" class="fw-bold texto-guinda py-2"><i class="bi bi-calendar3 me-2"></i>{{ compromiso.fecha_comprometida|date:"F Y"|capfirst }}</td></tr>
                         {% endifchanged %}
                         <tr>
                             <td class="px-4 fw-bold {% if compromiso.esta_vencido %}text-danger{% endif %}">
@@ -297,10 +298,19 @@
                                     {{ compromiso.get_estado_progreso_display }}
                                 </span>
                             </td>
+                            <td class="text-center px-4">
+                                {% if compromiso.aprobada %}
+                                    <button class="btn btn-sm btn-outline-success fw-bold w-100 redondeado-6" disabled>Completado</button>
+                                {% elif compromiso.id_actividad.id_profesional_id == profesional_actual.pk %}
+                                    <a href="{% url 'actividadApp:registrar_evidencia' compromiso.id_actividad_id %}" class="btn btn-sm btn-success fw-bold w-100 redondeado-6" title="Registrar evidencia"><i class="bi bi-plus-circle"></i> Evidencia</a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="4" class="text-center py-4 text-muted">
+                            <td colspan="5" class="text-center py-4 text-muted">
                                 {% if periodo_actual %}No tienes compromisos en el período {{ periodo_actual.nombre }}.{% else %}No tienes compromisos asignados en el tubo de trabajo.{% endif %}
                             </td>
                         </tr>

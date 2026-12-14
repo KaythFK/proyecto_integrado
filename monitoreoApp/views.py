@@ -21,7 +21,7 @@ from django.core.exceptions import ValidationError
 from config.utils import actividades_que_ponderan, etiqueta_funcionario, validar_periodo_abierto, recordar_filtros, url_con_filtros, delegacion_del_delegado, calcular_porcentaje_cumplimiento, procesar_resumen_dashboard, sincronizar_calculos_indicador 
 from django.core.exceptions import PermissionDenied
 from .filters import MetaFilter
-from config.utils import procesar_resumen_dashboard
+from config.utils import con_marca_aprobada, procesar_resumen_dashboard
 from django.core.exceptions import ValidationError as CoreValidationError
 from administracionApp.models import Cargo, CargoItem, CatalagoItem, Periodo, Delegacion, Profesional, Auditoria, CatalagoAreaApoyo
 
@@ -282,6 +282,7 @@ def tubo_delegacion(request):
     ).annotate(fecha_incumplimiento=Subquery(
         HistorialIncumplimiento.objects.filter(compromiso=OuterRef('pk'), estado=True).values('fecha_vencimiento')[:1]
     )).order_by('-fecha_registro', '-id_compromiso')
+    compromisos = con_marca_aprobada(compromisos, 'id_actividad')
 
     if query:
         compromisos = buscar_compromisos(compromisos, query)
